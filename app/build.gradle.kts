@@ -96,7 +96,7 @@ android {
             // widgets, media session and sign-in state during testing.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            manifestPlaceholders["appLabel"] = "Koda Debug"
+            manifestPlaceholders["appLabel"] = "Lumina Debug"
         }
         release {
             signingConfig = signingConfigs.getByName("release")
