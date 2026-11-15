@@ -23,14 +23,17 @@ private const val LIQUID_GLASS_AGSL = """
     half4 main(float2 fragCoord) {
         float2 halfSize = resolution * 0.5;
         float2 centerPos = fragCoord - halfSize;
-        float dist = sdRoundedBox(centerPos, halfSize, cornerRadius);
+        float r = min(cornerRadius, min(halfSize.x, halfSize.y));
+        float dist = sdRoundedBox(centerPos, halfSize, r);
 
-        float edgeBand = smoothstep(0.0, 1.0, clamp(1.0 + dist / max(cornerRadius, 1.0), 0.0, 1.0));
-        float lensBend = pow(edgeBand, 2.2) * refractionStrength;
+        // Curved glass bezel zone (outer ~18% of pill radius bends light inward like a convex lens)
+        float bezelWidth = max(r * 0.55, 16.0);
+        float edgeBand = smoothstep(0.0, 1.0, clamp(1.0 + dist / bezelWidth, 0.0, 1.0));
+        float lensBend = pow(edgeBand, 2.6) * refractionStrength;
         float2 normal = normalize(centerPos + float2(0.0001));
 
-        // Subtle chromatic dispersion along curved glass edges
-        float dispersion = edgeBand * 1.35;
+        // Chromatic RGB dispersion along the curved bezel
+        float dispersion = edgeBand * 1.8;
         float2 coordR = clamp(fragCoord - normal * (lensBend + dispersion), float2(0.0), resolution);
         float2 coordG = clamp(fragCoord - normal * lensBend, float2(0.0), resolution);
         float2 coordB = clamp(fragCoord - normal * max(lensBend - dispersion, 0.0), float2(0.0), resolution);
@@ -43,15 +46,25 @@ private const val LIQUID_GLASS_AGSL = """
             sampleG.a
         );
 
-        half4 tinted = mix(refracted, half4(tintColor), tintColor.a);
+        // Crystal glass body tint + subtle top-to-bottom luminance gradient
+        float verticalGrad = 1.0 - clamp(fragCoord.y / max(resolution.y, 1.0), 0.0, 1.0);
+        half4 glassBody = mix(refracted, half4(tintColor), tintColor.a * 0.72);
+        glassBody.rgb += half3(verticalGrad * 0.055);
 
-        // Top-light fresnel highlight + interactive touch specular rim
-        float topSheen = clamp(1.0 - (fragCoord.y / max(resolution.y, 1.0)), 0.0, 1.0) * 0.14;
-        float rim = smoothstep(-2.4, 0.0, dist) * (1.0 - smoothstep(0.0, 1.0, dist));
-        float touchGlow = 1.0 - clamp(distance(fragCoord, touchPoint) / (max(resolution.x, resolution.y) * 0.65), 0.0, 1.0);
-        half4 specular = half4(rimColor) * (rim * (0.72 + 0.38 * touchGlow) + topSheen * edgeBand);
+        // Directional top-left Fresnel specular rim + interactive touch caustic glow
+        float2 lightDir = normalize(float2(-0.65, -0.75));
+        float fresnelDir = clamp(dot(normal, lightDir) * 0.5 + 0.5, 0.15, 1.0);
+        float outerRim = smoothstep(-2.2, 0.0, dist) * (1.0 - smoothstep(0.0, 1.2, dist));
+        float innerCaustic = smoothstep(-bezelWidth * 0.65, -1.5, dist) * (1.0 - smoothstep(-2.5, 0.0, dist));
 
-        return clamp(tinted + specular, 0.0, 1.0);
+        float touchDist = distance(fragCoord, touchPoint);
+        float touchGlow = 1.0 - clamp(touchDist / (max(resolution.x, resolution.y) * 0.55), 0.0, 1.0);
+
+        float specIntensity = outerRim * (0.45 + 0.55 * fresnelDir + 0.35 * touchGlow)
+                            + innerCaustic * (0.14 * fresnelDir);
+
+        half4 finalColor = glassBody + half4(rimColor.rgb * specIntensity, 0.0);
+        return clamp(finalColor, 0.0, 1.0);
     }
 """
 
