@@ -2518,7 +2518,7 @@ private fun ExpressiveAboutDialog(
     onNavigateToLicenses: () -> Unit
 ) {
     val context = LocalContext.current
-    val githubUrl = "https://github.com/${BuildConfig.GITHUB_REPO}"
+    val githubUrl = "https://github.com/AbdulTafeem/Lumina"
     val developerUrl = "https://github.com/AbdulTafeem"
     val developerAvatarUrl = "https://github.com/AbdulTafeem.png"
     // Local Only means the app does not reach the network, and a profile photo
