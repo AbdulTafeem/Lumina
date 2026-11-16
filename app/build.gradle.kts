@@ -31,8 +31,8 @@ android {
         // platform did not gain until API 33.
         minSdk = 30
         targetSdk = 36
-        versionCode = 31
-        versionName = "5.3"
+        versionCode = 34
+        versionName = "5.5.0"
         manifestPlaceholders["appLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -168,8 +168,8 @@ kotlin {
 
 // Build info available via BuildConfig
 android.defaultConfig.apply {
-    buildConfigField("String", "GITHUB_REPO", "\"ivorisnoob/Koda\"")
-    buildConfigField("String", "GITHUB_USERNAME", "\"ivorisnoob\"")
+    buildConfigField("String", "GITHUB_REPO", "\"AbdulTafeem/Lumina-Releases\"")
+    buildConfigField("String", "GITHUB_USERNAME", "\"AbdulTafeem\"")
 }
 
 dependencies {

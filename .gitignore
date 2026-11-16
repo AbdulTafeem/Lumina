@@ -30,3 +30,6 @@ keystore/
 /design-ideas/
 .idea/deploymentTargetSelector.xml
 .idea/deviceManager.xml
+
+*.jks
+*.keystore

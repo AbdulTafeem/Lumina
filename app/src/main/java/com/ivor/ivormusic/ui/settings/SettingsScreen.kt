@@ -1938,6 +1938,7 @@ private fun SettingsHub(
 
             }
 
+            item { SupportDeveloperCard() }
             item { Spacer(modifier = Modifier.height(32.dp)) }
         }
     }

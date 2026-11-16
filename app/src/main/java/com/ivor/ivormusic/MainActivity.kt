@@ -1960,6 +1960,7 @@ fun MusicApp(
         // but either answer has deleted it by then). Only after onboarding -
         // a crash during first-run setup would otherwise interrupt it again.
         if (onboardingCompleted) {
+            com.ivor.ivormusic.ui.settings.InAppUpdatePrompt(localOnlyMode = localOnlyMode)
             var showCrashPrompt by remember {
                 mutableStateOf(
                     com.ivor.ivormusic.data.CrashReporter.shouldPromptForPendingCrash(context)
