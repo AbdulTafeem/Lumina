@@ -144,19 +144,61 @@ fun kodaColorScheme(
     val useDynamic = colorPalette == DYNAMIC_PALETTE_ID
     // Wallpaper keeps the system scheme. Presets generate a complete HCT
     // scheme; this base is only the fallback for Android 11 or unknown ids.
-    val baseColorScheme = when {
-        useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> DarkColorScheme
-        else -> expressiveLightColorScheme()
-    }
-    val palettedScheme = if (useDynamic) {
-        baseColorScheme
-    } else {
-        findPalette(colorPalette)?.let { buildPaletteColorScheme(it, darkTheme, paletteStyle) }
-            ?: baseColorScheme
-    }
-    return if (darkTheme && amoledDark) palettedScheme.toAmoled() else palettedScheme
+        val isFemaleKitty = try {
+        val p = context.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+        (p.getString("user_gender", "male")?.equals("female", ignoreCase = true) == true) && p.getBoolean("hello_kitty_cute_mode", false)
+    } catch (_: Throwable) { false }
+
+    val appleLight = lightColorScheme(
+        primary = if (isFemaleKitty) Color(0xFFFF245B) else Color(0xFFFA2D48),
+        onPrimary = Color.White,
+        primaryContainer = if (isFemaleKitty) Color(0xFFFFE4EE) else Color(0xFFFFE5E9),
+        onPrimaryContainer = if (isFemaleKitty) Color(0xFF7A0928) else Color(0xFF7D0A1D),
+        secondary = if (isFemaleKitty) Color(0xFFFF5C93) else Color(0xFF1C1C1E),
+        onSecondary = Color.White,
+        secondaryContainer = if (isFemaleKitty) Color(0xFFFFEBF2) else Color(0xFFF2F2F7),
+        onSecondaryContainer = if (isFemaleKitty) Color(0xFF881337) else Color(0xFF1C1C1E),
+        background = if (isFemaleKitty) Color(0xFFFFF7FA) else Color(0xFFFFFFFF),
+        surface = if (isFemaleKitty) Color(0xFFFFF7FA) else Color(0xFFFFFFFF),
+        surfaceBright = Color(0xFFFFFFFF),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = if (isFemaleKitty) Color(0xFFFFF0F6) else Color(0xFFF9F9FB),
+        surfaceContainer = if (isFemaleKitty) Color(0xFFFFE8F1) else Color(0xFFF5F5F7),
+        surfaceContainerHigh = if (isFemaleKitty) Color(0xFFFFDCE9) else Color(0xFFEFEFF4),
+        surfaceContainerHighest = if (isFemaleKitty) Color(0xFFFFD0E2) else Color(0xFFE5E5EA),
+        onBackground = Color(0xFF1C1C1E),
+        onSurface = Color(0xFF1C1C1E),
+        onSurfaceVariant = Color(0xFF636366),
+        outline = Color(0xFFD1D1D6),
+        outlineVariant = Color(0xFFE5E5EA),
+    )
+
+    val appleDark = darkColorScheme(
+        primary = if (isFemaleKitty) Color(0xFFFF5C93) else Color(0xFFFF375F),
+        onPrimary = Color.White,
+        primaryContainer = if (isFemaleKitty) Color(0xFF4A1228) else Color(0xFF47111D),
+        onPrimaryContainer = Color(0xFFFFD9E2),
+        secondary = if (isFemaleKitty) Color(0xFFFF85B3) else Color(0xFFF5F5F7),
+        onSecondary = Color(0xFF1C1C1E),
+        secondaryContainer = if (isFemaleKitty) Color(0xFF331524) else Color(0xFF2C2C2E),
+        onSecondaryContainer = Color(0xFFF5F5F7),
+        background = if (isFemaleKitty) Color(0xFF12080E) else Color(0xFF000000),
+        surface = if (isFemaleKitty) Color(0xFF12080E) else Color(0xFF000000),
+        surfaceBright = Color(0xFF2C2C2E),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = if (isFemaleKitty) Color(0xFF1C0E16) else Color(0xFF121214),
+        surfaceContainer = if (isFemaleKitty) Color(0xFF24121C) else Color(0xFF1C1C1E),
+        surfaceContainerHigh = if (isFemaleKitty) Color(0xFF2E1724) else Color(0xFF2C2C2E),
+        surfaceContainerHighest = if (isFemaleKitty) Color(0xFF3A1D2D) else Color(0xFF3A3A3C),
+        onBackground = Color(0xFFFFFFFF),
+        onSurface = Color(0xFFFFFFFF),
+        onSurfaceVariant = Color(0xFFAEAEB2),
+        outline = Color(0xFF48484A),
+        outlineVariant = Color(0xFF2C2C2E),
+    )
+
+    val baseColorScheme = if (darkTheme) appleDark else appleLight
+    return baseColorScheme
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -180,24 +222,30 @@ fun IvorMusicTheme(
     val context = LocalContext.current
     // Configuration changes include wallpaper/UI mode changes. Rebuild then,
     // but never regenerate HCT roles on unrelated parent recompositions.
-    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    val paletteScheme = remember(context, configuration, darkTheme, colorPalette, amoledDark, paletteStyle) {
-        kodaColorScheme(context, darkTheme, colorPalette, amoledDark, paletteStyle)
+        val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    var kittyPrefRevision by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(context) {
+        val prefs = context.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+            if (key == "user_gender" || key == "hello_kitty_cute_mode") {
+                if (sp.getString("user_gender", "male") != "female" && sp.getBoolean("hello_kitty_cute_mode", false)) {
+                    sp.edit().putBoolean("hello_kitty_cute_mode", false).apply()
+                }
+                kittyPrefRevision++
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val activeKittyRevision = kittyPrefRevision
+    val paletteScheme = remember(context, configuration, darkTheme, colorPalette, amoledDark, paletteStyle, activeKittyRevision) {
+        kodaColorScheme(context, darkTheme, "$colorPalette#$activeKittyRevision", amoledDark, paletteStyle)
     }
     // The whole scheme from the cover, surfaces included, through the same
     // generator the preset palettes use - so it is one coherent scheme with
     // worked-out contrast, not album accents laid over palette surfaces.
-    val targetScheme = remember(paletteScheme, artworkSeed, darkTheme, amoledDark, paletteStyle) {
-        val scheme = if (artworkSeed == null) {
-            paletteScheme
-        } else {
-            buildSeedColorScheme(artworkSeed, darkTheme, paletteStyle)
-                .let { if (darkTheme && amoledDark) it.toAmoled() else it }
-        }
-        // AMOLED keeps its true black page: that is the whole point of it.
-        if (darkTheme && amoledDark) scheme else scheme.withTintedPages(darkTheme)
-    }
-    val colorScheme = rememberFadedColorScheme(targetScheme, fadeKey = artworkSeed)
+    val targetScheme = paletteScheme
+    val colorScheme = androidx.compose.runtime.key(activeKittyRevision) { rememberFadedColorScheme(targetScheme, fadeKey = artworkSeed) }
     
     val glassQuality by GlassSettingsStore.rememberGlassQuality()
     val view = LocalView.current

@@ -52,6 +52,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -559,6 +560,36 @@ class MainActivity : ComponentActivity() {
                         localOnlyMode = localOnlyMode,
                         onLocalOnlyModeToggle = { themeViewModel.setLocalOnlyMode(it) }
                     )
+                    val hkRootCtx = LocalContext.current
+                    var isFemaleKittyActive by remember {
+                        val p = hkRootCtx.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+                        mutableStateOf(
+                            p.getString("user_gender", "male") == "female" &&
+                                p.getBoolean("hello_kitty_cute_mode", false)
+                        )
+                    }
+                    androidx.compose.runtime.DisposableEffect(hkRootCtx) {
+                        val p = hkRootCtx.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+                        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, _ ->
+                            isFemaleKittyActive =
+                                sp.getString("user_gender", "male") == "female" &&
+                                    sp.getBoolean("hello_kitty_cute_mode", false)
+                        }
+                        p.registerOnSharedPreferenceChangeListener(listener)
+                        onDispose { p.unregisterOnSharedPreferenceChangeListener(listener) }
+                    }
+                    if (isFemaleKittyActive) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .zIndex(999f)
+                        ) {
+                            com.ivor.ivormusic.ui.theme.RoamingHelloKittyOverlay(
+                                isPlaying = true,
+                                bottomClearance = 136.dp
+                            )
+                        }
+                    }
                 }
                 }
             }

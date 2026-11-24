@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import com.ivor.ivormusic.ui.theme.toGlassTokens
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
@@ -691,6 +692,11 @@ fun ExpandablePlayer(
                     // end, so the second half of the motion is one opaque
                     // screen growing instead of a washed-out one.
                     val fullAlpha = containerFullAlpha(expandProgress)
+                    val hkCtx = LocalContext.current
+                    val hkPrefs = remember(hkCtx) { com.ivor.ivormusic.data.ThemePreferences(hkCtx) }
+                    val hkGender by hkPrefs.userGender.collectAsState()
+                    val hkMode by hkPrefs.helloKittyMode.collectAsState()
+                    val showHelloKittyPlayer = hkGender == com.ivor.ivormusic.data.UserGender.FEMALE && hkMode
                     // Optionally re-theme the expanded player's accent roles
                     // from the album cover; every style's buttons read
                     // MaterialTheme.colorScheme, so one wrapper covers them

@@ -1133,6 +1133,16 @@ class MusicService : MediaLibraryService() {
             // Android 16 Live Update: dismiss when playback ends or returns to idle so
             // the progress chip never lingers on the lock screen / shade after the
             // queue finishes or the service is paused.
+            if (playbackState == Player.STATE_ENDED &&
+                player.playWhenReady &&
+                player.duration > 15_000L &&
+                player.currentPosition in 1_000L..(player.duration - 6_000L)
+            ) {
+                KLog.w(TAG, "Stream truncated early at ${player.currentPosition}ms/${player.duration}ms; recovering...")
+                playbackRecovery.refreshCurrent()
+                return
+            }
+
             if (playbackState == Player.STATE_ENDED || playbackState == Player.STATE_IDLE) {
                 progressTicker.stop()
                 musicProgressLiveUpdate?.hide()

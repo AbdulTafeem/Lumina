@@ -69,9 +69,9 @@ internal class YouTubeHttp(
     // cap enforced by OkHttp itself — unlike withTimeoutOrNull, it cannot be
     // defeated by a thread blocked inside execute().
     val streamResolveClient = okHttpClient.newBuilder()
-        .connectTimeout(4, TimeUnit.SECONDS)
-        .readTimeout(5, TimeUnit.SECONDS)
-        .callTimeout(8, TimeUnit.SECONDS)
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .callTimeout(15, TimeUnit.SECONDS)
         .build()
 
     // The client NewPipe's downloader runs on. It needs its own callTimeout for

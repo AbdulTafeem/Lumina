@@ -36,15 +36,11 @@ fun ColorScheme.toGlassTokens(
 ): GlassTokens {
     val base = accentOverride ?: surfaceContainerHigh
     return GlassTokens(
-        // Crystal-clear iOS Liquid Glass tint (lets underlying colors breathe through)
-        tintColor = base.copy(alpha = if (isLight) 0.48f else 0.34f),
-        // Crisp white-infused specular rim highlight (top-left light source)
-        rimHighlight = if (isLight) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.42f),
-        // Deep glass refraction edge shadow (bottom-right)
-        rimShadow = if (isLight) outline.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.45f),
-        // Subtle chromatic/primary inner caustic bounce
-        innerGlow = (accentOverride ?: primary).copy(alpha = if (isLight) 0.16f else 0.22f),
-        scrimColor = surface.copy(alpha = if (isLight) 0.58f else 0.52f)
+        tintColor = base.copy(alpha = if (isLight) 0.92f else 0.86f),
+        rimHighlight = if (isLight) Color.White.copy(alpha = 0.98f) else Color.White.copy(alpha = 0.52f),
+        rimShadow = if (isLight) outline.copy(alpha = 0.28f) else Color.Black.copy(alpha = 0.52f),
+        innerGlow = (accentOverride ?: primary).copy(alpha = if (isLight) 0.14f else 0.20f),
+        scrimColor = surface.copy(alpha = if (isLight) 0.94f else 0.90f)
     )
 }
 

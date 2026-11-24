@@ -8,6 +8,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class UserGender(val storageId: String, val label: String) {
+    MALE("male", "Male"),
+    FEMALE("female", "Female"),
+    OTHERS("others", "Others");
+
+    companion object {
+        fun fromStorageId(value: String?): UserGender =
+            entries.firstOrNull { it.storageId.equals(value, ignoreCase = true) } ?: MALE
+    }
+}
+
 /** Stable destinations in Video mode's bottom navigation. Persist [storageId], never the ordinal. */
 enum class VideoHomeDestination(val tabId: Int, val storageId: String) {
     HOME(0, "home"),
@@ -66,6 +77,26 @@ class ThemePreferences(context: Context) {
             .putBoolean(KEY_LYRICS_ALLOW_PLAIN_TEXT, normalized.allowPlainText)
             .apply()
         _lyricsConfiguration.value = normalized
+    }
+
+    private val _userGender = MutableStateFlow(UserGender.fromStorageId(prefs.getString("user_gender", "male")))
+    val userGender: StateFlow<UserGender> = _userGender.asStateFlow()
+    fun setUserGender(gender: UserGender) {
+        val editor = prefs.edit().putString("user_gender", gender.storageId)
+        if (gender != UserGender.FEMALE) {
+            editor.putBoolean("hello_kitty_cute_mode", false)
+            _helloKittyMode.value = false
+        }
+        editor.apply()
+        _userGender.value = gender
+    }
+
+    private val _helloKittyMode = MutableStateFlow(prefs.getBoolean("hello_kitty_cute_mode", false))
+    val helloKittyMode: StateFlow<Boolean> = _helloKittyMode.asStateFlow()
+    fun setHelloKittyMode(enabled: Boolean) {
+        val allowed = enabled && _userGender.value == UserGender.FEMALE
+        prefs.edit().putBoolean("hello_kitty_cute_mode", allowed).apply()
+        _helloKittyMode.value = allowed
     }
 
     private val _themeMode = MutableStateFlow(getThemeModePreference())

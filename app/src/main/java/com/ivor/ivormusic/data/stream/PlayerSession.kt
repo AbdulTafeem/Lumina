@@ -74,7 +74,7 @@ internal class PlayerSession(
                         "Resolve[visionOS] googlevideo refuses this visitorData past the opening " +
                             "(round $round/$PROBE_ROUNDS) videoId=$videoId",
                     )
-                    if (round == PROBE_ROUNDS) return direct
+                    if (round == PROBE_ROUNDS) return VisionOsOutcome(answer = null, botChecked = false)
                     // Ladders other surfaces resolved under this token are as
                     // dead. Not clear(): a video resolution runs this inside
                     // the cache, and clear() would cancel it.

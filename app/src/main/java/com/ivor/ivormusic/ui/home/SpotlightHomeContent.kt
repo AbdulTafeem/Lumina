@@ -212,6 +212,11 @@ fun SpotlightHomeContent(
             item(key = "chips") {
                 SpotlightFilterChips(selected = filter, onSelect = onFilterChange)
             }
+            if (filter == SpotlightFilter.All) {
+                item(key = "editorial-spatial-deck") {
+                    EditorialSpatialMixDeck(songs = songs, likedSongs = likedSongs, recentlyPlayed = recentlyPlayed, discoverySongs = discoverySongs, isDarkMode = isDarkMode, onPlaySongs = onPlaySongs)
+                }
+            }
 
             // The shortcut grid only makes sense unfiltered - a two-column grid
             // of "your most reached-for things" is not a thing you scope.
