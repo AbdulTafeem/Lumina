@@ -527,13 +527,9 @@ fun KodaAppIcon(
     val finalDark2 = if (animateColors) animDark2 else dark2
     val finalDark3 = if (animateColors) animDark3 else dark3
 
-    val blobPath = remember { PathParser.createPathFromPathData(KodaIconPaths.BLOB).asComposePath() }
-    val noteBodyPath = remember { PathParser.createPathFromPathData(KodaIconPaths.NOTE_BODY).asComposePath() }
-    val noteFlagPath = remember { PathParser.createPathFromPathData(KodaIconPaths.NOTE_FLAG).asComposePath() }
-    val dark1Path = remember { PathParser.createPathFromPathData(KodaIconPaths.DARK1).asComposePath() }
-    val dark2Path = remember { PathParser.createPathFromPathData(KodaIconPaths.DARK2).asComposePath() }
-    val dark3Path = remember { PathParser.createPathFromPathData(KodaIconPaths.DARK3).asComposePath() }
-    val dotPath = remember { PathParser.createPathFromPathData(KodaIconPaths.DOT).asComposePath() }
+    val leftPillPath = remember { PathParser.createPathFromPathData("M2,22A8,8 0 0,1 18,22L18,54A8,8 0 0,1 2,54Z").asComposePath() }
+    val centerPillPath = remember { PathParser.createPathFromPathData("M22,6A8,8 0 0,1 38,6L38,58A8,8 0 0,1 22,58Z").asComposePath() }
+    val rightPillPath = remember { PathParser.createPathFromPathData("M42,15A8,8 0 0,1 58,15L58,51A8,8 0 0,1 42,51Z").asComposePath() }
 
     val containerMod = if (containerColor != null) {
         modifier
@@ -555,16 +551,37 @@ fun KodaAppIcon(
             withTransform({
                 translate(offsetX, offsetY)
                 scale(scaleFactor, scaleFactor, Offset.Zero)
-                translate(19.44f, 24.4f)
-                scale(0.16f, 0.16f, Offset.Zero)
+                translate(24f, 22f)
             }) {
-                drawPath(blobPath, finalBlob)
-                drawPath(noteBodyPath, finalNote)
-                drawPath(noteFlagPath, finalFlag)
-                drawPath(dark1Path, finalDark1)
-                drawPath(dark2Path, finalDark2)
-                drawPath(dark3Path, finalDark3)
-                drawPath(dotPath, finalDot)
+                val pillFill = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(finalDark1, finalDark2, finalDark3),
+                    startY = 6f,
+                    endY = 62f
+                )
+                val leftStroke = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(finalBlob, finalNote, finalBlob.copy(alpha = 0.45f)),
+                    startY = 14f,
+                    endY = 62f
+                )
+                val centerStroke = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(finalNote, finalFlag, finalDot),
+                    startY = 6f,
+                    endY = 58f
+                )
+                val rightStroke = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(finalNote.copy(alpha = 0.9f), finalDot, finalBlob.copy(alpha = 0.45f)),
+                    startY = 15f,
+                    endY = 51f
+                )
+
+                drawPath(leftPillPath, pillFill)
+                drawPath(leftPillPath, leftStroke, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.35f))
+
+                drawPath(centerPillPath, pillFill)
+                drawPath(centerPillPath, centerStroke, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.45f))
+
+                drawPath(rightPillPath, pillFill)
+                drawPath(rightPillPath, rightStroke, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.35f))
             }
         }
     }

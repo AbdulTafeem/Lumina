@@ -5,20 +5,19 @@
     android:viewportHeight="108">
 
     <group
-        android:scaleX="0.16"
-        android:scaleY="0.16"
-        android:translateX="19.44"
-        android:translateY="24.4"
-        android:pivotX="0"
-        android:pivotY="0">
-
+        android:translateX="24"
+        android:translateY="22">
+        <!-- Left Pill -->
         <path
             android:fillColor="#000000"
-            android:fillType="evenOdd"
-            android:pathData="
-                M148,54C166,42 192,46 218,62L332,130C356,144 366,170 352,196L294,300C280,324 252,332 224,320L116,274C90,262 80,236 92,208L136,104C142,84 138,62 148,54Z
-                M188,104C206,104 214,118 214,142V226C214,254 192,272 166,270C142,268 128,248 134,226C140,204 164,194 186,200V122C186,110 182,104 188,104Z
-                M214,132C246,144 282,166 292,186C300,202 284,216 254,230C234,240 222,226 222,204V152C222,138 218,134 214,132Z
-                M276,262C284,256 298,260 302,270C306,280 296,292 284,290C272,288 268,268 276,262Z" />
+            android:pathData="M2,22A8,8 0 0,1 18,22L18,54A8,8 0 0,1 2,54Z" />
+        <!-- Center Flagship Pill -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M22,6A8,8 0 0,1 38,6L38,58A8,8 0 0,1 22,58Z" />
+        <!-- Right Pill -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M42,15A8,8 0 0,1 58,15L58,51A8,8 0 0,1 42,51Z" />
     </group>
 </vector>

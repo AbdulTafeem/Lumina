@@ -581,7 +581,7 @@ fun ExpandablePlayer(
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 val glassMiniActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-                if (glassMiniActive && expandProgress < 0.999f) {
+                if (glassMiniActive && expandProgress < 0.04f) {
                     val miniTokens = MaterialTheme.colorScheme.toGlassTokens(accentOverride = containerColor)
                     com.ivor.ivormusic.ui.theme.GlassSurface(
                         shape = CappedRoundedShape(cornerRadius.coerceAtLeast(0.dp)),
@@ -724,16 +724,11 @@ fun ExpandablePlayer(
                             // object and read as a slip.
                             .graphicsLayer { alpha = fullAlpha }
                     ) {
-                        // The live player blurs beneath the style wheel.
-                        val wheelBlur by animateDpAsState(
-                            targetValue = if (styleWheel.isOpen) 24.dp else 0.dp,
-                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                            label = "StyleWheelBlur"
-                        )
+                        // Static blur radius when open avoids rebuilding GPU RenderEffect shaders on every frame.
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(if (wheelBlur > 0.5.dp) Modifier.blur(wheelBlur) else Modifier)
+                                .then(if (styleWheel.isOpen) Modifier.blur(20.dp) else Modifier)
                         ) {
                         // Any artwork can host the wheel's hold gesture
                         // through this local, without per-style plumbing.
