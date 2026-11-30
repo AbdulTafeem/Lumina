@@ -95,7 +95,7 @@ fun InAppUpdatePrompt(localOnlyMode: Boolean) {
             },
             title = {
                 Text(
-                    text = "Lumina v${update.latestVersion} Available",
+                    text = "Veyraq v${update.latestVersion} Available",
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -103,7 +103,7 @@ fun InAppUpdatePrompt(localOnlyMode: Boolean) {
                 Column {
                     Text(
                         text = update.releaseNotes.ifBlank {
-                            "A new version of Lumina with performance improvements and new features is ready."
+                            "A new version of Veyraq with performance improvements and new features is ready."
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -156,7 +156,7 @@ fun InAppUpdatePrompt(localOnlyMode: Boolean) {
                             try {
                                 val apkFile = withContext(Dispatchers.IO) {
                                     val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-                                    dir.listFiles()?.forEach { it.delete() }; val target = File(dir, "lumina-v${update.latestVersion}.apk")
+                                    dir.listFiles()?.forEach { it.delete() }; val target = File(dir, "veyraq-v${update.latestVersion}.apk")
                                     val req = Request.Builder().url(apkUrl).build()
                                     OkHttpClient().newCall(req).execute().use { resp ->
                                         if (!resp.isSuccessful) throw Exception("Download failed (${resp.code})")

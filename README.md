@@ -1,11 +1,11 @@
-# ✨ Lumina Music
+# ✨ Veyraq Music
 
 **Made by Tafeem** ([@AbdulTafeem](https://github.com/AbdulTafeem))
 
 A modern Android music & media client crafted with **Material 3 Expressive** and **Real iOS 26 Liquid Glass** optics.
 
 ## 📲 Download APK
-👉 **[Download Lumina v1.0.0 (8.72 MB Release APK)](https://github.com/AbdulTafeem/Lumina-Music/releases/latest)**
+👉 **[Download Veyraq v1.0.0 (8.72 MB Release APK)](https://github.com/AbdulTafeem/Veyraq-Music/releases/latest)**
 
 ## 🌟 Key Features
 - **Real iOS 26 Liquid Glass Optics:** Custom AGSL shaders featuring frosted Gaussian backdrop blur, curved bezel lens refraction, RGB chromatic dispersion, and 3D specular highlights.

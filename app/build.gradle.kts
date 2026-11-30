@@ -31,8 +31,8 @@ android {
         // platform did not gain until API 33.
         minSdk = 30
         targetSdk = 36
-        versionCode = 37
-        versionName = "5.7.1"
+        versionCode = 38
+        versionName = "5.7.2"
         manifestPlaceholders["appLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -96,7 +96,7 @@ android {
             // widgets, media session and sign-in state during testing.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            manifestPlaceholders["appLabel"] = "Lumina Debug"
+            manifestPlaceholders["appLabel"] = "Veyraq Debug"
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -168,7 +168,7 @@ kotlin {
 
 // Build info available via BuildConfig
 android.defaultConfig.apply {
-    buildConfigField("String", "GITHUB_REPO", "\"AbdulTafeem/Lumina-Releases\"")
+    buildConfigField("String", "GITHUB_REPO", "\"AbdulTafeem/Veyraq-Releases\"")
     buildConfigField("String", "GITHUB_USERNAME", "\"AbdulTafeem\"")
 }
 

@@ -31,7 +31,7 @@ import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 
 /**
- * The open-source libraries Lumina is built on, with their licences.
+ * The open-source libraries Veyraq is built on, with their licences.
  *
  * The list is generated at build time by the AboutLibraries Gradle plugin from
  * the actual dependency graph (the `aboutlibraries` raw resource), so it cannot

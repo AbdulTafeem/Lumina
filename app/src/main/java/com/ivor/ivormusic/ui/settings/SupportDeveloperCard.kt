@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SupportDeveloperCard() {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("lumina_supporter_prefs", Context.MODE_PRIVATE) }
+    val prefs = remember { context.getSharedPreferences("veyraq_supporter_prefs", Context.MODE_PRIVATE) }
     var isSupporter by remember { mutableStateOf(prefs.getBoolean("is_gold_supporter", false)) }
     var selectedAmount by remember { mutableIntStateOf(99) }
     val upiId = "rxstore458@okhdfcbank"
@@ -104,7 +104,7 @@ fun SupportDeveloperCard() {
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Support Lumina & Tafeem",
+                        text = "Support Veyraq & Tafeem",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -120,7 +120,7 @@ fun SupportDeveloperCard() {
                     }
                 }
                 Text(
-                    text = if (isSupporter) "Gold Founder Supporter Unlocked" else "Keep Lumina 100% ad-free & blazing fast",
+                    text = if (isSupporter) "Gold Founder Supporter Unlocked" else "Keep Veyraq 100% ad-free & blazing fast",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isSupporter) Color(0xFFFFD166) else Color.White.copy(alpha = 0.72f)
                 )
@@ -172,7 +172,7 @@ fun SupportDeveloperCard() {
                         .authority("pay")
                         .appendQueryParameter("pa", upiId)
                         .appendQueryParameter("pn", "Tafeem")
-                        .appendQueryParameter("tn", "Support Lumina Music")
+                        .appendQueryParameter("tn", "Support Veyraq Music")
                         .appendQueryParameter("am", selectedAmount.toString())
                         .appendQueryParameter("cu", "INR")
                         .build()

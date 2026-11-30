@@ -233,7 +233,8 @@ fun MiniPlayerContent(
                 next = nextSong,
                 neighbour = { song -> MiniSongIdentity(song, secondLineOf(song, false), contentColor, detailAlpha) },
             ) {
-                MiniSongIdentity(currentSong, secondLineOf(currentSong, true), contentColor, detailAlpha) {
+                VeyraqLiveBarsMark(isPlaying = isPlaying, size = 20.dp, modifier = Modifier.padding(end = 6.dp))
+                    MiniSongIdentity(currentSong, secondLineOf(currentSong, true), contentColor, detailAlpha) {
                     // Album Art with Circular Progress Ring - doubles as the
                     // play/pause target, so the most-hit part of the pill
                     // toggles playback instead of only expanding the player.

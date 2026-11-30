@@ -320,6 +320,7 @@ fun HomeScreen(
 
     val currentSong by playerViewModel.currentSong.collectAsState()
     val isPlaying by playerViewModel.isPlaying.collectAsState()
+    var backFlowPulse by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val isBuffering by playerViewModel.isBuffering.collectAsState()
     val playWhenReady by playerViewModel.playWhenReady.collectAsState()
     val progress by playerViewModel.progress.collectAsState()
@@ -561,6 +562,7 @@ fun HomeScreen(
 
     // Handle back button to return to Home tab if on Search or Library
     BackHandler(enabled = selectedTab != rootTab) {
+        backFlowPulse += 1
         selectedTab = rootTab
     }
 

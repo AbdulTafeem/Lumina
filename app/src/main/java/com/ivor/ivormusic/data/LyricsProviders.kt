@@ -52,7 +52,7 @@ internal class LyricsHttpClient {
         val request = Request.Builder()
             .url(builder.build().toString())
             .header("Accept", "application/json, application/xml, text/plain, */*")
-            .header("User-Agent", "Koda Android (https://github.com/AbdulTafeem/Lumina)")
+            .header("User-Agent", "Veyraq (https://github.com/AbdulTafeem/Lumina)")
             .build()
 
         return suspendCancellableCoroutine { continuation ->
