@@ -566,7 +566,7 @@ enum class YouTubeAudioTrackKind {
  * original), each tagged `audioTrack {id: "de.3", displayName, audioIsDefault}`
  * and `xtags` {acont: dubbed, lang: de}. The URLs are plain and ranged reads are
  * served to the end of the file; the original stays `audioIsDefault` whatever
- * `hl` says, so which track plays is entirely Koda's choice.
+ * `hl` says, so which track plays is entirely Veyraq's choice.
  */
 data class YouTubeAudioTrack(
     /** YouTube's track id, e.g. "de.3" or "en-US.4"; stable across URL refreshes. */

@@ -22,7 +22,7 @@ import com.ivor.ivormusic.util.KLog
  *
  * Progress is reported as two [NotificationCompat.ProgressStyle] segments that
  * mirror how a download actually runs: a short "preparing" leg while the stream
- * URL is resolved, then the byte transfer. The Koda mark rides the bar as the
+ * URL is resolved, then the byte transfer. The Veyraq mark rides the bar as the
  * tracker icon, and the status bar chip carries the percentage.
  *
  * Live Updates need three things to line up, and any one of them missing simply
@@ -30,7 +30,7 @@ import com.ivor.ivormusic.util.KLog
  *  - API 36+ (below that [NotificationCompat.Builder.setRequestPromotedOngoing]
  *    is a no-op),
  *  - the user leaving the in-app setting on,
- *  - the user not having revoked promoted notifications for Koda in system
+ *  - the user not having revoked promoted notifications for Veyraq in system
  *    settings, which is what [NotificationManagerCompat.canPostPromotedNotifications]
  *    reports.
  *

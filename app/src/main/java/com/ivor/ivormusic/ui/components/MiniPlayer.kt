@@ -83,7 +83,6 @@ import com.ivor.ivormusic.data.MiniPlayerColor
 import com.ivor.ivormusic.data.MiniPlayerCustomization
 import com.ivor.ivormusic.data.MiniSecondLine
 import com.ivor.ivormusic.data.Song
-import com.ivor.ivormusic.ui.player.EditorialPolygonShape
 import com.ivor.ivormusic.ui.player.rememberPlayerHaptics
 import kotlinx.coroutines.isActive
 
@@ -210,7 +209,7 @@ fun MiniPlayerContent(
     ) {
         // Behind everything, clipped by the pill: a Surface stacks its
         // children, so this simply sits under the row.
-        if (progressStyle.showsFill) {
+        if (progressStyle.showsFill && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current == com.ivor.ivormusic.ui.theme.GlassQuality.OFF) {
             MiniProgressFill(progress = progressNow, isPlaying = isPlaying, detailAlpha = detailAlpha)
         }
         Row(
@@ -233,8 +232,7 @@ fun MiniPlayerContent(
                 next = nextSong,
                 neighbour = { song -> MiniSongIdentity(song, secondLineOf(song, false), contentColor, detailAlpha) },
             ) {
-                VeyraqLiveBarsMark(isPlaying = isPlaying, size = 20.dp, modifier = Modifier.padding(end = 6.dp))
-                    MiniSongIdentity(currentSong, secondLineOf(currentSong, true), contentColor, detailAlpha) {
+                MiniSongIdentity(currentSong, secondLineOf(currentSong, true), contentColor, detailAlpha) {
                     // Album Art with Circular Progress Ring - doubles as the
                     // play/pause target, so the most-hit part of the pill
                     // toggles playback instead of only expanding the player.
@@ -730,7 +728,7 @@ private fun MiniPlayingArtwork(
                 .size(MINI_COVER_SIZE)
                 .graphicsLayer {
                     rotationZ = angle.floatValue
-                    shape = UnitMorphShape(morphs[morphIndex()], morphProgress())
+                    shape = RoundedCornerShape(10.dp)
                     clip = true
                 }
         ) {
@@ -791,7 +789,7 @@ private class UnitMorphShape(private val morph: Morph, private val progress: Flo
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MiniSongArtwork(song: Song, modifier: Modifier = Modifier) {
-    val shape = remember { EditorialPolygonShape(MaterialShapes.Cookie9Sided) }
+    val shape = remember { RoundedCornerShape(10.dp) }
     Box(
         modifier = modifier
             .size(MINI_COVER_SIZE)

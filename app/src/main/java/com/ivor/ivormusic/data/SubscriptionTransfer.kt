@@ -166,7 +166,7 @@ object SubscriptionTransfer {
     }
 
     /**
-     * How many entries in [text] belonged to a service Koda cannot play
+     * How many entries in [text] belonged to a service Veyraq cannot play
      * (BiliBili, NicoNico, SoundCloud...). Reported separately so a PipePipe
      * user is told why 40 of their 200 channels did not come across, rather
      * than silently losing them.
@@ -310,7 +310,7 @@ object SubscriptionTransfer {
     }
 
     /**
-     * Feed groups, mapped onto Koda's own. Older schema revisions have no
+     * Feed groups, mapped onto Veyraq's own. Older schema revisions have no
      * group tables at all, so a failure here costs the groups and keeps the
      * channels rather than failing the import - the channels are the point.
      *
@@ -392,7 +392,7 @@ object SubscriptionTransfer {
     /**
      * Groups exported alongside the channels. NewPipe itself has never put
      * groups in its export (a long-standing open request), so this only ever
-     * matches Koda's own files - hence the tolerant read and the empty
+     * matches Veyraq's own files - hence the tolerant read and the empty
      * fallback for everyone else's.
      */
     fun parseGroups(text: String): List<SubscriptionGroup> {
@@ -548,7 +548,7 @@ object SubscriptionTransfer {
     // ---------------- Export ----------------
 
     /**
-     * Writes the NewPipe-compatible shape, so a Koda export imports cleanly
+     * Writes the NewPipe-compatible shape, so a Veyraq export imports cleanly
      * into NewPipe, PipePipe and Tubular. Groups ride along under a top-level
      * `groups` key that those apps ignore, which is the only way to keep them
      * without breaking interchange.

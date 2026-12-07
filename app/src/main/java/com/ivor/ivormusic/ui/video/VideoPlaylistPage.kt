@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.video
 
+import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -974,7 +976,7 @@ private fun VideoPlaylistHero(
                         contentAlignment = Alignment.Center
                     ) {
                         Surface(
-                            shape = MaterialShapes.Cookie9Sided.toShape(),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.1f),
                             modifier = Modifier
                                 .padding(top = statusBarTop)

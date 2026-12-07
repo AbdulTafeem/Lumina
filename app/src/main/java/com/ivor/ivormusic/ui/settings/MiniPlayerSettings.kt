@@ -292,7 +292,7 @@ private fun MiniPlayerPreview(customization: MiniPlayerCustomization, progress: 
     )
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
     val outline = MaterialTheme.colorScheme.primary
-    val coverShape = MaterialShapes.Cookie9Sided.toShape()
+    val coverShape = CircleShape
 
     Surface(
         modifier = Modifier

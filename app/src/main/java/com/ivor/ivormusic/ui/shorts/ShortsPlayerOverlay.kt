@@ -409,7 +409,7 @@ fun ShortsPlayerOverlay(
                         Box(
                             modifier = Modifier
                                 .size(80.dp)
-                                .clip(MaterialShapes.Cookie12Sided.toShape())
+                                .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f)),
                             contentAlignment = Alignment.Center
                         ) {
@@ -445,7 +445,7 @@ fun ShortsPlayerOverlay(
                                 Box(
                                     modifier = Modifier
                                         .size(56.dp)
-                                        .clip(MaterialShapes.Cookie9Sided.toShape())
+                                        .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.errorContainer),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -626,7 +626,7 @@ fun ShortsPlayerOverlay(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f)),
                             contentAlignment = Alignment.Center
                         ) {
@@ -816,7 +816,7 @@ fun ShortsPlayerOverlay(
             }
         }
 
-        // Wavy playback progress, Koda's player signature; the wave settles
+        // Wavy playback progress, Veyraq's player signature; the wave settles
         // flat while paused, the same as the music player's bar.
         //
         // **The amplitude is read straight from `isPlaying` and not animated
@@ -988,7 +988,7 @@ private fun ShortsAction(
             else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
         label = "shortsActionContainer"
     )
-    val buttonShape = if (active) MaterialShapes.Cookie9Sided.toShape() else CircleShape
+    val buttonShape = if (active) CircleShape else CircleShape
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -1009,7 +1009,7 @@ private fun ShortsAction(
                             scaleY = 0.3f + p * 1.2f
                             alpha = 1f - p
                         }
-                        .clip(MaterialShapes.Burst.toShape())
+                        .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
                 )
             }

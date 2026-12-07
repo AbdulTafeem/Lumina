@@ -271,7 +271,7 @@ private fun CreatorBanner(
                             .align(Alignment.CenterEnd)
                             .padding(end = 24.dp)
                             .size(150.dp)
-                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .clip(CircleShape)
                             .graphicsLayer { alpha = 0.35f }
                     )
                 }

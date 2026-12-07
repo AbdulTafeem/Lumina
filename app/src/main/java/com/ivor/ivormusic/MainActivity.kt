@@ -52,7 +52,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -122,7 +121,7 @@ class MainActivity : ComponentActivity() {
     // present on one intent.
     private var pendingExternalVideo by androidx.compose.runtime.mutableStateOf<PendingExternalVideo?>(null)
 
-    // The audio counterpart: an audio file opened with or shared into Koda,
+    // The audio counterpart: an audio file opened with or shared into Veyraq,
     // played through the music player rather than the video one.
     private var pendingExternalAudio by androidx.compose.runtime.mutableStateOf<com.ivor.ivormusic.ui.player.PendingExternalAudio?>(null)
 
@@ -155,7 +154,7 @@ class MainActivity : ComponentActivity() {
         // Transaction) dereferences the starting window's surface without
         // checking it: when the window is already gone - a slow start on a
         // low-memory phone - the app dies on its first frame with a
-        // NullPointerException nothing in Koda can catch. Left alone, the
+        // NullPointerException nothing in Veyraq can catch. Left alone, the
         // system removes the splash itself and that code never runs.
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -188,9 +187,17 @@ class MainActivity : ComponentActivity() {
         // letterbox the rest of the app for the remainder of the session.
         // Controls still handle status/navigation bars independently; only
         // the notch-specific exclusion is deliberately ignored.
-        window.attributes = window.attributes.also {
-            it.layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        // The field is API 28 and ALWAYS is API 30; 28-29 get SHORT_EDGES,
+        // which covers the notch in portrait and landscape alike.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.also {
+                it.layoutInDisplayCutoutMode =
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
+            }
         }
 
         setContent {
@@ -320,8 +327,14 @@ class MainActivity : ComponentActivity() {
                 // a playlist page there tints its accents as it did before.
                 artworkWholeApp = albumThemeWholeApp && !videoMode
             ) {
+                // One holder for every song and video row. MusicApp writes it
+                // in place; the instance never changes, so a new song does not
+                // invalidate lists that only derive a boolean per row.
+                val nowPlayingState = androidx.compose.runtime.remember {
+                    com.ivor.ivormusic.ui.components.NowPlayingState()
+                }
                 val videoListLayout by themeViewModel.videoListLayout.collectAsState()
-                // Every link Koda draws goes through LocalUriHandler, so this
+                // Every link Veyraq draws goes through LocalUriHandler, so this
                 // is the one place a YouTube URL is kept in the app rather than
                 // handed to the browser or the YouTube app. Anything the link
                 // parser cannot act on still leaves, as before.
@@ -350,7 +363,8 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.ivor.ivormusic.ui.video.LocalVideoListLayout provides videoListLayout,
                     androidx.compose.ui.platform.LocalUriHandler provides inAppUriHandler,
-                    com.ivor.ivormusic.ui.theme.LocalDrawBesideCutout provides drawBesideCutout
+                    com.ivor.ivormusic.ui.theme.LocalDrawBesideCutout provides drawBesideCutout,
+                    com.ivor.ivormusic.ui.components.LocalNowPlaying provides nowPlayingState
                 ) {
                 Box(
                     modifier = Modifier
@@ -560,36 +574,6 @@ class MainActivity : ComponentActivity() {
                         localOnlyMode = localOnlyMode,
                         onLocalOnlyModeToggle = { themeViewModel.setLocalOnlyMode(it) }
                     )
-                    val hkRootCtx = LocalContext.current
-                    var isFemaleKittyActive by remember {
-                        val p = hkRootCtx.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
-                        mutableStateOf(
-                            p.getString("user_gender", "male") == "female" &&
-                                p.getBoolean("hello_kitty_cute_mode", false)
-                        )
-                    }
-                    androidx.compose.runtime.DisposableEffect(hkRootCtx) {
-                        val p = hkRootCtx.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
-                        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, _ ->
-                            isFemaleKittyActive =
-                                sp.getString("user_gender", "male") == "female" &&
-                                    sp.getBoolean("hello_kitty_cute_mode", false)
-                        }
-                        p.registerOnSharedPreferenceChangeListener(listener)
-                        onDispose { p.unregisterOnSharedPreferenceChangeListener(listener) }
-                    }
-                    if (isFemaleKittyActive) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .zIndex(999f)
-                        ) {
-                            com.ivor.ivormusic.ui.theme.RoamingHelloKittyOverlay(
-                                isPlaying = true,
-                                bottomClearance = 136.dp
-                            )
-                        }
-                    }
                 }
                 }
             }
@@ -606,7 +590,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Daily time limit bookkeeping. STARTED is the whole definition of
-     * "using Koda" here: foregrounded, on screen, in front of the user.
+     * "using Veyraq" here: foregrounded, on screen, in front of the user.
      * PiP counts as background - the video is a floating window, not app use.
      */
     override fun onStart() {
@@ -681,7 +665,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * A link shared into Koda while it was already running is delivered here
+     * A link shared into Veyraq while it was already running is delivered here
      * rather than through a fresh onCreate, thanks to singleTop.
      */
     override fun onNewIntent(intent: Intent) {
@@ -757,7 +741,7 @@ class MainActivity : ComponentActivity() {
         pendingSharedLink = PendingSharedLink(text, ++sharedLinkCounter)
     }
 
-    /** A YouTube link tapped inside Koda, opened through the shared-link path. */
+    /** A YouTube link tapped inside Veyraq, opened through the shared-link path. */
     private fun openLinkInApp(url: String) {
         pendingSharedLink = PendingSharedLink(url, ++sharedLinkCounter, fromApp = true)
     }
@@ -980,6 +964,13 @@ fun MusicApp(
         PlayerViewModel(context.applicationContext)
     }
     val homeViewModel: HomeViewModel = viewModel()
+    // Recap's shelf is a route and its story an overlay above everything;
+    // both read this one view model. Any screen opens the shelf through
+    // LocalRecapLauncher, provided around the NavHost below.
+    val recapViewModel: com.ivor.ivormusic.ui.recap.RecapViewModel = viewModel()
+    val openRecap: () -> Unit = remember(navController) {
+        { navController.navigate("recap") { launchSingleTop = true } }
+    }
 
     val videoPlayerViewModel: com.ivor.ivormusic.ui.video.VideoPlayerViewModel = viewModel()
     val shortsPlayerViewModel: com.ivor.ivormusic.ui.shorts.ShortsPlayerViewModel = viewModel()
@@ -1236,7 +1227,24 @@ fun MusicApp(
     val overlayVideo by videoPlayerViewModel.currentVideo.collectAsState()
     val isVideoOverlayExpanded by videoPlayerViewModel.isExpanded.collectAsState()
     val hasVideoMiniPlayer = overlayVideo != null && !isVideoOverlayExpanded
-    val musicPillVisible = playerViewModel.currentSong.collectAsState().value != null
+    val playingSong by playerViewModel.currentSong.collectAsState()
+    val musicPlayWhenReady by playerViewModel.playWhenReady.collectAsState()
+    // The same rule HomeScreen draws by, or the video bar would stack over an
+    // empty slot where a parked pill used to be.
+    val musicPillVisible = playingSong != null && !com.ivor.ivormusic.ui.player.isMusicMiniParked(
+        videoMode = videoMode,
+        hasVideoMiniPlayer = hasVideoMiniPlayer,
+        musicPlayWhenReady = musicPlayWhenReady,
+    )
+    val nowPlayingState = com.ivor.ivormusic.ui.components.LocalNowPlaying.current
+    androidx.compose.runtime.SideEffect {
+        nowPlayingState.update(
+            mediaId = playingSong?.id,
+            playing = isMusicPlaying,
+            videoId = overlayVideo?.videoId,
+            videoPlaying = isVideoPlaying,
+        )
+    }
 
     // The floating nav bar and the music pill both live inside HomeScreen, so
     // they exist on the "home" route and nowhere else. The video overlay is
@@ -1380,6 +1388,9 @@ fun MusicApp(
         return
     }
 
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.ivor.ivormusic.ui.recap.LocalRecapLauncher provides openRecap
+    ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1442,7 +1453,15 @@ fun MusicApp(
                 }
                 HomeScreen(
                     compactVideoHome = compactVideoHome,
-                    inlinePreviews = inlinePreviews,
+                    // Off while a player covers the feed. The feed under the
+                    // overlay is never paused and its cards still read as on
+                    // screen, so nothing else stops a preview there - and opening
+                    // the player from its mini bar never went through the feed's
+                    // own release. A preview left playing under fullscreen showed
+                    // through on top of the video.
+                    inlinePreviews = inlinePreviews &&
+                        !(overlayVideo != null && isVideoOverlayExpanded) &&
+                        !isShortsOpen,
                     onWatchAsVideo = moveMusicToVideo,
                     onSongClick = { song ->
                         playerViewModel.playSong(song)
@@ -1851,6 +1870,18 @@ fun MusicApp(
                 )
             }
             composable(
+                route = "recap",
+                enterTransition = { slideInHorizontally(initialOffsetX = { it }) + fadeIn() },
+                exitTransition = { slideOutHorizontally(targetOffsetX = { -it / 3 }) + fadeOut() },
+                popEnterTransition = { slideInHorizontally(initialOffsetX = { -it / 3 }) + fadeIn() },
+                popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut() }
+            ) {
+                com.ivor.ivormusic.ui.recap.RecapShelfScreen(
+                    viewModel = recapViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(
                 route = "taste",
                 enterTransition = { slideInHorizontally(initialOffsetX = { it }) + fadeIn() },
                 exitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut() },
@@ -1955,6 +1986,12 @@ fun MusicApp(
         // Opened from the player's menu or a lyric line in any player style,
         // and drawn the same whichever one it came from.
         com.ivor.ivormusic.ui.lyricsshare.LyricsShareOverlay(viewModel = playerViewModel)
+        // A recap's story owns the window while it is open, as Standby does.
+        com.ivor.ivormusic.ui.recap.RecapStoryOverlay(
+            viewModel = recapViewModel,
+            localSongs = homeViewModel.songs.collectAsState().value,
+            onPlay = { songs, song -> playerViewModel.playQueue(songs, song) }
+        )
 
         // One confirmation host covers the player controls and every song
         // options sheet. Download requests carry the chosen song through the
@@ -1991,7 +2028,6 @@ fun MusicApp(
         // but either answer has deleted it by then). Only after onboarding -
         // a crash during first-run setup would otherwise interrupt it again.
         if (onboardingCompleted) {
-            com.ivor.ivormusic.ui.settings.InAppUpdatePrompt(localOnlyMode = localOnlyMode)
             var showCrashPrompt by remember {
                 mutableStateOf(
                     com.ivor.ivormusic.data.CrashReporter.shouldPromptForPendingCrash(context)
@@ -2039,6 +2075,7 @@ fun MusicApp(
                 budgetMinutes = budgetMinutes
             )
         }
+    }
     }
 }
 

@@ -276,6 +276,7 @@ internal enum class SettingsPage {
     ADVANCED,
     DISPLAY_SIZE,
     LYRICS,
+    LYRICS_APPEARANCE,
     LASTFM,
     SPONSORBLOCK,
     APP_ICON,
@@ -297,7 +298,7 @@ internal enum class SettingsPage {
     val parent: SettingsPage
         get() = when (this) {
             APPEARANCE, APP_ICON, DISPLAY_SIZE, PLAYER, MINI_PLAYER,
-            HOME_NAVIGATION, GESTURES, VIDEO_PLAYER, VIDEO_FEED, VIDEO_SHADERS, STANDBY -> CUSTOMIZATION
+            HOME_NAVIGATION, GESTURES, VIDEO_PLAYER, VIDEO_FEED, VIDEO_SHADERS, STANDBY, LYRICS_APPEARANCE -> CUSTOMIZATION
             VIDEO_HOME -> CONTENT
             else -> HUB
         }
@@ -536,6 +537,8 @@ fun SettingsScreen(
     // remember came back from it on the hub rather than the page that opened it.
     var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(SettingsPage.HUB) }
     var searchQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    // A result picked from the search: its page scrolls to the row and pulses it.
+    val settingsJump = remember { SettingsJumpState() }
 
     // Backup and restore is a page like the others, so on a wide window it
     // opens beside the hub instead of taking the whole screen. Its work runs
@@ -866,7 +869,12 @@ fun SettingsScreen(
         )
 
         SettingsPage.LASTFM -> LastFmSettingsPage(onBack = { page = SettingsPage.HUB })
+        SettingsPage.LYRICS_APPEARANCE -> LyricsAppearancePage(
+            onBack = { page = SettingsPage.LYRICS_APPEARANCE.parent }
+        )
+
         SettingsPage.LYRICS -> LyricsSettingsPage(
+            onOpenAppearance = { page = SettingsPage.LYRICS_APPEARANCE },
             configuration = lyricsConfiguration,
             onChange = onLyricsConfigurationChange,
             onBack = { page = SettingsPage.HUB }
@@ -1155,7 +1163,10 @@ fun SettingsScreen(
         )
     }
 
-    CompositionLocalProvider(LocalSettingsInfoSink provides { settingsInfo = it }) {
+    CompositionLocalProvider(
+        LocalSettingsInfoSink provides { settingsInfo = it },
+        LocalSettingsJump provides settingsJump
+    ) {
     if (twoPane) {
         Row(
             modifier = Modifier
@@ -1584,7 +1595,7 @@ private fun SettingsHub(
     }
 
     val storageValue = buildString {
-        append(if (privateDownloadsEnabled) "Private downloads" else "Downloads/Koda")
+        append(if (privateDownloadsEnabled) "Private downloads" else "Downloads/Veyraq")
         append(" · ")
         append(
             if (cacheEnabled) {
@@ -1705,6 +1716,7 @@ private fun SettingsHub(
                     item { SettingsSearchEmptyState(query = searchQuery) }
                 } else {
                     item {
+                        val settingsJump = LocalSettingsJump.current
                         SettingsCard {
                             results.forEachIndexed { index, entry ->
                                 if (index > 0) SettingsDivider()
@@ -1712,6 +1724,7 @@ private fun SettingsHub(
                                     entry = entry,
                                     onClick = {
                                         focusManager.clearFocus()
+                                        settingsJump?.request(entry.title)
                                         entry.action()
                                     }
                                 )
@@ -1730,7 +1743,7 @@ private fun SettingsHub(
                             value = accountValue,
                             onClick = { onOpenPage(SettingsPage.ACCOUNT) },
                             selected = selectedPage == SettingsPage.ACCOUNT,
-                            iconShape = MaterialShapes.Sunny.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.si_hub_account)
                         )
                     }
@@ -1740,7 +1753,7 @@ private fun SettingsHub(
             item {
                 SettingsSection(title = stringResource(R.string.settings_section_look_and_feel)) {
                     SettingsCard {
-                        // One way in to everything about how Koda looks
+                        // One way in to everything about how Veyraq looks
                         // and behaves. The page behind it is categorised
                         // by surface; this row names the two choices most
                         // people make there.
@@ -1762,7 +1775,7 @@ private fun SettingsHub(
                             onClick = { onOpenPage(SettingsPage.CUSTOMIZATION) },
                             selected = selectedPage?.root == SettingsPage.CUSTOMIZATION,
                             tint = MaterialTheme.colorScheme.tertiary,
-                            iconShape = MaterialShapes.Cookie9Sided.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.si_hub_customization)
                         )
                     }
@@ -1780,7 +1793,7 @@ private fun SettingsHub(
                             onClick = { onOpenPage(SettingsPage.PLAYBACK) },
                             selected = selectedPage == SettingsPage.PLAYBACK,
                             tint = MaterialTheme.colorScheme.secondary,
-                            iconShape = MaterialShapes.SoftBurst.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.si_hub_playback)
                         )
                         SettingsDivider()
@@ -1791,7 +1804,7 @@ private fun SettingsHub(
                             onClick = { onOpenPage(SettingsPage.CONTENT) },
                             selected = selectedPage == SettingsPage.CONTENT,
                             tint = MaterialTheme.colorScheme.secondary,
-                            iconShape = MaterialShapes.Gem.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.si_hub_content)
                         )
                         SettingsDivider()
@@ -1802,7 +1815,7 @@ private fun SettingsHub(
                             onClick = { onOpenPage(SettingsPage.SUBSCRIPTIONS) },
                             selected = selectedPage == SettingsPage.SUBSCRIPTIONS,
                             tint = MaterialTheme.colorScheme.secondary,
-                            iconShape = MaterialShapes.Cookie6Sided.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.si_hub_subscriptions)
                         )
                         SettingsDivider()
@@ -1815,7 +1828,7 @@ private fun SettingsHub(
                             onClick = { onOpenPage(SettingsPage.LYRICS) },
                             selected = selectedPage == SettingsPage.LYRICS,
                             tint = MaterialTheme.colorScheme.tertiary,
-                            iconShape = MaterialShapes.Cookie6Sided.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.lyrics_settings_intro)
                         )
                         SettingsDivider()
@@ -1859,7 +1872,7 @@ private fun SettingsHub(
                             value = storageValue,
                             onClick = { onOpenPage(SettingsPage.STORAGE) },
                             selected = selectedPage == SettingsPage.STORAGE,
-                            iconShape = MaterialShapes.Arch.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.si_hub_storage)
                         )
                         if (ThemePreferences.SUPPORTS_LIVE_UPDATES) {
@@ -1915,7 +1928,7 @@ private fun SettingsHub(
                             } else {
                                 MaterialTheme.colorScheme.primary
                             },
-                            iconShape = MaterialShapes.Cookie12Sided.toShape(),
+                            iconShape = CircleShape,
                             explanation = stringResource(R.string.si_hub_advanced)
                         )
                     }
@@ -1928,7 +1941,7 @@ private fun SettingsHub(
                         SettingsRow(
                             icon = Icons.Rounded.Info,
                             title = stringResource(R.string.app_name),
-                            subtitle = "${stringResource(R.string.settings_version_subtitle, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)} · Made by Tafeem",
+                            subtitle = stringResource(R.string.settings_version_subtitle, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                             onClick = onShowAbout,
                             showChevron = true
                         )
@@ -1938,7 +1951,6 @@ private fun SettingsHub(
 
             }
 
-            item { SupportDeveloperCard() }
             item { Spacer(modifier = Modifier.height(32.dp)) }
         }
     }
@@ -2219,7 +2231,7 @@ internal fun subscribeTargetLabel(value: String): String = when (value) {
 /** Longer picker-row description for a subscription source option. */
 private fun subscriptionSourceOptionLabel(value: String): Pair<String, String> = when (value) {
     ThemePreferences.SUBSCRIPTIONS_LOCAL ->
-        "On this device" to "Only channels you follow inside Koda"
+        "On this device" to "Only channels you follow inside Veyraq"
     ThemePreferences.SUBSCRIPTIONS_YOUTUBE ->
         "YouTube account" to "Only channels your Google account is subscribed to"
     else ->
@@ -2518,9 +2530,9 @@ private fun ExpressiveAboutDialog(
     onNavigateToLicenses: () -> Unit
 ) {
     val context = LocalContext.current
-    val githubUrl = "https://github.com/AbdulTafeem/Veyraq"
-    val developerUrl = "https://github.com/AbdulTafeem"
-    val developerAvatarUrl = "https://github.com/AbdulTafeem.png"
+    val githubUrl = "https://github.com/${BuildConfig.GITHUB_REPO}"
+    val developerUrl = "https://github.com/${BuildConfig.GITHUB_USERNAME}"
+    val developerAvatarUrl = "https://github.com/${BuildConfig.GITHUB_USERNAME}.png"
     // Local Only means the app does not reach the network, and a profile photo
     // is not the exception that proves the rule. The placeholder below is the
     // whole card in that state.
@@ -2570,13 +2582,13 @@ private fun ExpressiveAboutDialog(
                             Box(
                                 modifier = Modifier
                                     .size(112.dp)
-                                    .clip(MaterialShapes.SoftBurst.toShape())
+                                    .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 // A saved style has no drawable behind it -
                                 // it is colours, not a resource - so the one
-                                // place Koda draws its own mark at size gets
+                                // place Veyraq draws its own mark at size gets
                                 // the live renderer when one is active, and
                                 // the preset's artwork otherwise. Without this
                                 // a style someone saved would change nothing
@@ -2694,7 +2706,7 @@ private fun ExpressiveAboutDialog(
                                     Box(
                                         modifier = Modifier
                                             .size(58.dp)
-                                            .clip(MaterialShapes.Clover4Leaf.toShape())
+                                            .clip(CircleShape)
                                             .background(MaterialTheme.colorScheme.secondary),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -2726,7 +2738,7 @@ private fun ExpressiveAboutDialog(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Made by Tafeem (@AbdulTafeem)",
+                                            text = BuildConfig.GITHUB_USERNAME,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                         )

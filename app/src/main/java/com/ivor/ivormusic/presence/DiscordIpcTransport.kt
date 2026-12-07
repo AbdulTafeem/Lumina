@@ -40,7 +40,7 @@ import kotlinx.serialization.json.JsonObject
  * handshake in which a null connection means Discord refused. This class
  * follows that client; re-check it against the SDK before changing the wire.
  *
- * No user token is involved; presence is published as Koda's application id.
+ * No user token is involved; presence is published as Veyraq's application id.
  */
 class DiscordIpcTransport private constructor(
     private val context: Context,

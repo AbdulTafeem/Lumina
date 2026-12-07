@@ -1,5 +1,15 @@
+/*
+ * Liquid Glass Surface & Backdrop Capture for Veyraq Music (fork, GPL-3.0).
+ *
+ * API 33+ (Android 13+): Records screen backdrop into a shared GraphicsLayer
+ * and applies the ported @samasante/liquid-glass AGSL lens + frost RenderEffect.
+ * API 30-32 (Android 11-12): Safe frosted translucent tint + Fresnel rim fallback.
+ */
 package com.ivor.ivormusic.ui.theme
 
+import android.graphics.RenderEffect as AndroidRenderEffect
+import android.graphics.Shader
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,15 +18,150 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+
+val LocalGlassBackdropLayer = staticCompositionLocalOf<GraphicsLayer?> { null }
+val LocalRecordedBackdropLayer = staticCompositionLocalOf<GraphicsLayer?> { null }
+private val activeRecordingBackdropLayers =
+    java.util.Collections.newSetFromMap(java.util.IdentityHashMap<GraphicsLayer, Boolean>())
+
+fun Modifier.recordGlassBackdrop(layer: GraphicsLayer?): Modifier =
+    if (layer == null) this else this.drawWithContent {
+        activeRecordingBackdropLayers.add(layer)
+        try {
+            layer.record { this@drawWithContent.drawContent() }
+        } finally {
+            activeRecordingBackdropLayers.remove(layer)
+        }
+        drawLayer(layer)
+    }
+
+@Composable
+fun Modifier.liquidGlassBackdrop(
+    cornerRadius: Dp = 20.dp,
+    tintColor: Color? = null,
+    elevated: Boolean = false,
+    touchOffset: Offset = Offset.Zero,
+    backdropLayer: GraphicsLayer? = LocalGlassBackdropLayer.current
+): Modifier {
+    val base = LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens()
+    val resolved = if (tintColor != null) base.copy(tintColor = tintColor) else base
+    val shape = RoundedCornerShape(cornerRadius)
+    return this
+        .liquidGlassBackdrop(
+            tokens = resolved,
+            cornerRadius = cornerRadius,
+            touchOffset = touchOffset,
+            backdropLayer = backdropLayer
+        )
+        .then(
+            if (resolved.quality != GlassQuality.OFF) {
+                Modifier
+                    .background(resolved.tintColor.copy(alpha = if (elevated) 0.34f else 0.22f), shape)
+                    .border(BorderStroke(0.85.dp, Color.White.copy(alpha = 0.25f)), shape)
+            } else Modifier
+        )
+}
+
+@Composable
+fun Modifier.liquidGlassBackdrop(
+    tokens: GlassTokens,
+    cornerRadius: Dp,
+    touchOffset: Offset = Offset.Zero,
+    backdropLayer: GraphicsLayer? = LocalGlassBackdropLayer.current
+): Modifier {
+    if (backdropLayer == null || backdropLayer === LocalRecordedBackdropLayer.current || tokens.quality == GlassQuality.OFF) return this
+    val density = LocalDensity.current
+    val cornerRadiusPx = with(density) { cornerRadius.toPx() }
+    val blurRadiusPx = with(density) { tokens.blurRadius.toPx() * tokens.frost.coerceIn(0.0f, 1.5f) }
+    val localLayer = rememberGraphicsLayer()
+    var rootOffset by remember { mutableStateOf(Offset.Zero) }
+    val useAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && tokens.quality == GlassQuality.FULL && !tokens.reduceGlass
+    val lensShader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { remember { runCatching { createLiquidGlassShader() }.getOrNull() } } else null
+
+    return this
+        .onGloballyPositioned { coords ->
+            val pos = coords.positionInRoot()
+            if (pos != rootOffset) rootOffset = pos
+        }
+        .drawWithContent {
+            val w = size.width
+            val h = size.height
+            if (w > 1f && h > 1f && !activeRecordingBackdropLayers.contains(backdropLayer)) {
+                localLayer.record {
+                    drawContext.canvas.save()
+                    drawContext.canvas.translate(-rootOffset.x, -rootOffset.y)
+                    drawLayer(backdropLayer)
+                    drawContext.canvas.restore()
+                }
+                if (useAgsl && lensShader != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val tx = if (touchOffset == Offset.Zero) w * 0.5f else touchOffset.x
+                    val ty = if (touchOffset == Offset.Zero) h * 0.5f else touchOffset.y
+                    val tintArgb = tokens.tintColor.toArgb()
+                    val rimArgb = tokens.rimHighlight.toArgb()
+                    lensShader.setFloatUniform("resolution", w, h)
+                    lensShader.setFloatUniform("touchPoint", tx, ty)
+                    lensShader.setFloatUniform("cornerRadius", cornerRadiusPx)
+                    lensShader.setFloatUniform("tintColor", android.graphics.Color.red(tintArgb) / 255f, android.graphics.Color.green(tintArgb) / 255f, android.graphics.Color.blue(tintArgb) / 255f, android.graphics.Color.alpha(tintArgb) / 255f)
+                    lensShader.setFloatUniform("rimColor", android.graphics.Color.red(rimArgb) / 255f, android.graphics.Color.green(rimArgb) / 255f, android.graphics.Color.blue(rimArgb) / 255f, android.graphics.Color.alpha(rimArgb) / 255f)
+                    lensShader.setFloatUniform("strength", tokens.strength)
+                    lensShader.setFloatUniform("depth", tokens.depth)
+                    lensShader.setFloatUniform("curvature", tokens.curvature)
+                    lensShader.setFloatUniform("dispersion", tokens.dispersion)
+                    lensShader.setFloatUniform("bend", tokens.bend)
+                    lensShader.setFloatUniform("bendWidth", tokens.bendWidth)
+                    lensShader.setFloatUniform("specular", tokens.specular)
+                    lensShader.setFloatUniform("sheenAngleRad", (tokens.sheenAngle * PI / 180.0).toFloat())
+                    lensShader.setFloatUniform("sheen", tokens.sheen)
+                    lensShader.setFloatUniform("sheenWidth", tokens.sheenWidth)
+                    lensShader.setFloatUniform("sheenFalloff", tokens.sheenFalloff)
+                    lensShader.setFloatUniform("glow", tokens.glow)
+                    lensShader.setFloatUniform("glowSpread", tokens.glowSpread)
+                    lensShader.setFloatUniform("glowFalloff", tokens.glowFalloff)
+                    lensShader.setFloatUniform("brightness", tokens.brightness)
+                    lensShader.setFloatUniform("saturation", tokens.saturate)
+                    lensShader.setFloatUniform("splay", tokens.splay)
+                    val shaderEffect = AndroidRenderEffect.createRuntimeShaderEffect(lensShader, "content")
+                    localLayer.renderEffect = if (blurRadiusPx > 0.5f) {
+                        val blurEffect = AndroidRenderEffect.createBlurEffect(blurRadiusPx, blurRadiusPx, Shader.TileMode.CLAMP)
+                        AndroidRenderEffect.createChainEffect(shaderEffect, blurEffect)
+                    } else {
+                        shaderEffect
+                    }.asComposeRenderEffect()
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurRadiusPx > 0.5f) {
+                    localLayer.renderEffect = AndroidRenderEffect.createBlurEffect(blurRadiusPx, blurRadiusPx, Shader.TileMode.CLAMP).asComposeRenderEffect()
+                } else {
+                    localLayer.renderEffect = null
+                }
+                drawLayer(localLayer)
+            }
+            drawContent()
+        }
+}
 
 @Composable
 fun GlassSurface(
@@ -27,11 +172,21 @@ fun GlassSurface(
     qualityOverride: GlassQuality? = null,
     touchOffset: Offset = Offset.Zero,
     enableTextScrim: Boolean = false,
+    accentColor: Color? = null,
+    tintColor: Color? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val activeTokens = tokens ?: LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens()
+    val baseTokens = tokens ?: LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens(accentOverride = accentColor)
+    val resolvedQuality = qualityOverride ?: LocalGlassQuality.current
+    val activeTokens = remember(baseTokens, resolvedQuality, accentColor, tintColor) {
+        val withAccent = if (accentColor != null) baseTokens.copy(tintColor = accentColor.copy(alpha = 0.30f), innerGlow = accentColor.copy(alpha = 0.20f)) else baseTokens
+        val withTint = if (tintColor != null) withAccent.copy(tintColor = tintColor) else withAccent
+        withTint.copy(quality = resolvedQuality)
+    }
     val resolvedRadius = cornerRadius ?: activeTokens.outerRadius
     val resolvedShape = shape ?: RoundedCornerShape(resolvedRadius)
+    val currentBackdrop = LocalGlassBackdropLayer.current
+    val hasBackdrop = currentBackdrop != null && currentBackdrop !== LocalRecordedBackdropLayer.current
 
     val specularBezelBrush = remember(activeTokens) {
         Brush.linearGradient(
@@ -41,25 +196,23 @@ fun GlassSurface(
         )
     }
 
-    val liquidGlassBodyBrush = remember(activeTokens) {
+    val liquidGlassBodyBrush = remember(activeTokens, hasBackdrop) {
+        val isDarkGlass = activeTokens.tintColor.luminance() < 0.35f
+        val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkGlass) 0.04f else 0.14f
+        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.62f else 0.88f
         Brush.verticalGradient(
-            0.0f to Color.White.copy(alpha = 0.34f),
-            0.25f to activeTokens.tintColor.copy(alpha = 0.94f),
-            1.0f to activeTokens.tintColor.copy(alpha = 0.98f)
+            0.0f to Color.White.copy(alpha = topAlpha),
+            0.22f to activeTokens.tintColor.copy(alpha = bodyAlpha),
+            1.0f to activeTokens.tintColor.copy(alpha = (bodyAlpha + 0.08f).coerceIn(0f, 0.98f))
         )
     }
 
     Box(
         modifier = modifier
             .clip(resolvedShape)
+            .liquidGlassBackdrop(tokens = activeTokens, cornerRadius = resolvedRadius, touchOffset = touchOffset)
             .background(liquidGlassBodyBrush, resolvedShape)
-            .then(
-                if (enableTextScrim) {
-                    Modifier.background(activeTokens.scrimColor, resolvedShape)
-                } else {
-                    Modifier
-                }
-            )
+            .then(if (enableTextScrim) Modifier.background(activeTokens.scrimColor, resolvedShape) else Modifier)
             .border(BorderStroke(0.85.dp, specularBezelBrush), resolvedShape)
     ) {
         content()

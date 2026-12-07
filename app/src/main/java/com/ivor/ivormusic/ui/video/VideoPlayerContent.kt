@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.ClosedCaptionOff
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
@@ -162,6 +163,19 @@ fun VideoPlayerContent(
     val chapters by viewModel.chapters.collectAsState()
     val seekPreview by viewModel.seekPreview.collectAsState()
     val captionTracks by viewModel.captionTracks.collectAsState()
+    val subtitleContext = androidx.compose.ui.platform.LocalContext.current
+    val subtitleUnreadable = stringResource(R.string.vpc_subtitle_file_unreadable)
+    val subtitlePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.loadSubtitleFile(uri) { ok ->
+                if (!ok) {
+                    android.widget.Toast.makeText(subtitleContext, subtitleUnreadable, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
     val selectedCaption by viewModel.selectedCaption.collectAsState()
     // Tracks the media file itself carries, populated only for device videos.
     val audioTracks by viewModel.audioTracks.collectAsState()
@@ -409,6 +423,40 @@ fun VideoPlayerContent(
     // notification skip through the same ViewModel call, and a gesture that
     // clamped differently from the buttons would be a bug waiting to happen.
     fun seekBy(deltaMs: Long) = viewModel.seekBy(deltaMs)
+
+    // The player's own ThemePreferences follows writes from the settings page,
+    // so a change reaches a video that is already open.
+    val videoControls by remember(context) {
+        com.ivor.ivormusic.data.ThemePreferences(context)
+    }.videoGestures.collectAsState()
+    val skipStepMs = videoControls.skipSeconds
+        .takeIf { it in com.ivor.ivormusic.data.VideoGestureCustomization.SKIP_SECONDS }
+        ?.times(1000L)
+        ?: VideoPlayerViewModel.SEEK_STEP_MS
+    val queueOnlyTransport = videoControls.centreButtons ==
+        com.ivor.ivormusic.data.VideoCentreButtons.SKIP && queue != null
+    val canGoPrevious = if (queueOnlyTransport) {
+        queue?.hasPrevious == true
+    } else {
+        queue?.hasPrevious == true || (!isLive &&
+            currentPosition > com.ivor.ivormusic.data.VideoGestureCustomization.PREVIOUS_RESTART_WINDOW_MS)
+    }
+    val canGoNext = if (queueOnlyTransport) {
+        queue?.hasNext == true
+    } else {
+        queue?.hasNext == true || (!isLive && relatedVideos.isNotEmpty())
+    }
+    val onPreviousVideo = {
+        if (queueOnlyTransport) viewModel.playPreviousInQueue() else viewModel.playPreviousOrRestart()
+    }
+    val onNextVideo = {
+        if (queueOnlyTransport) viewModel.playNextInQueue() else viewModel.playNextOrRelated()
+    }
+    val speedShortcutLabel = playbackSpeedButtonLabel(playbackSpeed)
+    val openPip = {
+        val host = activity as? androidx.activity.ComponentActivity
+        if (host != null) enterPipMode(host, viewModel)
+    }
 
     /**
      * Whether pinch-to-zoom may fill the screen for this video in this window.
@@ -752,8 +800,8 @@ fun VideoPlayerContent(
                 onPlayPause = { viewModel.togglePlayPause() },
                 onSeek = { newProgress -> viewModel.seekTo((newProgress * duration).toLong()) },
                 onScrubbingChanged = { isSeekScrubbing = it },
-                onSeekBackward = { seekBy(-VideoPlayerViewModel.SEEK_STEP_MS) },
-                onSeekForward = { seekBy(VideoPlayerViewModel.SEEK_STEP_MS) },
+                onSeekBackward = { seekBy(-skipStepMs) },
+                onSeekForward = { seekBy(skipStepMs) },
                 onBack = {
                     isFullscreen = false
                     fullscreenIsPortrait = false
@@ -773,11 +821,24 @@ fun VideoPlayerContent(
                 captionTextSize = captionTextSize,
                 captionTextColor = captionTextColor,
                 captionBackground = captionBackground,
-                showQueueControls = queue != null,
-                hasPreviousInQueue = queue?.hasPrevious == true,
-                hasNextInQueue = queue?.hasNext == true,
-                onPreviousInQueue = { viewModel.playPreviousInQueue() },
-                onNextInQueue = { viewModel.playNextInQueue() },
+                showQueueControls = queueOnlyTransport,
+                hasPreviousInQueue = canGoPrevious,
+                hasNextInQueue = canGoNext,
+                onPreviousInQueue = onPreviousVideo,
+                onNextInQueue = onNextVideo,
+                centreButtons = videoControls.centreButtons,
+                showSkipInSkipMode = true,
+                skipSeconds = videoControls.skipSeconds,
+                showRemainingTime = videoControls.timeDisplay ==
+                    com.ivor.ivormusic.data.VideoTimeDisplay.ELAPSED_REMAINING,
+                showCaptionsButton = videoControls.showCaptions,
+                showFullscreenButton = videoControls.showFullscreen,
+                showLockButton = videoControls.showScreenLock,
+                showPipButton = videoControls.showPipButton && pipSupported,
+                showSpeedButton = videoControls.showSpeedShortcut,
+                speedLabel = speedShortcutLabel,
+                onPipClick = openPip,
+                onSpeedClick = { openPlaybackSettings(SettingsPicker.SPEED) },
                 isLive = isLive,
                 liveTargetOffsetMs = liveTargetOffsetMs,
                 onSeekToLive = { exoPlayer.seekToDefaultPosition() },
@@ -872,6 +933,7 @@ fun VideoPlayerContent(
                         onDeleteComment = commentThread::delete,
                         onDismiss = { showCommentsSheet = false },
                         onSeekTo = { seconds -> viewModel.seekTo(seconds * 1000L, precise = true) },
+                        videoId = currentVideo.videoId,
                         modifier = Modifier
                             .fillMaxHeight()
                             .width(400.dp)
@@ -977,8 +1039,8 @@ fun VideoPlayerContent(
                     onPlayPause = { viewModel.togglePlayPause() },
                     onSeek = { newProgress -> viewModel.seekTo((newProgress * duration).toLong()) },
                     onScrubbingChanged = { isSeekScrubbing = it },
-                    onSeekBackward = { seekBy(-VideoPlayerViewModel.SEEK_STEP_MS) },
-                    onSeekForward = { seekBy(VideoPlayerViewModel.SEEK_STEP_MS) },
+                    onSeekBackward = { seekBy(-skipStepMs) },
+                    onSeekForward = { seekBy(skipStepMs) },
                     liveTargetOffsetMs = liveTargetOffsetMs,
                     onSeekToLive = { exoPlayer.seekToDefaultPosition() },
                     onBack = onBackClick,
@@ -990,7 +1052,20 @@ fun VideoPlayerContent(
                     onLikeClick = { requireLogin { viewModel.toggleLike() } },
                     onRetry = { viewModel.recovery.retry() },
                     onMinimizeDragDelta = onMinimizeDragDelta,
-                    onMinimizeDragRelease = onMinimizeDragRelease
+                    onMinimizeDragRelease = onMinimizeDragRelease,
+                    centreButtons = videoControls.centreButtons,
+                    skipSeconds = videoControls.skipSeconds,
+                    hasPrevious = canGoPrevious,
+                    hasNext = canGoNext,
+                    onPrevious = onPreviousVideo,
+                    onNext = onNextVideo,
+                    showCaptionsButton = videoControls.showCaptions,
+                    showDetailsButton = videoControls.showFullscreen,
+                    showPipButton = videoControls.showPipButton && pipSupported,
+                    showSpeedButton = videoControls.showSpeedShortcut,
+                    speedLabel = speedShortcutLabel,
+                    onPipClick = openPip,
+                    onSpeedClick = { openPlaybackSettings(SettingsPicker.SPEED) },
                 )
 
                 // The full panel, for sending and for reading back - the ticker
@@ -1155,8 +1230,8 @@ fun VideoPlayerContent(
                         onPlayPause = { viewModel.togglePlayPause() },
                         onSeek = { newProgress -> viewModel.seekTo((newProgress * duration).toLong()) },
                         onScrubbingChanged = { isSeekScrubbing = it },
-                        onSeekBackward = { seekBy(-VideoPlayerViewModel.SEEK_STEP_MS) },
-                        onSeekForward = { seekBy(VideoPlayerViewModel.SEEK_STEP_MS) },
+                        onSeekBackward = { seekBy(-skipStepMs) },
+                        onSeekForward = { seekBy(skipStepMs) },
                         onBack = onBackClick,
                         onFullscreenToggle = {
                             // Fullscreen from the button or the swipe-up takes
@@ -1175,11 +1250,23 @@ fun VideoPlayerContent(
                         captionTextSize = captionTextSize,
                         captionTextColor = captionTextColor,
                         captionBackground = captionBackground,
-                        showQueueControls = queue != null,
-                        hasPreviousInQueue = queue?.hasPrevious == true,
-                        hasNextInQueue = queue?.hasNext == true,
-                        onPreviousInQueue = { viewModel.playPreviousInQueue() },
-                        onNextInQueue = { viewModel.playNextInQueue() },
+                        showQueueControls = queueOnlyTransport,
+                        hasPreviousInQueue = canGoPrevious,
+                        hasNextInQueue = canGoNext,
+                        onPreviousInQueue = onPreviousVideo,
+                        onNextInQueue = onNextVideo,
+                        centreButtons = videoControls.centreButtons,
+                        showSkipInSkipMode = false,
+                        skipSeconds = videoControls.skipSeconds,
+                        showRemainingTime = videoControls.timeDisplay ==
+                            com.ivor.ivormusic.data.VideoTimeDisplay.ELAPSED_REMAINING,
+                        showCaptionsButton = videoControls.showCaptions,
+                        showFullscreenButton = videoControls.showFullscreen,
+                        showPipButton = videoControls.showPipButton && pipSupported,
+                        showSpeedButton = videoControls.showSpeedShortcut,
+                        speedLabel = speedShortcutLabel,
+                        onPipClick = openPip,
+                        onSpeedClick = { openPlaybackSettings(SettingsPicker.SPEED) },
                         isLive = isLive,
                         liveTargetOffsetMs = liveTargetOffsetMs,
                         onSeekToLive = { exoPlayer.seekToDefaultPosition() },
@@ -1282,6 +1369,7 @@ fun VideoPlayerContent(
                             onDeleteComment = commentThread::delete,
                             onDismiss = { showCommentsSheet = false },
                             modifier = Modifier.fillMaxSize(),
+                            videoId = currentVideo.videoId,
                             onSeekTo = { seconds ->
                                 viewModel.seekTo(seconds * 1000L, precise = true)
                                 // Jumping to the moment a comment is about is
@@ -1580,6 +1668,9 @@ fun VideoPlayerContent(
             ),
             onCaptionSelected = viewModel::setCaptionTrack,
             onEmbeddedCaptionSelected = viewModel::setEmbeddedTextTrack,
+            onLoadSubtitleFile = if (isLocalPlayback) {
+                { subtitlePicker.launch(arrayOf("*/*")) }
+            } else null,
             onCaptionTextSizeChanged = viewModel::setCaptionTextSize,
             onCaptionTextColorChanged = viewModel::setCaptionTextColor,
             onCaptionBackgroundChanged = viewModel::setCaptionBackground
@@ -1761,6 +1852,8 @@ private fun PlayerSettingsSections(
     captions: CaptionsDeckState,
     onCaptionSelected: (CaptionTrack?) -> Unit,
     onEmbeddedCaptionSelected: (PlayerTrackOption?) -> Unit,
+    /** Opens the file picker for a subtitle file; null where there is no file to pair one with. */
+    onLoadSubtitleFile: (() -> Unit)?,
     onCaptionTextSizeChanged: (Float) -> Unit,
     onCaptionTextColorChanged: (CaptionTextColor) -> Unit,
     onCaptionBackgroundChanged: (CaptionBackground) -> Unit
@@ -2068,6 +2161,7 @@ private fun PlayerSettingsSections(
                                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                                 onEmbeddedCaptionSelected(track)
                             },
+                            onLoadSubtitleFile = onLoadSubtitleFile,
                             onTextSizeChanged = onCaptionTextSizeChanged,
                             onTextColorChanged = onCaptionTextColorChanged,
                             onBackgroundChanged = onCaptionBackgroundChanged
@@ -2742,17 +2836,24 @@ private fun CaptionsDeck(
     optionColors: ToggleButtonColors,
     onSelect: (CaptionTrack?) -> Unit,
     onEmbeddedSelect: (PlayerTrackOption?) -> Unit,
+    onLoadSubtitleFile: (() -> Unit)?,
     onTextSizeChanged: (Float) -> Unit,
     onTextColorChanged: (CaptionTextColor) -> Unit,
     onBackgroundChanged: (CaptionBackground) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
+            // A file's own tracks, then any subtitle files picked for it.
             state.embeddedTracks.isNotEmpty() -> CaptionLanguageRows(
-                offChecked = state.embeddedTracks.none { it.isSelected },
-                onOff = { onEmbeddedSelect(null) },
+                offChecked = state.embeddedTracks.none { it.isSelected } && state.selected == null,
+                onOff = {
+                    onEmbeddedSelect(null)
+                    onSelect(null)
+                },
                 rows = state.embeddedTracks.map { track ->
                     Triple(track.label, track.isSelected) { onEmbeddedSelect(track) }
+                } + state.tracks.map { track ->
+                    Triple(captionLabel(track), state.selected == track) { onSelect(track) }
                 }
             )
             // A local file's subtitle tracks are known the moment it is read, so
@@ -2776,6 +2877,17 @@ private fun CaptionsDeck(
                     Triple(captionLabel(track), state.selected == track) { onSelect(track) }
                 }
             )
+        }
+
+        if (onLoadSubtitleFile != null) {
+            Column(modifier = Modifier.clip(RoundedCornerShape(16.dp))) {
+                com.ivor.ivormusic.ui.player.OptionRow(
+                    icon = Icons.Rounded.UploadFile,
+                    title = stringResource(R.string.vpc_load_subtitle_file),
+                    subtitle = stringResource(R.string.vpc_load_subtitle_file_sub),
+                    onClick = onLoadSubtitleFile,
+                )
+            }
         }
 
         CaptionTextSizeSlider(

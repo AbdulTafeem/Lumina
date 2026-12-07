@@ -1,4 +1,6 @@
 package com.ivor.ivormusic.ui.components
+
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.res.stringResource
 import com.ivor.ivormusic.R
 
@@ -88,7 +90,7 @@ fun LikeBurstIcon(
                         scaleY = 0.3f + p * 1.2f
                         alpha = 1f - p
                     }
-                    .clip(MaterialShapes.Burst.toShape())
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
             )
         }

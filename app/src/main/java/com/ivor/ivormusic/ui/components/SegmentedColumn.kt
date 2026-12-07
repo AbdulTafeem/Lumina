@@ -99,13 +99,20 @@ fun SegmentedColumn(
                 }
                 .drawBehind {
                     val rects = segments.value
-                    val glassFill = containerColor.copy(alpha = 0.52f)
-                    val rimColor = Color.White.copy(alpha = 0.14f)
+                    val rimBrush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0.0f to Color.White.copy(alpha = 0.24f),
+                        0.5f to Color.White.copy(alpha = 0.08f),
+                        1.0f to Color.White.copy(alpha = 0.14f)
+                    )
                     rects.forEachIndexed { index, rect ->
                         val outline = shapeOf(index, rects.size).createOutline(rect.size, layoutDirection, this)
+                        val bodyBrush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0.0f to containerColor.copy(alpha = 0.62f),
+                            1.0f to containerColor.copy(alpha = 0.44f)
+                        )
                         translate(rect.left, rect.top) {
-                            drawOutline(outline, glassFill)
-                            drawOutline(outline, rimColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+                            drawOutline(outline, bodyBrush)
+                            drawOutline(outline, rimBrush, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
                         }
                     }
                 }

@@ -87,7 +87,7 @@ val KodaAvatarColors: List<KodaAvatarColor> = listOf(
     KodaAvatarColor(0xFF1F2A44, 0xFFE8F0FF, 0xFF5B8DEF), // night
 )
 
-/** What a profile looks like in Koda: a drawn avatar, or a photo of the user's own. */
+/** What a profile looks like in Veyraq: a drawn avatar, or a photo of the user's own. */
 data class KodaProfileCard(
     val avatar: KodaAvatar? = null,
     /** A square copy of a photo the user picked, in app storage. Wins over [avatar] while it exists. */

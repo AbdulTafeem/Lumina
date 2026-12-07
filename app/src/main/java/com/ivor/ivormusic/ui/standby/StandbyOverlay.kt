@@ -422,7 +422,7 @@ private fun StandbyHost(
  * What Standby does to the window while it is open, all of it undone on the
  * way out: the screen stays on, the system bars step aside (a swipe from the
  * edge still brings them back for a moment), and the phone may turn sideways
- * even where Koda is otherwise held upright - Standby is made for landscape.
+ * even where Veyraq is otherwise held upright - Standby is made for landscape.
  * The system rotation lock is still respected.
  */
 @Composable

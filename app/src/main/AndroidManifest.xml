@@ -74,6 +74,11 @@
             android:supportsPictureInPicture="true"
             android:theme="@style/Theme.App.Starting">
             <intent-filter>
+                <action android:name="android.intent.action.MUSIC_PLAYER" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.APP_MUSIC" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
 
@@ -336,7 +341,7 @@
             picked), whose onPlaybackResumption rebuilds the last queue.
         -->
         <receiver
-            android:name="androidx.media3.session.MediaButtonReceiver"
+            android:name=".service.KodaMediaButtonReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON"/>

@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -140,14 +141,16 @@ fun kodaColorScheme(
     colorPalette: String,
     amoledDark: Boolean,
     paletteStyle: PaletteStyle = PaletteStyle.TONAL_SPOT,
+    kittyRevision: Int = 0,
 ): ColorScheme {
     val useDynamic = colorPalette == DYNAMIC_PALETTE_ID
     // Wallpaper keeps the system scheme. Presets generate a complete HCT
     // scheme; this base is only the fallback for Android 11 or unknown ids.
+        val _rev = kittyRevision
         val isFemaleKitty = try {
-        val p = context.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
-        (p.getString("user_gender", "male")?.equals("female", ignoreCase = true) == true) && p.getBoolean("hello_kitty_cute_mode", false)
-    } catch (_: Throwable) { false }
+            val p = context.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+            (_rev >= 0) && (p.getString("user_gender", "male")?.equals("female", ignoreCase = true) == true) && p.getBoolean("hello_kitty_cute_mode", false)
+        } catch (_: Throwable) { false }
 
     val appleLight = lightColorScheme(
         primary = if (isFemaleKitty) Color(0xFFFF245B) else Color(0xFFFA2D48),
@@ -198,7 +201,33 @@ fun kodaColorScheme(
     )
 
     val baseColorScheme = if (darkTheme) appleDark else appleLight
-    return baseColorScheme
+    val resolvedScheme = if (isFemaleKitty) {
+        baseColorScheme
+    } else {
+        val selectedPalette = if (colorPalette == "apple_music") null else findPalette(colorPalette)
+        when {
+            selectedPalette != null -> buildPaletteColorScheme(selectedPalette, darkTheme, paletteStyle)
+            useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+            else -> baseColorScheme
+        }
+    }
+    val darkTextAdjusted = if (darkTheme) {
+        val variantLum = resolvedScheme.onSurfaceVariant.luminance()
+        resolvedScheme.copy(
+            onBackground = Color(0xFFF5F5F7),
+            onSurface = Color(0xFFF5F5F7),
+            onSurfaceVariant = if (variantLum < 0.28f) Color(0xFFB8B8BE) else resolvedScheme.onSurfaceVariant,
+            onPrimary = if (resolvedScheme.primary.luminance() > 0.45f) Color(0xFF141414) else Color(0xFFFFFFFF),
+            onPrimaryContainer = if (resolvedScheme.primaryContainer.luminance() < 0.25f) Color(0xFFF5F5F7) else Color(0xFF141414),
+            onSecondary = if (resolvedScheme.secondary.luminance() > 0.45f) Color(0xFF141414) else Color(0xFFFFFFFF),
+            onSecondaryContainer = if (resolvedScheme.secondaryContainer.luminance() < 0.25f) Color(0xFFF2F2F7) else Color(0xFF141414),
+        )
+    } else {
+        resolvedScheme
+    }
+    return if (darkTheme && amoledDark) darkTextAdjusted.toAmoled() else darkTextAdjusted
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -228,7 +257,7 @@ fun IvorMusicTheme(
         val prefs = context.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
             if (key == "user_gender" || key == "hello_kitty_cute_mode") {
-                if (sp.getString("user_gender", "male") != "female" && sp.getBoolean("hello_kitty_cute_mode", false)) {
+                if (!sp.getString("user_gender", "male").equals("female", ignoreCase = true) && sp.getBoolean("hello_kitty_cute_mode", false)) {
                     sp.edit().putBoolean("hello_kitty_cute_mode", false).apply()
                 }
                 kittyPrefRevision++
@@ -239,7 +268,7 @@ fun IvorMusicTheme(
     }
     val activeKittyRevision = kittyPrefRevision
     val paletteScheme = remember(context, configuration, darkTheme, colorPalette, amoledDark, paletteStyle, activeKittyRevision) {
-        kodaColorScheme(context, darkTheme, "$colorPalette#$activeKittyRevision", amoledDark, paletteStyle)
+        kodaColorScheme(context, darkTheme, colorPalette, amoledDark, paletteStyle, activeKittyRevision)
     }
     // The whole scheme from the cover, surfaces included, through the same
     // generator the preset palettes use - so it is one coherent scheme with
@@ -248,6 +277,14 @@ fun IvorMusicTheme(
     val colorScheme = androidx.compose.runtime.key(activeKittyRevision) { rememberFadedColorScheme(targetScheme, fadeKey = artworkSeed) }
     
     val glassQuality by GlassSettingsStore.rememberGlassQuality()
+    val reduceGlass by GlassSettingsStore.rememberReduceGlass()
+    val glassTokens = remember(colorScheme, glassQuality, reduceGlass, darkTheme) {
+        colorScheme.toGlassTokens(
+            isLight = !darkTheme,
+            quality = glassQuality,
+            reduceGlass = reduceGlass
+        )
+    }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -281,9 +318,12 @@ fun IvorMusicTheme(
         // Content color too: most screens paint a plain background rather than
         // a Surface, and without one an uncolored Text falls back to black,
         // which is invisible in dark theme.
+        val backdropLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
         CompositionLocalProvider(
             LocalAppColorScheme provides colorScheme,
             LocalGlassQuality provides glassQuality,
+            LocalGlassTokens provides glassTokens,
+            LocalGlassBackdropLayer provides backdropLayer,
             LocalAlbumTheming provides AlbumTheming(artworkWholeApp, paletteStyle, darkTheme && amoledDark),
             androidx.compose.material3.LocalContentColor provides colorScheme.onBackground,
         ) {
@@ -445,3 +485,6 @@ private fun ScaledDensity(scale: Float, content: @Composable () -> Unit) {
         content = content
     )
 }
+
+val ColorScheme.onMediaScrim: androidx.compose.ui.graphics.Color
+    get() = androidx.compose.ui.graphics.Color.White

@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.home
 
+import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -111,7 +113,7 @@ internal fun LikedSongsTile(count: Int, onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(76.dp)
-                    .clip(MaterialShapes.SoftBurst.toShape())
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
@@ -162,7 +164,7 @@ internal fun TopArtistsSection(
     onArtistClick: (TopArtist) -> Unit,
 ) {
     if (artists.isEmpty()) return
-    val avatarShape = MaterialShapes.Cookie9Sided.toShape()
+    val avatarShape = CircleShape
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.height(24.dp))

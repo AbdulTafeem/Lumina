@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.settings
 
+import androidx.compose.foundation.shape.CircleShape
+
 import com.ivor.ivormusic.ui.components.AdaptiveModalSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +63,7 @@ import com.ivor.ivormusic.R
  */
 
 /**
- * "A newer Koda exists, and here is why it is worth the download."
+ * "A newer Veyraq exists, and here is why it is worth the download."
  *
  * A dialog rather than the pill alone, because the pill was all there was and
  * installs sat several releases behind it. It opens by itself once per release
@@ -236,7 +238,7 @@ private fun HighlightsHero(
         Box(
             modifier = Modifier
                 .size(72.dp)
-                .clip(MaterialShapes.SoftBurst.toShape())
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {

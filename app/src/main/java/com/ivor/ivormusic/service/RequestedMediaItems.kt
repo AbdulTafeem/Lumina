@@ -15,7 +15,7 @@ import kotlinx.coroutines.withTimeout
 /**
  * Turns what a controller asks to play into rows the queue can hold.
  *
- * A voice request ("Hey Google, play X on Koda") arrives as an item carrying
+ * A voice request ("Hey Google, play X on Veyraq") arrives as an item carrying
  * only a search query - no media id, no uri - and needs a bounded search
  * first. Legacy browsers can hand back only an id, losing a device song's
  * local URI, which is looked up again in the browse tree. Every row leaves

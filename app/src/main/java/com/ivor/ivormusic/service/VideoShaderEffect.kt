@@ -216,7 +216,7 @@ internal class VideoShaderProgram(
 
 /**
  * Checks a custom shader the way playback will build it, without a player:
- * compiled and linked against Koda's vertex stage on a throwaway context.
+ * compiled and linked against Veyraq's vertex stage on a throwaway context.
  */
 object VideoShaderValidator {
 

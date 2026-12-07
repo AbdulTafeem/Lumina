@@ -928,7 +928,7 @@ private fun VerdictStamp(icon: ImageVector, container: Color, content: Color, mo
     Box(
         modifier = modifier
             .size(72.dp)
-            .clip(MaterialShapes.Cookie9Sided.toShape())
+            .clip(CircleShape)
             .background(container),
         contentAlignment = Alignment.Center
     ) {
@@ -1060,7 +1060,7 @@ private fun DoneStep(viewModel: TasteViewModel, onDone: () -> Unit, onChange: ()
                     scaleX = badgeScale
                     scaleY = badgeScale
                 }
-                .clip(MaterialShapes.SoftBurst.toShape())
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {

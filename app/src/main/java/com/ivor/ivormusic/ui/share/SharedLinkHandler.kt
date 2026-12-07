@@ -48,7 +48,7 @@ fun Intent.sharedLinkText(): String? = when (action) {
 }?.takeIf { it.isNotBlank() }
 
 /**
- * Opens a YouTube link shared into Koda, choosing the player from where the
+ * Opens a YouTube link shared into Veyraq, choosing the player from where the
  * link points: music.youtube.com goes to the music player, everything else to
  * the video player.
  *

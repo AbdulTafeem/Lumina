@@ -33,6 +33,9 @@ const val DYNAMIC_PALETTE_ID = "dynamic"
  * there is a genuinely distinct pick for every taste.
  */
 val APP_PALETTES: List<AppPalette> = listOf(
+    // Apple
+    AppPalette("apple_blue", "Apple Blue", "Apple", Color(0xFF0066CC), Color(0xFF0071E3), Color(0xFF2997FF)),
+    AppPalette("apple_music", "Apple Music", "Apple", Color(0xFFFA2D48), Color(0xFFFF375F), Color(0xFFBF5AF2)),
     // Vibrant
     AppPalette("electric", "Electric", "Vibrant", Color(0xFF2F6BFF), Color(0xFF00C2FF), Color(0xFF7A5CFF)),
     AppPalette("magenta", "Magenta Pop", "Vibrant", Color(0xFFFF2D95), Color(0xFFFF5CA8), Color(0xFFB14BFF)),

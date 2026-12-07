@@ -444,7 +444,7 @@ object KodaIconPaths {
 }
 
 /**
- * Pure Compose vector renderer for the Koda App Icon.
+ * Pure Compose vector renderer for the Veyraq App Icon.
  * Supports fluid animated color transitions, arbitrary container shapes, and ambient glow.
  */
 @Composable

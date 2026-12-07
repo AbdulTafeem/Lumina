@@ -779,7 +779,7 @@ private fun LibraryRoot(
  * Confirmation for emptying the watch history.
  *
  * The body names the limit rather than leaving it to be discovered: this clears
- * Koda's own history, and someone signed in would otherwise reasonably read the
+ * Veyraq's own history, and someone signed in would otherwise reasonably read the
  * control as deleting their YouTube history too.
  */
 @Composable

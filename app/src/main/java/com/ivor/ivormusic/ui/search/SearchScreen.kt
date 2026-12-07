@@ -1,4 +1,7 @@
 package com.ivor.ivormusic.ui.search
+import com.ivor.ivormusic.ui.theme.toGlassTokens
+
+import com.ivor.ivormusic.ui.theme.liquidGlassBackdrop
 
 import com.ivor.ivormusic.data.isMissingChannelName
 import com.ivor.ivormusic.ui.video.videoListItems
@@ -225,6 +228,60 @@ fun SearchScreen(
      * and the nav bar can send them back to the top on a re-tap. Still drives
      * the paging trigger below, which is what it was remembered here for.
      */
+    listState: androidx.compose.foundation.lazy.LazyListState =
+        androidx.compose.foundation.lazy.rememberLazyListState()
+) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.ivor.ivormusic.ui.theme.LocalGlassBackdropLayer provides null
+    ) {
+        SearchScreenContent(
+            songs = songs,
+            onSongClick = onSongClick,
+            onPlayQueue = onPlayQueue,
+            onSongLongPress = onSongLongPress,
+            onEnqueueVideo = onEnqueueVideo,
+            onPlayRadio = onPlayRadio,
+            onVideoClick = onVideoClick,
+            onArtistClick = onArtistClick,
+            onAlbumClick = onAlbumClick,
+            onPlaylistClick = onPlaylistClick,
+            onVideoPlaylistClick = onVideoPlaylistClick,
+            onOpenChannel = onOpenChannel,
+            onProfileClick = onProfileClick,
+            contentPadding = contentPadding,
+            viewModel = viewModel,
+            isDarkMode = isDarkMode,
+            videoMode = videoMode,
+            localOnly = localOnly,
+            requestInitialFocus = requestInitialFocus,
+            modifier = modifier,
+            listState = listState
+        )
+    }
+}
+
+@Composable
+private fun SearchScreenContent(
+    songs: List<Song>,
+    onSongClick: (Song) -> Unit,
+    onPlayQueue: (List<Song>, Song) -> Unit = { _, song -> onSongClick(song) },
+    onSongLongPress: ((Song) -> Unit)? = null,
+    onEnqueueVideo: ((VideoItem, Boolean) -> Unit)? = null,
+    onPlayRadio: (Song) -> Unit = { song -> onPlayQueue(listOf(song), song) },
+    onVideoClick: (VideoItem) -> Unit = {},
+    onArtistClick: (ArtistItem) -> Unit = {},
+    onAlbumClick: (PlaylistDisplayItem) -> Unit = {},
+    onPlaylistClick: (PlaylistDisplayItem) -> Unit = {},
+    onVideoPlaylistClick: (VideoPlaylist) -> Unit = {},
+    onOpenChannel: (String) -> Unit = {},
+    onProfileClick: () -> Unit = {},
+    contentPadding: PaddingValues,
+    viewModel: HomeViewModel,
+    isDarkMode: Boolean,
+    videoMode: Boolean = false,
+    localOnly: Boolean = false,
+    requestInitialFocus: Boolean = true,
+    modifier: Modifier = Modifier,
     listState: androidx.compose.foundation.lazy.LazyListState =
         androidx.compose.foundation.lazy.rememberLazyListState()
 ) {
@@ -1626,20 +1683,40 @@ private fun SearchHeroHeader(
                 targetValue = if (isFieldFocused) 1.5f else 1f,
                 label = "searchFieldBorderWidth"
             )
-            val glassSearchActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+            val glassQuality = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current
+            val glassSearchActive = glassQuality != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
             val effectiveFieldContainer = if (glassSearchActive) fieldContainer.copy(alpha = 0.42f) else fieldContainer
             val effectiveFieldBorder = if (glassSearchActive && !isFieldFocused) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f) else fieldBorder
-            Row(
+            val searchTokens = MaterialTheme.colorScheme.toGlassTokens(
+                accentOverride = if (isFieldFocused) primaryColor else null,
+                quality = glassQuality,
+                reduceGlass = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceGlass ?: false,
+                reduceMotion = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceMotion ?: false
+            )
+            com.ivor.ivormusic.ui.theme.GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 60.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(effectiveFieldContainer)
-                    .border(
-                        width = fieldBorderWidth.dp,
-                        color = effectiveFieldBorder,
-                        shape = RoundedCornerShape(28.dp)
-                    )
+                    .then(
+                        if (!glassSearchActive) {
+                            Modifier
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(effectiveFieldContainer)
+                                .border(fieldBorderWidth.dp, effectiveFieldBorder, RoundedCornerShape(28.dp))
+                        } else if (isFieldFocused) {
+                            Modifier.border(1.5.dp, primaryColor.copy(alpha = 0.65f), RoundedCornerShape(28.dp))
+                        } else {
+                            Modifier
+                        }
+                    ),
+                shape = RoundedCornerShape(28.dp),
+                cornerRadius = 28.dp,
+                tokens = searchTokens,
+                enableTextScrim = true
+            ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
                     .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1737,7 +1814,7 @@ private fun SearchHeroHeader(
                         ) {
                             Surface(
                                 onClick = { launchVoiceSearch() },
-                                shape = MaterialShapes.Cookie4Sided.toShape(),
+                                shape = CircleShape,
                                 color = primaryContainerColor,
                                 // onPrimaryContainer, not primary: monochrome
                                 // palettes fix their containers per palette while
@@ -1763,6 +1840,7 @@ private fun SearchHeroHeader(
                 }
             }
             
+            }
             Spacer(modifier = Modifier.height(20.dp))
         }
     }
@@ -2180,6 +2258,31 @@ fun SearchFilterChips(
     primaryColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val glassChipsActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+    if (glassChipsActive) {
+        LazyRow(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(SearchCategory.entries) { category ->
+                val selected = category == selectedCategory
+                val label = when (category) {
+                    SearchCategory.SONGS -> stringResource(R.string.cat_songs)
+                    SearchCategory.VIDEOS -> stringResource(R.string.cat_videos)
+                    SearchCategory.ARTISTS -> stringResource(R.string.cat_artists)
+                    SearchCategory.ALBUMS -> stringResource(R.string.cat_albums)
+                    SearchCategory.PLAYLISTS -> stringResource(R.string.cat_playlists)
+                }
+                com.ivor.ivormusic.ui.theme.GlassChip(
+                    label = label,
+                    selected = selected,
+                    onClick = { onCategorySelected(category) },
+                    accentColor = primaryColor
+                )
+            }
+        }
+        return
+    }
     // M3 Expressive connected button group (replaces the FilterChip row) —
     // same pattern as the Library tabs, shape-morphs on select.
     Row(
@@ -2245,6 +2348,13 @@ fun VideoFilterChipRow(
     ) {
         itemsIndexed(labels) { index, label ->
             val selected = index == selectedIndex
+            if (com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) {
+                com.ivor.ivormusic.ui.theme.GlassChip(
+                    label = label,
+                    selected = selected,
+                    onClick = { onSelected(index) }
+                )
+            } else {
             FilterChip(
                 selected = selected,
                 onClick = { onSelected(index) },
@@ -2267,6 +2377,7 @@ fun VideoFilterChipRow(
                     }
                 } else null
             )
+            }
         }
     }
 }

@@ -132,7 +132,7 @@ internal class PlaybackRecovery(
         // Any googlevideo 403, whichever client issued the URL, as the video
         // player and downloads already treat it. This used to be limited to
         // ANDROID_VR and IOS, from when NewPipe resolved music under its own
-        // identities. Music now resolves through visionOS under Koda's
+        // identities. Music now resolves through visionOS under Veyraq's
         // visitorData, and the verdict reaches it too [verified October 2026,
         // `.probe/visionos_token_verdict_probe.py`: one fresh token in eight
         // got /player OK and the opening bytes, then 403 on every range past

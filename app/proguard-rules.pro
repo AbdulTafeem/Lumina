@@ -59,6 +59,3 @@
 # implementation and worker reachable.
 -keep class * extends androidx.room.RoomDatabase { <init>(...); }
 -keep class * extends androidx.work.ListenableWorker { <init>(...); }
-
--keep class com.ivor.ivormusic.data.UserGender { *; }
--keep class com.ivor.ivormusic.data.ThemePreferences { *; }

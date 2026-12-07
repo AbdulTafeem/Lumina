@@ -275,7 +275,7 @@ class NotInterestedRepository(context: Context) {
      * Stop recommending everything by [name].
      *
      * No token, ever: music feed items carry no dismissal tokens in any
-     * response Koda parses, so this half is local and that is the whole
+     * response Veyraq parses, so this half is local and that is the whole
      * feature rather than a degraded version of one - which is also true of
      * every signed-out video dismissal.
      */

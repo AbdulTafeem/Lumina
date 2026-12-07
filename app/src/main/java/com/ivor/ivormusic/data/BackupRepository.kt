@@ -95,7 +95,7 @@ class BackupRepository(context: Context) {
         private val PREFERENCE_FILES = listOf(
             "ivor_music_theme_prefs",   // every setting, palette and player style
             "saved_playlists",          // playlists kept as references, both modes
-            "hidden_playlists",         // playlists the user told Koda not to show
+            "hidden_playlists",         // playlists the user told Veyraq not to show
             "playlist_modes",           // playlists kept to music or video mode
             "ivor_track_loudness",      // measured per-track gain
             "koda_icon_styles"          // icon looks the user mixed themselves
@@ -180,7 +180,7 @@ class BackupRepository(context: Context) {
          */
         fun suggestedFileName(): String {
             val stamp = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date())
-            return "koda-backup-$stamp.zip"
+            return "veyraq-backup-$stamp.zip"
         }
 
         /**
@@ -322,7 +322,8 @@ class BackupRepository(context: Context) {
                     scoped(VideoHistoryRepository.KEY_RESUME_POSITIONS, profile.id),
                     null
                 ),
-                playHistory = readText(StatsRepository.historyFileFor(appContext, profile.id)),
+                // As the array every build reads, not the on-device line format.
+                playHistory = StatsRepository.exportForBackup(StatsRepository.historyFileFor(appContext, profile.id)),
                 likedSongIds = liked.getStringSet(
                     LikedSongsRepository.idsKeyFor(appContext, profile.id),
                     null
@@ -410,7 +411,7 @@ class BackupRepository(context: Context) {
      * Reads the backup at [source] without applying any of it, so the user can
      * be shown what is in the file before agreeing to replace what they have.
      *
-     * @throws UnsupportedBackupException when the file is a Koda backup this
+     * @throws UnsupportedBackupException when the file is a Veyraq backup this
      * build is too old to read.
      */
     suspend fun peek(source: Uri): BackupSnapshot? = withContext(Dispatchers.IO) {

@@ -173,6 +173,8 @@ fun LibraryContent(
     isLocalLibrary: Boolean = true,
     onDownloadsClick: () -> Unit = {},
     initialArtist: String? = null,
+    /** [initialArtist]'s channel id, when the song that named it carried one. */
+    initialArtistId: String? = null,
     onInitialArtistConsumed: () -> Unit = {},
     /**
      * Whether the next hand-off ([initialArtist], [initialPlaylist] or
@@ -330,7 +332,7 @@ fun LibraryContent(
         if (initialArtist != null) {
             startFresh()
             selectedArtistName = initialArtist
-            selectedArtistId = null
+            selectedArtistId = initialArtistId
             returnsToCaller = initialReturnToCaller
             currentRoute = LibraryRoute.Artist
             onInitialArtistConsumed()
@@ -794,11 +796,11 @@ enum class LibraryRoute {
     SpotifyImport
 }
 
-enum class LibraryTab(val label: String) {
-    All("All"),
-    Playlists("Playlists"),
-    Artists("Artists"),
-    Albums("Albums")
+enum class LibraryTab(val label: String, @androidx.annotation.StringRes val labelRes: Int) {
+    All("All", com.ivor.ivormusic.R.string.library_tab_all),
+    Playlists("Playlists", com.ivor.ivormusic.R.string.library_tab_playlists),
+    Artists("Artists", com.ivor.ivormusic.R.string.library_tab_artists),
+    Albums("Albums", com.ivor.ivormusic.R.string.library_tab_albums)
 }
 
 /**
@@ -1010,6 +1012,14 @@ fun LibraryMainScreen(
     allSongsListState: LazyListState = rememberLazyListState()
 ) {
     val musicModePlaylists by viewModel.musicModePlaylists.collectAsState()
+    // Offline, downloaded playlists join the grid even when they are not in
+    // the library (playlistsForOffline). Those are neither the user's own nor
+    // saved, so the grid must not offer to rename or delete them.
+    val libraryPlaylists by viewModel.userPlaylists.collectAsState()
+    val downloadedOnlyPlaylistIds = remember(musicModePlaylists, libraryPlaylists) {
+        val inLibrary = libraryPlaylists.mapTo(hashSetOf()) { it.id }
+        musicModePlaylists.mapNotNullTo(hashSetOf()) { it.id.takeIf { id -> id !in inLibrary } }
+    }
     val playlistModes by viewModel.playlistModes.collectAsState()
     val localPlaylistIds by viewModel.localPlaylistIds.collectAsState()
     val savedPlaylistIds by viewModel.savedPlaylistIds.collectAsState()
@@ -1036,8 +1046,15 @@ fun LibraryMainScreen(
     // playlist and back landed on All again. Someone who lives in Albums had
     // to re-select it all day.
     val storedTabName by themePreferences.libraryTab.collectAsState()
-    val selectedTab = remember(storedTabName) {
-        LibraryTab.entries.firstOrNull { it.name == storedTabName } ?: LibraryTab.All
+    // Tabs switched off under Home and navigation (#373). Never none: a
+    // stored set naming every tab is read as naming none.
+    val libraryNavigation by themePreferences.homeNavigation.collectAsState()
+    val visibleTabs = remember(libraryNavigation.hiddenLibraryTabs) {
+        LibraryTab.entries.filter { it.name !in libraryNavigation.hiddenLibraryTabs }
+            .ifEmpty { LibraryTab.entries }
+    }
+    val selectedTab = remember(storedTabName, visibleTabs) {
+        visibleTabs.firstOrNull { it.name == storedTabName } ?: visibleTabs.first()
     }
     val tabHaptics = com.ivor.ivormusic.util.rememberKodaHaptics()
     val storedSortName by themePreferences.librarySortOption.collectAsState()
@@ -1137,6 +1154,8 @@ fun LibraryMainScreen(
                 }
             }
 
+            // One tab left needs no strip to choose it.
+            if (visibleTabs.size > 1) {
             Spacer(Modifier.height(28.dp))
 
             // M3 Expressive connected button group — replaces the segmented
@@ -1145,7 +1164,7 @@ fun LibraryMainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
             ) {
-                LibraryTab.entries.forEachIndexed { index, tab ->
+                visibleTabs.forEachIndexed { index, tab ->
                     val selected = selectedTab == tab
                     ToggleButton(
                         checked = selected,
@@ -1160,19 +1179,20 @@ fun LibraryMainScreen(
                             .height(48.dp),
                         shapes = when (index) {
                             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            LibraryTab.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            visibleTabs.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
                         Text(
-                            text = tab.label,
+                            text = stringResource(tab.labelRes),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1
                         )
                     }
                 }
+            }
             }
         }
 
@@ -1246,6 +1266,7 @@ fun LibraryMainScreen(
                             playlists = musicModePlaylists,
                             localPlaylistIds = localPlaylistIds,
                             savedPlaylistIds = savedPlaylistIds,
+                            downloadedOnlyIds = downloadedOnlyPlaylistIds,
                             likedSongs = likedSongs,
                             onPlaylistClick = onNavigateToPlaylist,
                             onRemoveSavedPlaylist = { playlist ->
@@ -1770,18 +1791,21 @@ private fun RecentSongCard(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.size(112.dp)
         ) {
-            val art = song.albumArtUri ?: song.highResThumbnailUrl ?: song.thumbnailUrl
-            if (art != null) {
-                AsyncImage(model = art, contentDescription = song.title, contentScale = ContentScale.Crop)
-            } else {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Rounded.MusicNote,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            Box(Modifier.fillMaxSize()) {
+                val art = song.albumArtUri ?: song.highResThumbnailUrl ?: song.thumbnailUrl
+                if (art != null) {
+                    AsyncImage(model = art, contentDescription = song.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                } else {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Rounded.MusicNote,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
+                com.ivor.ivormusic.ui.components.NowPlayingMark(song.id, Modifier.fillMaxSize(), barSize = 28.dp)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -1791,7 +1815,10 @@ private fun RecentSongCard(
         Text(
             song.title,
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
+                song.id,
+                MaterialTheme.colorScheme.onBackground
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 4.dp)
@@ -1811,6 +1838,12 @@ private fun RecentSongCard(
 fun PlaylistsGrid(
     playlists: List<PlaylistDisplayItem>,
     localPlaylistIds: Set<String>,
+    /**
+     * Listed only because they are downloaded and the phone is offline: no
+     * Edit, Delete or Remove, since they are neither owned nor saved. No
+     * default, so a new call site has to answer it.
+     */
+    downloadedOnlyIds: Set<String>,
     likedSongs: List<Song>,
     onPlaylistClick: (PlaylistDisplayItem) -> Unit,
     onEditPlaylist: (playlist: PlaylistDisplayItem, newName: String, newDescription: String?) -> Unit,
@@ -1820,7 +1853,7 @@ fun PlaylistsGrid(
     savedPlaylistIds: Set<String> = emptySet(),
     onRemoveSavedPlaylist: (PlaylistDisplayItem) -> Unit = {},
     /**
-     * Playlists the user told Koda not to list, and the two ways back. Passed
+     * Playlists the user told Veyraq not to list, and the two ways back. Passed
      * in rather than read from a repository here so this grid stays a pure
      * rendering of what it is given, as the rest of its arguments are.
      */
@@ -1956,6 +1989,7 @@ fun PlaylistsGrid(
             // YouTube playlists are editable through InnerTube; the synthesized
             // Supermix ("RTM") and Your Likes ("LM") entries are not real playlists
             val isYouTubeEditable = !isLocalPlaylist && !isSavedPlaylist &&
+                playlist.id !in downloadedOnlyIds &&
                 playlist.id != "RTM" && playlist.id != "LM"
             ExpressivePlaylistCard(
                 name = playlist.name ?: stringResource(R.string.untitled_song),
@@ -2528,7 +2562,7 @@ fun ExpressiveLikedSongsCard(count: Int, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = MaterialShapes.SoftBurst.toShape(),
+                shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(44.dp)
             ) {
@@ -2585,7 +2619,7 @@ fun ExpressivePlaylistCard(
      */
     affectsYouTubeAccount: Boolean = false,
     /**
-     * Stop listing this playlist in Koda. Null where hiding makes no sense;
+     * Stop listing this playlist in Veyraq. Null where hiding makes no sense;
      * non-null it is offered on every card, editable or not.
      */
     onHide: (() -> Unit)? = null,
@@ -2640,7 +2674,7 @@ fun ExpressivePlaylistCard(
                     // Placeholder art: icon seated in a morphing material shape
                     Box(contentAlignment = Alignment.Center) {
                         Surface(
-                            shape = MaterialShapes.Cookie9Sided.toShape(),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,
                             modifier = Modifier.size(72.dp)
                         ) {
@@ -2912,7 +2946,18 @@ fun SongListItem(
         shadowElevation = shadowElevation
     ) {
         ListItem(
-            headlineContent = { Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold) },
+            headlineContent = {
+                Text(
+                    song.title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.SemiBold,
+                    color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
+                        song.id,
+                        androidx.compose.material3.LocalContentColor.current
+                    )
+                )
+            },
             supportingContent = { Text(song.artist, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingContent = {
                 Surface(
@@ -2925,6 +2970,7 @@ fun SongListItem(
                             AsyncImage(model = song.highResThumbnailUrl ?: song.albumArtUri ?: song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         else
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) { Icon(Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        com.ivor.ivormusic.ui.components.NowPlayingMark(song.id, Modifier.matchParentSize())
                         com.ivor.ivormusic.ui.components.SongSelectedMark(song, Modifier.matchParentSize())
                     }
                 }
@@ -3276,9 +3322,6 @@ internal fun TrackSkeletonList(rows: Int = 6) {
 @Composable
 private fun PlaylistTrackRow(
     song: Song,
-    /** The music player is on this song: the row stands out (see below). */
-    isCurrent: Boolean = false,
-    isPlaying: Boolean = false,
     manageEnabled: Boolean,
     reorderEnabled: Boolean,
     isDragging: Boolean,
@@ -3310,7 +3353,9 @@ private fun PlaylistTrackRow(
     // fill vanished into it. `primary` is the cover's colour at the opposite
     // tone - bright on the dark ground, deep on the light one - which is the
     // contrast that survives every cover.
-    val highlighted = isCurrent && !isDragging
+    // Derived per row, so a song change recomposes this row and the one that
+    // was playing, not the track list around them.
+    val highlighted = com.ivor.ivormusic.ui.components.isNowPlayingSong(song.id) && !isDragging
     val containerColor by animateColorAsState(
         targetValue = when {
             isDragging -> MaterialTheme.colorScheme.secondaryContainer
@@ -3401,29 +3446,8 @@ private fun PlaylistTrackRow(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    com.ivor.ivormusic.ui.components.NowPlayingMark(song.id, Modifier.matchParentSize())
                     com.ivor.ivormusic.ui.components.SongSelectedMark(song, Modifier.matchParentSize())
-                    // Playing: the bars over a scrim on the artwork, moving
-                    // while it plays and resting while paused.
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = highlighted,
-                        enter = androidx.compose.animation.fadeIn() +
-                            androidx.compose.animation.scaleIn(initialScale = 0.6f),
-                        exit = androidx.compose.animation.fadeOut() +
-                            androidx.compose.animation.scaleOut(targetScale = 0.6f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            com.ivor.ivormusic.ui.components.PlayingBars(
-                                playing = isPlaying,
-                                color = MaterialTheme.colorScheme.inverseOnSurface,
-                                size = 20.dp
-                            )
-                        }
-                    }
                 }
             }
             Column(
@@ -3772,9 +3796,6 @@ fun PlaylistDetailScreen(
     val canEditSongs = isLocalPlaylist || canEditYouTubeSongs
 
     val trackKeyPrefix = "playlist_${resolvedPlaylist.id}"
-    // Which row is playing. By song id: the page cannot tell which occurrence
-    // the queue is on, so a song listed twice marks both.
-    val nowPlaying = com.ivor.ivormusic.ui.components.LocalNowPlaying.current
     var songRows by remember(resolvedPlaylist.id) {
         val initialSongs = preloadedSongs
             ?.let { if (isAlbum) it.sortedInAlbumOrder() else it }
@@ -5153,8 +5174,6 @@ fun PlaylistDetailScreen(
                     ) {
                         PlaylistTrackRow(
                             song = song,
-                            isCurrent = nowPlaying.songId == song.id,
-                            isPlaying = nowPlaying.isPlaying,
                             manageEnabled = manageEnabled,
                             reorderEnabled = reorderEnabled,
                             isDragging = isDragging,

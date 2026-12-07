@@ -33,7 +33,7 @@ data class ParsedYouTubeLink(
  * This is also the gate for links tapped inside Koda: `MainActivity`'s
  * `LocalUriHandler` keeps a URL in the app exactly when this parses it, and
  * the manifest's "open with" filter claims the same path shapes. A form added
- * here needs its path prefix added there, or Android never offers Koda for it.
+ * here needs its path prefix added there, or Android never offers Veyraq for it.
  */
 object YouTubeLinkParser {
 

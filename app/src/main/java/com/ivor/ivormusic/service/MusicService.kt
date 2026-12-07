@@ -205,6 +205,12 @@ class MusicService : MediaLibraryService() {
     /** See [RequestedMediaItems]. */
     private val requestedItems by lazy { RequestedMediaItems(serviceScope, browseTree) }
 
+    /** See [ListeningRecorder]. Writes on the IO scope; sampled from the main loop. */
+    private val listeningRecorderLazy = lazy {
+        ListeningRecorder(stats = statsRepository, preferences = themePreferences, scope = resolveScope)
+    }
+    private val listeningRecorder by listeningRecorderLazy
+
     /** See [AutomaticCrossfades]. */
     private val automaticCrossfades by lazy {
         AutomaticCrossfades(
@@ -526,6 +532,7 @@ class MusicService : MediaLibraryService() {
         // Before the scopes go: the writer lives in one of them, and this is
         // the last moment the player can still be read.
         sessionCheckpoints.writeFinal()
+        if (listeningRecorderLazy.isInitialized()) listeningRecorder.flushFinal()
         // Cancel the scopes themselves — they host the preference collectors and
         // any in-flight resolutions, which would otherwise outlive the service.
         serviceScope.cancel()
@@ -711,7 +718,7 @@ class MusicService : MediaLibraryService() {
                     enableFloatOutput: Boolean,
                     enableAudioTrackPlaybackParams: Boolean,
                 ): AudioSink = DefaultAudioSink.Builder(context)
-                    // Koda's own chain, for its tempo change: a stretcher
+                    // Veyraq's own chain, for its tempo change: a stretcher
                     // made for music does the small corrections AutoMix
                     // asks for, in place of the speech-tuned default.
                     .setAudioProcessorChain(
@@ -758,7 +765,7 @@ class MusicService : MediaLibraryService() {
 
         // Pin a known audio session id and announce it to the system, so
         // external equalizer apps (Poweramp Equalizer, Wavelet, the OEM EQ)
-        // can attach their effects to Koda's music playback. Generating the
+        // can attach their effects to Veyraq's music playback. Generating the
         // id ourselves means it exists before the audio sink initializes on
         // first playback (ExoPlayer's own id stays UNSET until then).
         // Both engines take the same id, or the equalizer would drop out on
@@ -917,6 +924,10 @@ class MusicService : MediaLibraryService() {
         serviceScope.launch {
             while (isActive) {
                 if (::engine.isInitialized) {
+                    // The listening history, from the audible player, whatever
+                    // route playback came in by and whether or not the app's
+                    // screen is alive.
+                    listeningRecorder.sample(player)
                     val tracker = lastFmTracker
                     if (tracker != null) {
                         tracker.sample(player)
@@ -1048,7 +1059,12 @@ class MusicService : MediaLibraryService() {
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             super.onMediaItemTransition(mediaItem, reason)
-            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) lastFmTracker?.reset()
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+                lastFmTracker?.reset()
+                // Repeat-one comes back round as the same occurrence; each pass
+                // is a play of its own.
+                listeningRecorder.restart()
+            }
             automaticCrossfades.forgetAttempt()
             refreshMediaButtons()
             // Arriving at a song - an advance, a skip, a seek back to it - gives
@@ -1133,16 +1149,6 @@ class MusicService : MediaLibraryService() {
             // Android 16 Live Update: dismiss when playback ends or returns to idle so
             // the progress chip never lingers on the lock screen / shade after the
             // queue finishes or the service is paused.
-            if (playbackState == Player.STATE_ENDED &&
-                player.playWhenReady &&
-                player.duration > 15_000L &&
-                player.currentPosition in 1_000L..(player.duration - 6_000L)
-            ) {
-                KLog.w(TAG, "Stream truncated early at ${player.currentPosition}ms/${player.duration}ms; recovering...")
-                playbackRecovery.refreshCurrent()
-                return
-            }
-
             if (playbackState == Player.STATE_ENDED || playbackState == Player.STATE_IDLE) {
                 progressTicker.stop()
                 musicProgressLiveUpdate?.hide()
@@ -1448,7 +1454,7 @@ class MusicService : MediaLibraryService() {
         /**
          * Rebuild the last queue when a short-lived controller asks an empty
          * service to prepare or play. Home-screen widget actions commonly hit
-         * this path after an OEM has reclaimed Koda's process: the widget still
+         * this path after an OEM has reclaimed Veyraq's process: the widget still
          * has its persisted picture, but a newly created ExoPlayer has no
          * timeline until Media3 is given the saved session here.
          */

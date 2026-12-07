@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.settings
 
+import androidx.compose.foundation.shape.CircleShape
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -314,7 +316,7 @@ private fun UpdateStatusHero(result: UpdateResult) {
                 Box(
                     modifier = Modifier
                         .size(72.dp)
-                        .clip(MaterialShapes.SoftBurst.toShape())
+                        .clip(CircleShape)
                         .background(content.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -432,7 +434,7 @@ private fun AvailableUpdateContent(result: UpdateResult.UpdateAvailable) {
     val context = LocalContext.current
     val bestApk = remember(result.apkAssets) { UpdateRepository.findBestApk(result.apkAssets) }
 
-    // Koda hands the asset URL to the system browser and always has: it holds
+    // Veyraq hands the asset URL to the system browser and always has: it holds
     // no REQUEST_INSTALL_PACKAGES permission and never writes an APK itself, so
     // the download and the install prompt stay with the components the user
     // already trusts. What was missing was any acknowledgement that the tap did
@@ -511,7 +513,7 @@ private fun AvailableUpdateContent(result: UpdateResult.UpdateAvailable) {
 }
 
 /**
- * What happened to the last download tap. Koda cannot report progress it does
+ * What happened to the last download tap. Veyraq cannot report progress it does
  * not own, so it reports the hand-off honestly instead of inventing a
  * percentage for a transfer running in another app.
  */

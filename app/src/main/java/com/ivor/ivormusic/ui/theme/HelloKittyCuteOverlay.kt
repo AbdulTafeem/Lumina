@@ -658,6 +658,7 @@ fun RoamingHelloKittyOverlay(
     isPlaying: Boolean = true,
     bottomClearance: Dp = 180.dp,
     showTopBadge: Boolean = false,
+    characterSize: Dp = 76.dp,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -686,7 +687,7 @@ fun RoamingHelloKittyOverlay(
         }
     }
 
-    val actuallyPlaying = isPlaying && systemAudioActive
+    val actuallyPlaying = isPlaying
 
     val harmonicPhase = if (actuallyPlaying) {
         val transition = rememberInfiniteTransition(label = "apple_kitty_beat")
@@ -719,7 +720,7 @@ fun RoamingHelloKittyOverlay(
             Row(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 46.dp)
+                    .padding(top = 32.dp)
                     .clip(CircleShape)
                     .background(Color(0xFFFFF4F9).copy(alpha = 0.90f))
                     .border(0.75.dp, HelloKittyPinkPrimary.copy(alpha = 0.38f), CircleShape)
@@ -742,7 +743,7 @@ fun RoamingHelloKittyOverlay(
             isBlinking = isBlinking,
             facingRight = true,
             isPlaying = actuallyPlaying,
-            characterSize = 76.dp,
+            characterSize = characterSize,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 16.dp, bottom = bottomClearance),
@@ -753,15 +754,18 @@ fun RoamingHelloKittyOverlay(
 @Composable
 fun HelloKittyCutePlayerOverlay(
     isPlaying: Boolean,
+    bottomClearance: Dp = 196.dp,
+    showTopBadge: Boolean = false,
+    characterSize: Dp = 78.dp,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        RoamingHelloKittyOverlay(
-            isPlaying = isPlaying,
-            bottomClearance = 196.dp,
-            showTopBadge = false,
-        )
-    }
+    RoamingHelloKittyOverlay(
+        isPlaying = isPlaying,
+        bottomClearance = bottomClearance,
+        showTopBadge = showTopBadge,
+        characterSize = characterSize,
+        modifier = modifier.fillMaxSize(),
+    )
 }
 @Composable
 fun PeekingHelloKittyBadge(

@@ -150,7 +150,7 @@ object BackupTransfer {
      * Nothing is applied here - the whole file is parsed into memory so the
      * caller can show what is in it and then refuse or proceed. A file that is
      * not a zip yields no entries and therefore no manifest, and a zip with no
-     * manifest is not ours; both come back null. A file that *is* a Koda
+     * manifest is not ours; both come back null. A file that *is* a Veyraq
      * backup this build is too old to read throws
      * [UnsupportedBackupException] instead, because "we cannot read this yet"
      * and "this is not a backup" are different things to tell someone.
@@ -224,12 +224,12 @@ object BackupTransfer {
 
     private fun parseManifest(obj: JSONObject): BackupManifest {
         if (obj.optString("format") != FORMAT) {
-            throw UnsupportedBackupException("That file is not a Koda backup.")
+            throw UnsupportedBackupException("That file is not a Veyraq backup.")
         }
         val version = obj.optInt("formatVersion", 0)
         if (version > FORMAT_VERSION) {
             throw UnsupportedBackupException(
-                "That backup was written by a newer version of Koda. Update the app and try again."
+                "That backup was written by a newer version of Veyraq. Update the app and try again."
             )
         }
         return BackupManifest(

@@ -176,7 +176,7 @@ fun VideoOptionsSheet(
      */
     onRemoveFromHistory: (() -> Unit)? = null,
     /**
-     * Flip whether Koda counts this video as watched.
+     * Flip whether Veyraq counts this video as watched.
      *
      * Offered only where [onRemoveFromHistory] is not, and that is a rule
      * rather than a coincidence: on a feed this answers "I have seen this one"
@@ -187,7 +187,7 @@ fun VideoOptionsSheet(
      * grows, which matters on a surface with a silent height ceiling.
      */
     onToggleWatched: (() -> Unit)? = null,
-    /** Whether Koda currently counts this video as watched. */
+    /** Whether Veyraq currently counts this video as watched. */
     isWatched: Boolean = false,
     /**
      * True when there is no YouTube session, which changes what the Watch later
@@ -452,7 +452,7 @@ private fun ActionsPane(
     // download that is not already on the phone, no watch URL to share, no
     // channel to open. What a local file has instead is the hand-off, which is
     // also how it gets renamed, moved or deleted - jobs a file manager already
-    // does properly and Koda deliberately does not do at all.
+    // does properly and Veyraq deliberately does not do at all.
     val isDeviceVideo = LocalVideo.isDeviceVideoId(video.videoId)
     val deviceUri = remember(video.videoId) { LocalVideo.uriFor(video.videoId) }
 
@@ -1229,7 +1229,7 @@ fun VideoOptionsSheetHost(
         // Wired here rather than per call site, which is the whole reason this
         // host exists: a nullable parameter left unset ships a feature that is
         // silently absent and nothing compile-fails. A device file is excluded
-        // for the same reason its dismissal rows are - Koda records local
+        // for the same reason its dismissal rows are - Veyraq records local
         // watches, but "watched" as a feed filter is about YouTube videos.
         onToggleWatched = if (isDeviceVideo || onRemoveFromHistory != null) {
             null

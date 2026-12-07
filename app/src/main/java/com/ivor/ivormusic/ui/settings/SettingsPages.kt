@@ -168,7 +168,7 @@ internal fun AppearanceSettingsPage(
     onAmoledThemeToggle: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
-    val paletteName = if (colorPalette == ThemePreferences.DEFAULT_COLOR_PALETTE) {
+    val paletteName = if (colorPalette == "dynamic") {
         "Dynamic (from wallpaper)"
     } else {
         com.ivor.ivormusic.ui.theme.findPalette(colorPalette)?.name ?: "Dynamic"
@@ -191,7 +191,7 @@ internal fun AppearanceSettingsPage(
                     SettingsRow(
                         icon = Icons.Rounded.Palette,
                         title = stringResource(R.string.sp_color_palette),
-                        subtitle = if (colorPalette == ThemePreferences.DEFAULT_COLOR_PALETTE ||
+                        subtitle = if (colorPalette == "dynamic" ||
                             colorPalette == "black" || colorPalette == "white") paletteName
                         else "$paletteName · ${stringResource(paletteStyle.labelRes)}",
                         onClick = onNavigateToColorPalette,
@@ -212,6 +212,42 @@ internal fun AppearanceSettingsPage(
                     )
                 }
             }
+        }
+        item {
+            val kittyContext = androidx.compose.ui.platform.LocalContext.current
+            val kittyPrefs = remember(kittyContext) {
+                kittyContext.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+            }
+            var kittyEnabled by remember(kittyContext) {
+                mutableStateOf(
+                    kittyPrefs.getBoolean("hello_kitty_cute_mode", false) &&
+                        kittyPrefs.getString("user_gender", "male").equals("female", ignoreCase = true)
+                )
+            }
+            SettingsSection(title = "Extras") {
+                SettingsCard {
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.Favorite,
+                        title = "Kitty Mode",
+                        subtitle = if (kittyEnabled) {
+                            "Hello Kitty pink palette & player overlay active"
+                        } else {
+                            "Optional cute Hello Kitty theme & animated player character"
+                        },
+                        enabled = kittyEnabled,
+                        onToggle = { enabled ->
+                            kittyEnabled = enabled
+                            kittyPrefs.edit()
+                                .putString("user_gender", if (enabled) "female" else kittyPrefs.getString("user_gender", "male") ?: "male")
+                                .putBoolean("hello_kitty_cute_mode", enabled)
+                                .apply()
+                        }
+                    )
+                }
+            }
+        }
+        item {
+            com.ivor.ivormusic.ui.theme.GlassSettingsSection()
         }
     }
 }
@@ -1275,7 +1311,7 @@ internal fun PlaybackSettingsPage(
                 SettingsCard {
                     // Shows what is playing on the user's Discord profile
                     // through the Discord app itself. Needs no account in
-                    // Koda - it publishes as the Koda application - so the
+                    // Veyraq - it publishes as the Veyraq application - so the
                     // copy says exactly that.
                     SettingsToggleRow(
                         icon = Icons.Rounded.Public,
@@ -2941,12 +2977,12 @@ internal fun AdvancedSettingsPage(
 
                     // The Auto sideload wall is the one Auto problem no code
                     // can fix, and it fails silently: Auto simply never lists
-                    // Koda. Saying so converts a "the app is broken" into a
+                    // Veyraq. Saying so converts a "the app is broken" into a
                     // solvable toggle.
                     SettingsRow(
                         icon = Icons.Rounded.DirectionsCar,
                         title = "Android Auto",
-                        subtitle = "Koda missing from your car? Start here",
+                        subtitle = "Veyraq missing from your car? Start here",
                         onClick = onOpenAutoHelp,
                         showChevron = true
                     )

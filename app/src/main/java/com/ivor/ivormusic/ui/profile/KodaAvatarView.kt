@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.profile
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.luminance
@@ -36,7 +38,6 @@ import com.ivor.ivormusic.data.KodaProfileCard
 import com.ivor.ivormusic.data.KodaProfileStore
 import com.ivor.ivormusic.data.Profile
 import com.ivor.ivormusic.data.ProfileManager
-import com.ivor.ivormusic.ui.player.EditorialPolygonShape
 
 /**
  * Opens the account switcher from wherever a profile picture is drawn. Provided
@@ -51,14 +52,14 @@ val LocalOpenAccountSwitcher = staticCompositionLocalOf<(() -> Unit)?> { null }
 internal fun rememberAvatarShape(index: Int): Shape = remember(index) {
     when (Math.floorMod(index, KodaAvatar.SHAPES)) {
         0 -> CircleShape
-        1 -> EditorialPolygonShape(MaterialShapes.Cookie9Sided)
-        2 -> EditorialPolygonShape(MaterialShapes.Flower)
-        3 -> EditorialPolygonShape(MaterialShapes.Cookie6Sided)
-        4 -> EditorialPolygonShape(MaterialShapes.Clover4Leaf)
-        5 -> EditorialPolygonShape(MaterialShapes.Cookie12Sided)
-        6 -> EditorialPolygonShape(MaterialShapes.SoftBurst)
-        7 -> EditorialPolygonShape(MaterialShapes.Cookie4Sided)
-        else -> EditorialPolygonShape(MaterialShapes.Sunny)
+        1 -> RoundedCornerShape(14.dp)
+        2 -> RoundedCornerShape(14.dp)
+        3 -> RoundedCornerShape(14.dp)
+        4 -> RoundedCornerShape(14.dp)
+        5 -> RoundedCornerShape(14.dp)
+        6 -> RoundedCornerShape(14.dp)
+        7 -> RoundedCornerShape(14.dp)
+        else -> RoundedCornerShape(14.dp)
     }
 }
 
@@ -274,8 +275,8 @@ private fun DrawScope.drawExtraFront(kind: Int, ink: Color, blush: Color) {
 
 /**
  * A profile's picture, whatever it is made of: the photo it was given, else
- * its Koda avatar, else (an account with neither chosen) the account's own
- * picture. A device-only profile always has a Koda avatar - the one it chose,
+ * its Veyraq avatar, else (an account with neither chosen) the account's own
+ * picture. A device-only profile always has a Veyraq avatar - the one it chose,
  * or the one its id works out to - so it is never the grey person icon.
  */
 @Composable

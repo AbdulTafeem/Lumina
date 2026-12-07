@@ -589,7 +589,7 @@ private fun DeviceVideoRow(video: LocalVideo, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        // The hand-off to whatever else on the phone can open a video. Koda
+        // The hand-off to whatever else on the phone can open a video. Veyraq
         // deliberately offers no delete of its own: that belongs to a file
         // manager or gallery, which already has the system's confirmation and
         // the user's own trash behind it - see openVideoWithExternalApp.

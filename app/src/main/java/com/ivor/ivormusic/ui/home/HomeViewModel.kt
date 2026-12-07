@@ -323,7 +323,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val savedPlaylistsRepository =
         com.ivor.ivormusic.data.SavedPlaylistsRepository(application)
 
-    // Playlists the user told Koda not to show them. Process-wide, because the
+    // Playlists the user told Veyraq not to show them. Process-wide, because the
     // Library grid, Spotlight's shelves and the player's add-to-playlist sheet
     // are three ViewModels holding three sets of repositories.
     private val hiddenPlaylistsRepository =
@@ -373,18 +373,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         (localItems + savedItems + ytPlaylists).filterNot { it.id in hiddenIds }
     }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), emptyList())
 
-    /**
-     * [userPlaylists] less the ones kept to video mode: what music Home and the
-     * Library grid draw. A separate list on purpose, because [userPlaylists] also
-     * answers "is this in my library", feeds import and the add-to-playlist
-     * paths, and a playlist kept to video mode is still the user's own.
-     */
-    val musicModePlaylists: StateFlow<List<com.ivor.ivormusic.data.PlaylistDisplayItem>> = combine(
-        userPlaylists,
-        playlistModeStore.modes
-    ) { playlists, modes ->
-        playlists.filter { modes.showsIn(it.id, com.ivor.ivormusic.data.PlaylistMode.MUSIC) }
-    }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), emptyList())
+    // musicModePlaylists is declared below isOnline, which it reads: a
+    // property initialiser that touches one declared after it sees null.
 
     // --- Spotlight's YouTube Music tabs (home, explore, charts, new, a mood) ---
 
@@ -590,7 +580,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Playlists the user told Koda not to show, for the management sheet. */
+    /** Playlists the user told Veyraq not to show, for the management sheet. */
     val hiddenPlaylists: StateFlow<List<com.ivor.ivormusic.data.HiddenPlaylist>> =
         hiddenPlaylistsRepository.hiddenPlaylists
 
@@ -598,7 +588,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         hiddenPlaylistsRepository.isHidden(playlistId)
 
     /**
-     * Stop showing [playlist] in Koda. Local only - nothing is unsubscribed,
+     * Stop showing [playlist] in Veyraq. Local only - nothing is unsubscribed,
      * unfollowed or deleted, and the playlist is still reachable by link or
      * search. Synchronous, because the row has to leave in the frame it was
      * dismissed in.
@@ -752,6 +742,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _recentlyPlayed = MutableStateFlow<List<Song>>(emptyList())
     val recentlyPlayed: StateFlow<List<Song>> = _recentlyPlayed.asStateFlow()
 
+    /** Music Home's speed dial: the most played songs, see [speedDialFrom]. */
+    private val _speedDial = MutableStateFlow<List<Song>>(emptyList())
+    val speedDial: StateFlow<List<Song>> = _speedDial.asStateFlow()
+
     // Plays per song id, for the Library's "Most played" sort. Derived from the
     // same history read as the recents rail rather than a second file load.
     private val _playCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
@@ -821,6 +815,32 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         true
     )
 
+    /**
+     * [userPlaylists] less the ones kept to video mode: what music Home and the
+     * Library grid draw. A separate list on purpose, because [userPlaylists] also
+     * answers "is this in my library", feeds import and the add-to-playlist
+     * paths, and a playlist kept to video mode is still the user's own.
+     *
+     * Offline, or in Local Only, downloaded playlists lead it, including ones
+     * the account fetch could not bring back ([playlistsForOffline]). Local
+     * Only is a fresh read each time the list is rebuilt (invariant 7).
+     */
+    val musicModePlaylists: StateFlow<List<com.ivor.ivormusic.data.PlaylistDisplayItem>> = combine(
+        combine(userPlaylists, playlistModeStore.modes, hiddenPlaylistsRepository.hiddenPlaylists, ::Triple),
+        isOnline,
+        downloadRepository.playlistStore.playlists,
+        downloadRepository.downloadedSongs,
+    ) { (playlists, modes, hidden), online, downloaded, downloads ->
+        com.ivor.ivormusic.data.playlistsForOffline(
+            playlists = playlists,
+            online = online && !themePreferences.isLocalOnlyModeEnabled(),
+            downloaded = downloaded,
+            downloads = downloads,
+            hiddenIds = hidden.mapTo(hashSetOf()) { it.playlistId },
+            downloadedLabel = getApplication<Application>().getString(R.string.offline_playlist_owner),
+        ).filter { modes.showsIn(it.id, com.ivor.ivormusic.data.PlaylistMode.MUSIC) }
+    }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), emptyList())
+
     // Classic Home's top artists rail, and the photos found for them so far.
     // Photos arrive separately and late, so the rail draws immediately with a
     // monogram and each face fades in when its lookup lands.
@@ -886,6 +906,20 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 loadArtistPhotos(artists)
             }
             val localSongs = _songs.value
+            _speedDial.value = speedDialFrom(history, System.currentTimeMillis()).mapNotNull { entry ->
+                if (entry.source == com.ivor.ivormusic.data.SongSource.LOCAL) {
+                    localSongs.find { it.id == entry.songId }
+                } else {
+                    Song.fromYouTube(
+                        videoId = entry.songId,
+                        title = entry.title,
+                        artist = entry.artist,
+                        album = entry.album,
+                        duration = entry.duration,
+                        thumbnailUrl = entry.thumbnailUrl
+                    ).copy(albumId = entry.albumId)
+                }
+            }
             val seen = mutableSetOf<String>()
             val recents = mutableListOf<Song>()
             for (entry in history) {
@@ -1339,7 +1373,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         hiddenPlaylistsRepository.hiddenPlaylists
     ) { local, account, hidden ->
         // The hide is on the playlist, not on the mode. A playlist id means
-        // the same playlist whichever list found it, so "Hide from Koda"
+        // the same playlist whichever list found it, so "Hide from Veyraq"
         // covers both - the alternative is a control whose label says Koda and
         // whose effect stops at one tab.
         val hiddenIds = hidden.map { it.playlistId }.toSet()
@@ -2654,7 +2688,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 val alreadyPresent = resolved.count { localSubscriptionsRepository.isSubscribed(it.channelId) }
                 val added = localSubscriptionsRepository.importAll(resolved)
 
-                // Groups come from Koda's own export, or from the feed groups
+                // Groups come from Veyraq's own export, or from the feed groups
                 // inside a NewPipe-family backup - never from the JSON export,
                 // which has never carried them.
                 imported.groups.forEach { group ->
@@ -2758,7 +2792,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Writes the local subscriptions to [uri] in the NewPipe-compatible shape,
      * so the file imports cleanly into NewPipe, PipePipe and Tubular as well
-     * as back into Koda.
+     * as back into Veyraq.
      */
     fun exportSubscriptions(uri: android.net.Uri, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
@@ -3950,6 +3984,50 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         loadTrendingVideos()
     }
 
+    /**
+     * The Explore topic video Home is showing in place of its feed, with its
+     * videos; null for the feed itself (#358). A topic is fetched only when
+     * picked, and kept for [EXPLORE_TTL_MS] so going back and forth between
+     * chips costs nothing.
+     */
+    data class ExploreFeed(
+        val topic: com.ivor.ivormusic.data.ExploreTopic,
+        val videos: List<VideoItem> = emptyList(),
+        val isLoading: Boolean = false,
+        val failed: Boolean = false,
+    )
+
+    private val _explore = MutableStateFlow<ExploreFeed?>(null)
+    val explore: StateFlow<ExploreFeed?> = _explore.asStateFlow()
+    private val exploreCache = HashMap<com.ivor.ivormusic.data.ExploreTopic, Pair<Long, List<VideoItem>>>()
+    private var exploreJob: kotlinx.coroutines.Job? = null
+
+    /** Show [topic], or the feed again for null. [force] skips the cache (a pull to refresh). */
+    fun selectExploreTopic(topic: com.ivor.ivormusic.data.ExploreTopic?, force: Boolean = false) {
+        exploreJob?.cancel()
+        if (topic == null) {
+            _explore.value = null
+            return
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        val cached = exploreCache[topic]?.takeIf { !force && now - it.first < EXPLORE_TTL_MS }
+        if (cached != null) {
+            _explore.value = ExploreFeed(topic, cached.second)
+            return
+        }
+        _explore.value = ExploreFeed(
+            topic,
+            videos = _explore.value?.takeIf { it.topic == topic }?.videos.orEmpty(),
+            isLoading = true,
+        )
+        exploreJob = viewModelScope.launch {
+            val videos = youtubeRepository.getExploreVideos(topic)
+            if (_explore.value?.topic != topic) return@launch
+            if (videos.isNotEmpty()) exploreCache[topic] = android.os.SystemClock.elapsedRealtime() to videos
+            _explore.value = ExploreFeed(topic, videos, isLoading = false, failed = videos.isEmpty())
+        }
+    }
+
     fun loadTrendingVideos() {
         val generation = ++videoHomeLoadGeneration
         videoHomeLoadJob?.cancel()
@@ -4205,7 +4283,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Empty Koda's watch history.
+     * Empty Veyraq's watch history.
      *
      * Local only, and the confirmation dialog says so: deleting the account's
      * history needs YouTube's own per-item tokens, and a control that silently
@@ -5094,6 +5172,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
          * request is not cancelled when this expires - it is detached - so a
          * page that arrives late is still there for the next pull.
          */
+        /** How long an Explore topic is shown again without refetching. */
+        private const val EXPLORE_TTL_MS = 10 * 60 * 1000L
         const val VIDEO_FEED_DEADLINE_MS = 8_000L
 
         /**

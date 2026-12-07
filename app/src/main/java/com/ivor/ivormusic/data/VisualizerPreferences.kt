@@ -28,7 +28,7 @@ enum class VisualizerStyle(val storageId: String) {
  * The visualizer's settings.
  *
  * There is no "read the real audio" switch, because there is nothing to opt
- * into: the levels come from Koda's own decoded PCM through
+ * into: the levels come from Veyraq's own decoded PCM through
  * [com.ivor.ivormusic.service.VisualizerBus], which costs no permission. The
  * earlier design tapped `android.media.audiofx.Visualizer`, an audio *capture*
  * API the platform gates on RECORD_AUDIO whatever session it is aimed at, and

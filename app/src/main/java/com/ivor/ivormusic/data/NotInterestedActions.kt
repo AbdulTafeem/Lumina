@@ -59,7 +59,7 @@ class NotInterestedActions(
 
     /**
      * The music-mode pair. Both are local and always will be: no music feed
-     * response Koda parses carries a dismissal token, so there is nothing to
+     * response Veyraq parses carries a dismissal token, so there is nothing to
      * forward - the same position a signed-out video dismissal is already in.
      * They still route through here rather than straight to the store, because
      * this class is where "what does this tap mean" is answered and a second

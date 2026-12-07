@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.SmartDisplay
@@ -18,10 +19,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -82,9 +79,6 @@ internal fun CustomizationSettingsPage(
         onBack = onBack
     ) {
         item {
-            ProfileGenderCustomizationSection()
-        }
-        item {
             SettingsSection(title = stringResource(R.string.cz_section_look)) {
                 SettingsCard {
                     SettingsHubRow(
@@ -136,6 +130,13 @@ internal fun CustomizationSettingsPage(
                         onClick = { onOpenPage(SettingsPage.MINI_PLAYER) },
                         iconShape = MaterialShapes.Pill.toShape(),
                         explanation = stringResource(R.string.cz_info_mini_player)
+                    )
+                    SettingsHubRow(
+                        icon = Icons.Rounded.MusicNote,
+                        title = stringResource(R.string.lyrics_look_title),
+                        value = lyricsAppearanceSummary(),
+                        onClick = { onOpenPage(SettingsPage.LYRICS_APPEARANCE) },
+                        iconShape = MaterialShapes.Pill.toShape()
                     )
                     SettingsHubRow(
                         icon = Icons.Rounded.Bedtime,
@@ -205,81 +206,6 @@ internal fun CustomizationSettingsPage(
                 }
             }
             Spacer(Modifier.height(32.dp))
-        }
-    }
-}
-
-@Composable
-private fun ProfileGenderCustomizationSection() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val prefs = remember(context) { com.ivor.ivormusic.data.ThemePreferences(context) }
-    val selectedGender by prefs.userGender.collectAsState()
-    val helloKittyEnabled by prefs.helloKittyMode.collectAsState()
-    val isFemale = selectedGender == com.ivor.ivormusic.data.UserGender.FEMALE
-
-    SettingsSection(title = "Profile & Cute Theme") {
-        SettingsCard {
-            androidx.compose.foundation.layout.Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
-            ) {
-                androidx.compose.material3.Text(
-                    text = "Profile Gender",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                androidx.compose.foundation.layout.Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                ) {
-                    com.ivor.ivormusic.data.UserGender.entries.forEach { option ->
-                        val selected = option == selectedGender
-                        androidx.compose.material3.FilterChip(
-                            selected = selected,
-                            onClick = { prefs.setUserGender(option) },
-                            label = { androidx.compose.material3.Text(option.label) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                if (isFemale) {
-                    androidx.compose.foundation.layout.Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
-                    ) {
-                        androidx.compose.foundation.layout.Row(
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            com.ivor.ivormusic.ui.theme.HelloKittyBowEmblem(size = 26.dp)
-                            androidx.compose.foundation.layout.Column {
-                                androidx.compose.material3.Text(
-                                    text = "Hello Kitty Cute Mode",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                    color = com.ivor.ivormusic.ui.theme.HelloKittyRibbonRed,
-                                )
-                                androidx.compose.material3.Text(text = "Kitty Theme Planned & Designed by Avnisha", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = com.ivor.ivormusic.ui.theme.HelloKittyRibbonRed.copy(alpha = 0.85f))
-                                androidx.compose.material3.Text(
-                                    text = "Roaming Hello Kitty character on Home & Player",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        androidx.compose.material3.Switch(
-                            checked = helloKittyEnabled,
-                            onCheckedChange = { prefs.setHelloKittyMode(it) },
-                        )
-                    }
-                }
-            }
         }
     }
 }

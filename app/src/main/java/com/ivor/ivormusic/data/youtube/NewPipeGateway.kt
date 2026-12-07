@@ -94,7 +94,7 @@ internal class NewPipeGateway(
     }
 }
 
-// ServiceList eagerly constructs every extractor NewPipe supports. Koda
+// ServiceList eagerly constructs every extractor NewPipe supports. Veyraq
 // only uses YouTube, so keep the equivalent service instance directly
 // and let R8 discard the SoundCloud, PeerTube, Bandcamp and MediaCCC
 // implementations.

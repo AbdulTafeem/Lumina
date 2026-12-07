@@ -32,7 +32,7 @@ internal class PlayerClient(
 
 internal object PlayerClients {
     /**
-     * The primary client for music, video and Shorts: one call under Koda's
+     * The primary client for music, video and Shorts: one call under Veyraq's
      * own visitorData, plain URLs on every format, and the whole file served
      * in bounded ranges.
      *
@@ -115,7 +115,7 @@ internal object PlayerClients {
     )
 
     /**
-     * NewPipe Extractor v0.26.5's Android client, which Koda never calls
+     * NewPipe Extractor v0.26.5's Android client, which Veyraq never calls
      * itself but whose URLs reach playback through the NewPipe fallback.
      */
     const val NEWPIPE_ANDROID_USER_AGENT =

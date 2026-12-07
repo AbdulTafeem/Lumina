@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.components
 
+import androidx.compose.foundation.shape.CircleShape
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -93,7 +95,7 @@ fun ConnectionAdviceCard(
     val context = LocalContext.current
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val compact = maxHeight < 300.dp
-        val glassAdviceActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+        val glassAdviceActive = false // Content cards stay solid
         val adviceShape = RoundedCornerShape(28.dp)
         Surface(
             color = if (glassAdviceActive) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
@@ -238,7 +240,7 @@ private fun NetworkBadge(network: NetworkKind, size: Dp) {
                 // Reading the animated value in the draw phase keeps the spin
                 // from recomposing the card every frame.
                 .graphicsLayer { rotationZ = spin?.value ?: 0f }
-                .clip(MaterialShapes.Cookie9Sided.toShape())
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.tertiaryContainer)
         )
         Icon(

@@ -1,4 +1,6 @@
 package com.ivor.ivormusic.ui.downloads
+
+import androidx.compose.foundation.shape.CircleShape
 import com.ivor.ivormusic.ui.components.AdaptiveModalSheet
 import androidx.compose.ui.res.stringResource
 import com.ivor.ivormusic.R
@@ -437,7 +439,7 @@ private fun PlaylistDownloadSheet(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Surface(
-                            shape = MaterialShapes.Cookie9Sided.toShape(),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(64.dp)
                         ) {

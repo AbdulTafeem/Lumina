@@ -90,7 +90,7 @@ internal fun LibraryDetailPlaceholder(
             modifier = Modifier.padding(horizontal = 32.dp)
         ) {
             Surface(
-                shape = androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape(),
+                shape = CircleShape,
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 modifier = Modifier.size(112.dp)
             ) {

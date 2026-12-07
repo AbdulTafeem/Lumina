@@ -290,7 +290,7 @@ class ScheduledBackupRepository(context: Context) {
             val existingBackups = root.listFiles()
                 .filter { doc ->
                     val name = doc.name.orEmpty()
-                    name.startsWith("koda-backup-") && name.endsWith(".zip") && doc.isFile
+                    name.startsWith("veyraq-backup-") && name.endsWith(".zip") && doc.isFile
                 }
                 .sortedByDescending { it.lastModified() }
 

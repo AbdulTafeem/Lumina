@@ -83,7 +83,7 @@ fun ModeMorphButton(
     modifier: Modifier = Modifier
 ) {
     val haptics = com.ivor.ivormusic.util.rememberKodaHaptics()
-    val morph = remember { Morph(MaterialShapes.Flower, MaterialShapes.Cookie4Sided) }
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
     val progress by animateFloatAsState(
         targetValue = if (videoMode) 1f else 0f,
         animationSpec = spring(

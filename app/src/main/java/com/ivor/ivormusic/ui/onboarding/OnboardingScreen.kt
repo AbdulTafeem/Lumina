@@ -230,7 +230,7 @@ fun OnboardingScreen(
                         )
                     }
                     Text(
-                        text = "Koda",
+                        text = "Veyraq",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -626,7 +626,7 @@ private fun VideoModePage(
 
 /**
  * Deliberate friction before enabling the Shorts swipe player: endless
- * short-form feeds are engineered to be compulsive, so Koda ships it off and
+ * short-form feeds are engineered to be compulsive, so Veyraq ships it off and
  * warns before the user opts in.
  */
 @Composable

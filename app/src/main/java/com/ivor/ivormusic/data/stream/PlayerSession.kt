@@ -17,7 +17,7 @@ internal class VisionOsOutcome(
 )
 
 /**
- * `/player` calls made as Koda: the client order, and what happens to the
+ * `/player` calls made as Veyraq: the client order, and what happens to the
  * identity when one is refused.
  *
  * Both entry points follow one rule. A refusal of the current token is worth
@@ -87,7 +87,7 @@ internal class PlayerSession(
     }
 
     /**
-     * The primary resolution: one visionOS call under the identity Koda
+     * The primary resolution: one visionOS call under the identity Veyraq
      * already holds.
      *
      * It replaced a NewPipe extraction for what it does not do. That was

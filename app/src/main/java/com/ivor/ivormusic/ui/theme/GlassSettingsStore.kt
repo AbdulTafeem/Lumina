@@ -1,6 +1,7 @@
 package com.ivor.ivormusic.ui.theme
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -11,6 +12,14 @@ import androidx.compose.ui.platform.LocalContext
 object GlassSettingsStore {
     private const val PREFS_NAME = "liquid_glass_prefs"
     private const val KEY_QUALITY = "glass_quality_tier"
+    private const val KEY_REDUCE_GLASS = "reduce_glass_effects"
+    private const val KEY_STRENGTH = "optics_strength"
+    private const val KEY_DEPTH = "optics_depth"
+    private const val KEY_CURVATURE = "optics_curvature"
+    private const val KEY_DISPERSION = "optics_dispersion"
+    private const val KEY_FROST = "optics_frost"
+    private const val KEY_BEND = "optics_bend"
+    private const val KEY_SPECULAR = "optics_specular"
 
     fun getQuality(context: Context): GlassQuality {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -19,9 +28,39 @@ object GlassSettingsStore {
 
     fun setQuality(context: Context, quality: GlassQuality) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putInt(KEY_QUALITY, quality.storageValue)
-            .apply()
+            .edit().putInt(KEY_QUALITY, quality.storageValue).apply()
+    }
+
+    fun isReduceGlass(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_REDUCE_GLASS, false)
+
+    fun setReduceGlass(context: Context, reduce: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_REDUCE_GLASS, reduce).apply()
+    }
+
+    fun applyStoredOptics(context: Context, base: GlassTokens): GlassTokens {
+        val p = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val reduce = p.getBoolean(KEY_REDUCE_GLASS, base.reduceGlass)
+        val quality = getQuality(context)
+        return base.copy(
+            quality = quality,
+            reduceGlass = reduce,
+            strength = p.getFloat(KEY_STRENGTH, base.strength),
+            depth = p.getFloat(KEY_DEPTH, base.depth),
+            curvature = p.getFloat(KEY_CURVATURE, base.curvature),
+            dispersion = p.getFloat(KEY_DISPERSION, base.dispersion),
+            frost = if (reduce) 0.25f else p.getFloat(KEY_FROST, base.frost),
+            bend = p.getFloat(KEY_BEND, base.bend),
+            specular = p.getFloat(KEY_SPECULAR, base.specular),
+            blurRadius = if (reduce) androidx.compose.ui.unit.Dp(12f) else base.blurRadius
+        )
+    }
+
+    fun updateOptic(context: Context, key: String, value: Float) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putFloat(key, value).apply()
     }
 
     @Composable
@@ -30,8 +69,23 @@ object GlassSettingsStore {
         val state = remember { mutableStateOf(getQuality(context)) }
         DisposableEffect(context) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
                 if (key == KEY_QUALITY) state.value = getQuality(context)
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+        return state
+    }
+
+    @Composable
+    fun rememberReduceGlass(): State<Boolean> {
+        val context = LocalContext.current
+        val state = remember { mutableStateOf(isReduceGlass(context)) }
+        DisposableEffect(context) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY_REDUCE_GLASS) state.value = isReduceGlass(context)
             }
             prefs.registerOnSharedPreferenceChangeListener(listener)
             onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }

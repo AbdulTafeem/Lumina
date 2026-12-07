@@ -152,7 +152,7 @@ internal class VisitorIdentity(
 
     /**
      * Whether googlevideo refusing [failedUrl] says nothing about the token
-     * Koda holds now, because the URL was signed under one already replaced.
+     * Veyraq holds now, because the URL was signed under one already replaced.
      *
      * A refusal reaches playback well after resolution: a queue, a prefetch
      * or a quality ladder holds URLs signed under the old token, and each of

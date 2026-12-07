@@ -21,7 +21,7 @@ data class HiddenPlaylist(
 )
 
 /**
- * Playlists the user does not want to see in Koda.
+ * Playlists the user does not want to see in Veyraq.
  *
  * **Local only, and it has to be.** The two cases this exists for are a
  * playlist full of videos that is meaningless in music mode, and a playlist on
@@ -30,11 +30,11 @@ data class HiddenPlaylist(
  * playlist is not what was asked for, and deleting it certainly is not, so the
  * whole feature stops at this device. It is the same shape as
  * [NotInterestedRepository] for the same reason: the only thing that can work
- * immediately, and signed out, is a filter Koda applies itself.
+ * immediately, and signed out, is a filter Veyraq applies itself.
  *
  * **Hiding is not the same as not having.** A hidden playlist stays on the
  * account, keeps playing if something links to it, and is still reachable
- * through a share link or search - hiding removes it from the lists Koda draws,
+ * through a share link or search - hiding removes it from the lists Veyraq draws,
  * which is what the user asked for. Nothing here writes to InnerTube.
  *
  * **Device-wide rather than profile-scoped**, matching the split the rest of

@@ -91,7 +91,7 @@ internal class YouTubeHttp(
         .callTimeout(NEWPIPE_REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .build()
 
-    /** Koda's own visitorData, sent on every InnerTube call and minted in data/stream. */
+    /** Veyraq's own visitorData, sent on every InnerTube call and minted in data/stream. */
     val visitorIdentity = VisitorIdentity(
         context = context,
         quickHttp = streamResolveClient,

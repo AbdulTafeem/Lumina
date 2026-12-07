@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.home
 
+import com.ivor.ivormusic.ui.theme.recordGlassBackdrop
+
 import android.Manifest
 import android.os.Build
 import androidx.compose.animation.animateContentSize
@@ -52,6 +54,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -415,6 +418,21 @@ fun HomeScreen(
         }
     }
 
+    val homeKittyActive = remember(context) {
+        val p = context.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+        p.getBoolean("hello_kitty_cute_mode", false) &&
+            p.getString("user_gender", "male").equals("female", ignoreCase = true)
+    }
+    if (homeKittyActive && !showPlayerSheet) {
+        com.ivor.ivormusic.ui.theme.HelloKittyCutePlayerOverlay(
+            isPlaying = isPlaying,
+            bottomClearance = 168.dp,
+            showTopBadge = false,
+            characterSize = 72.dp,
+            modifier = Modifier.fillMaxSize().zIndex(12f)
+        )
+    }
+
     // Saveable, not just remembered. Opening a channel page is a real
     // navigation, so this composable is disposed and restored on the way back,
     // and a plainly-remembered tab index would drop the user on Home every time
@@ -587,7 +605,7 @@ fun HomeScreen(
     // device-only profiles there is always something to switch between, and
     // sending a signed-out user straight to a Google login was the app assuming
     // an account is the only way to have an identity.
-    // In music mode the profile picture opens the Koda profile; holding it,
+    // In music mode the profile picture opens the Veyraq profile; holding it,
     // there and everywhere, is the account switcher. Video mode keeps the
     // tap as the switcher: its profile is the account, and the screen is
     // about listening.
@@ -973,7 +991,7 @@ fun HomeScreen(
         com.ivor.ivormusic.ui.components.LocalBottomOverlayMotion provides bottomOverlayMotion,
         com.ivor.ivormusic.ui.profile.LocalOpenAccountSwitcher provides { showAccountSheet = true },
         com.ivor.ivormusic.ui.components.LocalNowPlaying provides
-            com.ivor.ivormusic.ui.components.NowPlayingState(currentSong?.id, isPlaying)
+            com.ivor.ivormusic.ui.components.NowPlayingState().apply { update(currentSong?.id, isPlaying, null, false) }
     ) {
     // Experiment: flick between the main tabs with a swipe, same contract as
     // the channel page - a fast horizontal flick moves to the next/previous
@@ -1105,7 +1123,7 @@ fun HomeScreen(
         // Main content
         if (!loadLocalSongs || permissionState.isGranted) {
             androidx.compose.animation.AnimatedContent(
-                modifier = Modifier.padding(start = contentStartInset, end = pageEndInset),
+                modifier = Modifier.padding(start = contentStartInset, end = pageEndInset).recordGlassBackdrop(com.ivor.ivormusic.ui.theme.LocalGlassBackdropLayer.current),
                 // Keyed on the mode as well as the tab so the spec below can
                 // tell a tab move from a mode switch. They deserve different
                 // motion and used to share one.
@@ -1173,10 +1191,6 @@ fun HomeScreen(
                                 )
                             } else if (videoModeContent) {
                                 VideoHomeContent(
-                                    navigationHiddenFraction = {
-                                        if (nonExpressiveNavigationBar || useRail || !barHidesOnScroll) 1f
-                                        else floatingToolbarState.hiddenFraction()
-                                    },
                                     compact = compactVideoHome,
                                     inlinePreviews = inlinePreviews,
                                     // Recommendations off: a shuffle across the
@@ -1246,7 +1260,19 @@ fun HomeScreen(
                                         if (spotlightHome) {
                                             val spotlightPlaylists by viewModel.musicModePlaylists.collectAsState()
                                             val spotlightLiked by viewModel.likedSongs.collectAsState()
+                                            val spotlightOnline by viewModel.isOnline.collectAsState()
+                                            val spotlightReadyOffline by viewModel.readyOffline.collectAsState()
+                                            val spotlightDownloads by viewModel.downloadedSongs.collectAsState()
+                                            LaunchedEffect(spotlightOnline) {
+                                                if (!spotlightOnline) viewModel.refreshReadyOffline()
+                                            }
+                                            val spotlightOfflineSongs = remember(spotlightDownloads, spotlightReadyOffline) {
+                                                (spotlightDownloads + spotlightReadyOffline.songs).distinctBy { it.id }
+                                            }
                                             SpotlightHomeContent(
+                                                hiddenSections = homeNavigation.hiddenHomeSections,
+                                                isOffline = !spotlightOnline,
+                                                offlineSongs = spotlightOfflineSongs,
                                                 songs = songs,
                                                 recentlyPlayed = recentlyPlayed,
                                                 likedSongs = spotlightLiked,
@@ -1855,23 +1881,42 @@ fun HomeScreen(
                 modifier = Modifier.align(Alignment.BottomCenter)
             ) {
             val glassNavActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-            com.ivor.ivormusic.ui.theme.GlassCapsule(
-                modifier = Modifier
-                    .navigationBarsPadding()
-                    .padding(bottom = 20.dp)
-                    .navBarScrub(navScrub),
-            ) {
+            if (glassNavActive) {
+                val glassNavItems = remember(navTabs) {
+                    navTabs.map { (index, label, icons) ->
+                        com.ivor.ivormusic.ui.theme.GlassNavTabItem(
+                            index = index,
+                            label = label,
+                            selectedIcon = icons.first,
+                            unselectedIcon = icons.second
+                        )
+                    }
+                }
+                com.ivor.ivormusic.ui.theme.GlassNavBar(
+                    tabs = glassNavItems,
+                    selectedIndex = navScrub.hoveredTab ?: selectedTab,
+                    onSelectTab = { selectNavTab(it) },
+                    showLabels = homeNavigation.tabLabels != com.ivor.ivormusic.data.NavTabLabels.NEVER,
+                    collapseFraction = {
+                        val bubble = miniBubbleFraction.value.coerceIn(0f, 1f)
+                        val scroll = if (barHidesOnScroll) floatingToolbarState.hiddenFraction() else 0f
+                        maxOf(bubble, scroll)
+                    },
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(bottom = 16.dp)
+                        .navBarScrub(navScrub)
+                )
+            } else {
             HorizontalFloatingToolbar(
                 expanded = true,
                 scrollBehavior = if (barHidesOnScroll) floatingToolbarScrollBehavior else null,
-                colors = if (glassNavActive) FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = Color.Transparent) else FloatingToolbarDefaults.standardFloatingToolbarColors(),
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
                 content = {
                     navTabs.forEach { (index, label, icons) ->
                         val selected = (navScrub.hoveredTab ?: selectedTab) == index
                         val (filledIcon, outlinedIcon) = icons
 
-                        // fastSpatialSpec: snappy expressive motion — StiffnessLow
-                        // springs took ~1s to settle and felt sluggish here.
                         val animatedPadding by androidx.compose.animation.core.animateDpAsState(
                             targetValue = if (selected) 20.dp else 12.dp,
                             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
@@ -1915,8 +1960,6 @@ fun HomeScreen(
                                     modifier = Modifier.size(24.dp)
                                 )
                                 androidx.compose.animation.AnimatedVisibility(
-                                    // The floating bar names only the open
-                                    // tab unless the user asked otherwise.
                                     visible = when (homeNavigation.tabLabels) {
                                         com.ivor.ivormusic.data.NavTabLabels.ALWAYS -> true
                                         com.ivor.ivormusic.data.NavTabLabels.NEVER -> false
@@ -2094,7 +2137,7 @@ fun HomeScreen(
             }
         }
 
-        // The Koda profile, over everything on Home including the mini
+        // The Veyraq profile, over everything on Home including the mini
         // player and the navigation bar: it is a full screen, hosted here
         // rather than on a route because the switcher sheet it hands to
         // lives in this composable.
@@ -2571,7 +2614,7 @@ fun TopBarSection(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    // No circle clip and no disc behind it: a Koda avatar has
+                    // No circle clip and no disc behind it: a Veyraq avatar has
                     // an outline of its own (a flower, a clover, a cookie),
                     // and a round frame cut its points off. The picture is
                     // drawn to its own shape; only the press ripple is round.
@@ -2602,7 +2645,7 @@ fun TopBarSection(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                // The active profile's own picture: its photo, its Koda
+                // The active profile's own picture: its photo, its Veyraq
                 // avatar, or the account's. A device-only profile used to
                 // be a grey person icon here.
                 com.ivor.ivormusic.ui.profile.ActiveProfileAvatar(

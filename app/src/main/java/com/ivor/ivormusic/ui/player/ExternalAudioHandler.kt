@@ -18,8 +18,12 @@ import com.ivor.ivormusic.util.KLog
  * taken by the video path, which plays audio-only files as well. Here the
  * declared type must say audio, so a link or a video never lands in music.
  */
+private val OGG_CONTAINER_TYPES = setOf("application/ogg", "application/x-ogg")
+
 fun Intent.externalAudioUri(): Uri? {
-    if (type?.startsWith("audio/") != true) return null
+    // Ogg files are often labelled application/ogg rather than audio/ogg by
+    // file managers; the manifest offers Veyraq for both.
+    if (type?.startsWith("audio/") != true && type !in OGG_CONTAINER_TYPES) return null
     val uri = when (action) {
         Intent.ACTION_VIEW -> data
         Intent.ACTION_SEND -> @Suppress("DEPRECATION") getParcelableExtra(Intent.EXTRA_STREAM)
@@ -29,7 +33,7 @@ fun Intent.externalAudioUri(): Uri? {
 }
 
 /**
- * An audio file another app asked Koda to open, waiting to be played.
+ * An audio file another app asked Veyraq to open, waiting to be played.
  *
  * [token] tells two hand-offs of the same file apart, so opening the same song
  * twice in a row plays it twice.
@@ -76,7 +80,7 @@ fun ExternalAudioHandler(
 }
 
 /**
- * A [Song] for a file Koda was handed, from its own tags where it has them.
+ * A [Song] for a file Veyraq was handed, from its own tags where it has them.
  *
  * A MediaStore audio URI keeps its row id, so a song opened from a file manager
  * is the same song as its row in the device library - likes and history land

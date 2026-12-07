@@ -1086,7 +1086,7 @@ class ShortsPlayerViewModel(application: android.app.Application) : AndroidViewM
                         (if (session != null) sessions.currentSession(session) == null
                          else sessions.captureSession() != null)) return@launch
                     val known = _shorts.value.mapTo(HashSet()) { it.videoId }
-                    // Shorts already watched in Koda are skipped too. The feed
+                    // Shorts already watched in Veyraq are skipped too. The feed
                     // kept serving the same ones back across sessions, and a
                     // Short is not something people come back to on purpose -
                     // unlike the shelf they tapped, which is left as it was.

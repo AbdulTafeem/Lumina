@@ -887,7 +887,7 @@ private fun manifestLine(manifest: BackupManifest): String {
         "an unknown date"
     }
     val from = manifest.device?.let { " from $it" }.orEmpty()
-    val version = manifest.appVersionName?.let { ", Koda $it" }.orEmpty()
+    val version = manifest.appVersionName?.let { ", Veyraq $it" }.orEmpty()
     return "Taken $date$from$version."
 }
 

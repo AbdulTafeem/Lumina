@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.lyricsshare
 
+import androidx.compose.ui.unit.dp
+
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -539,9 +541,9 @@ private fun BoxScope.ShapeCard(
     font: FontFamily?, reveal: () -> Float, u: CardUnits,
 ) {
     val story = aspect == CardAspect.STORY
-    val burst = remember { EditorialPolygonShape(MaterialShapes.Cookie12Sided) }
-    val clover = remember { EditorialPolygonShape(MaterialShapes.Clover4Leaf) }
-    val flower = remember { EditorialPolygonShape(MaterialShapes.Flower) }
+    val burst = remember { RoundedCornerShape(14.dp) }
+    val clover = remember { RoundedCornerShape(14.dp) }
+    val flower = remember { RoundedCornerShape(14.dp) }
     Box(
         Modifier
             .align(Alignment.TopEnd)

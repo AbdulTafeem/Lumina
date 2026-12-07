@@ -1,4 +1,6 @@
 package com.ivor.ivormusic.ui.library
+
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.res.stringResource
 import com.ivor.ivormusic.R
 
@@ -146,6 +148,11 @@ fun StatsScreen(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // ===== The way into Recap: the same numbers, told as a story =====
+            item {
+                com.ivor.ivormusic.ui.recap.RecapEntryCard()
+            }
+
             // ===== HERO: total listening time =====
             item {
                 Surface(
@@ -158,7 +165,7 @@ fun StatsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = MaterialShapes.SoftBurst.toShape(),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(64.dp)
                         ) {
@@ -198,7 +205,7 @@ fun StatsScreen(
                         value = "${globalStats.uniqueSongs}",
                         label = "Songs played",
                         icon = Icons.Rounded.MusicNote,
-                        badgeShape = MaterialShapes.Cookie9Sided.toShape(),
+                        badgeShape = CircleShape,
                         container = MaterialTheme.colorScheme.secondaryContainer,
                         onContainer = MaterialTheme.colorScheme.onSecondaryContainer,
                         badge = MaterialTheme.colorScheme.secondary,
@@ -209,7 +216,7 @@ fun StatsScreen(
                         value = "${globalStats.uniqueArtists}",
                         label = "Artists explored",
                         icon = Icons.Rounded.Person,
-                        badgeShape = MaterialShapes.Clover4Leaf.toShape(),
+                        badgeShape = CircleShape,
                         container = MaterialTheme.colorScheme.tertiaryContainer,
                         onContainer = MaterialTheme.colorScheme.onTertiaryContainer,
                         badge = MaterialTheme.colorScheme.tertiary,
@@ -227,7 +234,7 @@ fun StatsScreen(
                         value = "${likedSongs.size}",
                         label = "Liked songs",
                         icon = Icons.Rounded.Favorite,
-                        badgeShape = MaterialShapes.Sunny.toShape(),
+                        badgeShape = CircleShape,
                         container = MaterialTheme.colorScheme.surfaceContainerHigh,
                         onContainer = MaterialTheme.colorScheme.onSurface,
                         badge = MaterialTheme.colorScheme.primary,
@@ -297,20 +304,26 @@ fun StatsScreen(
                                         modifier = Modifier.size(44.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
-                                        if (songStats.thumbnailUrl != null) {
-                                            AsyncImage(
-                                                model = songStats.thumbnailUrl,
-                                                contentDescription = null,
-                                                contentScale = ContentScale.Crop
-                                            )
-                                        } else {
-                                            Box(contentAlignment = Alignment.Center) {
+                                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                            if (songStats.thumbnailUrl != null) {
+                                                AsyncImage(
+                                                    model = songStats.thumbnailUrl,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxSize()
+                                                )
+                                            } else {
                                                 Icon(
                                                     Icons.Rounded.MusicNote, null,
                                                     modifier = Modifier.padding(10.dp),
                                                     tint = secondaryText
                                                 )
                                             }
+                                            com.ivor.ivormusic.ui.components.NowPlayingMark(
+                                                songStats.songId,
+                                                Modifier.fillMaxSize(),
+                                                barSize = 18.dp,
+                                            )
                                         }
                                     }
                                 }
@@ -330,6 +343,10 @@ fun StatsScreen(
                             Text(
                                 songStats.title,
                                 fontWeight = FontWeight.SemiBold,
+                                color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
+                                    songStats.songId,
+                                    androidx.compose.material3.LocalContentColor.current,
+                                ),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -386,7 +403,7 @@ fun StatsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Surface(
-                            shape = MaterialShapes.Cookie12Sided.toShape(),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier.size(96.dp)
                         ) {
@@ -452,11 +469,11 @@ fun StatsScreen(
 @Composable
 private fun RankBadge(rank: Int) {
     val (shape, color, contentColor) = when (rank) {
-        1 -> Triple(MaterialShapes.Sunny.toShape(), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
-        2 -> Triple(MaterialShapes.Cookie9Sided.toShape(), MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary)
-        3 -> Triple(MaterialShapes.Clover4Leaf.toShape(), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
+        1 -> Triple(CircleShape, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+        2 -> Triple(CircleShape, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary)
+        3 -> Triple(CircleShape, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
         else -> Triple(
-            MaterialShapes.Cookie7Sided.toShape(),
+            CircleShape,
             MaterialTheme.colorScheme.surfaceContainerHighest,
             MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -551,7 +568,7 @@ private fun StreakAndMilestoneRow(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Surface(
-                    shape = MaterialShapes.Flower.toShape(),
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.size(40.dp)
                 ) {
@@ -595,7 +612,7 @@ private fun StreakAndMilestoneRow(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Surface(
-                    shape = MaterialShapes.Gem.toShape(),
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(40.dp)
                 ) {

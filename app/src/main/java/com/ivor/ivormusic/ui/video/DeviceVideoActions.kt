@@ -51,7 +51,7 @@ fun openVideoWithExternalApp(
 }
 
 /**
- * The URI carried by an intent that asked Koda to open a video, or null.
+ * The URI carried by an intent that asked Veyraq to open a video, or null.
  *
  * Both shapes the manifest claims arrive here: an "open with" puts the file in
  * `data`, while a share puts it in `EXTRA_STREAM`. The mime type is checked
@@ -72,7 +72,7 @@ fun Intent.externalVideoUri(): Uri? {
 }
 
 /**
- * A video file another app asked Koda to open, waiting to be played.
+ * A video file another app asked Veyraq to open, waiting to be played.
  *
  * [token] distinguishes two hand-offs of the same file, which are otherwise
  * indistinguishable to the effect acting on them - opening the same clip twice

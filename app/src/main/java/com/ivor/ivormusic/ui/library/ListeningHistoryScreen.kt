@@ -1,4 +1,6 @@
 package com.ivor.ivormusic.ui.library
+
+import androidx.compose.foundation.shape.CircleShape
 import com.ivor.ivormusic.ui.components.DismissibleSnackbarHost
 import androidx.compose.ui.res.stringResource
 import com.ivor.ivormusic.R
@@ -568,7 +570,8 @@ private fun buildHistoryDays(
                 epochDay = epochDay,
                 runs = runs,
                 plays = entries.size,
-                listenedMs = entries.sumOf { it.duration }
+                // Measured time where it was measured, the song's length before.
+                listenedMs = entries.sumOf { it.heardMs }
             )
         }
 }
@@ -655,7 +658,7 @@ private fun HistoryHeroCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = MaterialShapes.SoftBurst.toShape(),
+                shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(60.dp)
             ) {
@@ -778,7 +781,7 @@ private fun DayHeader(day: HistoryDay) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(10.dp)
                 ) {}
@@ -938,6 +941,10 @@ private fun HistoryRunRow(
                 Text(
                     run.entry.title,
                     fontWeight = FontWeight.SemiBold,
+                    color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
+                        run.entry.songId,
+                        androidx.compose.material3.LocalContentColor.current,
+                    ),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -1003,6 +1010,10 @@ private fun HistoryArtwork(run: HistoryRun) {
                 )
             }
         }
+        com.ivor.ivormusic.ui.components.NowPlayingMark(
+            run.entry.songId,
+            Modifier.fillMaxSize(),
+        )
     }
 }
 
@@ -1119,7 +1130,7 @@ private fun HistoryEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            shape = MaterialShapes.Clover4Leaf.toShape(),
+            shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.size(96.dp)
         ) {

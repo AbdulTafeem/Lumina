@@ -43,7 +43,7 @@ data class NotificationItem(
     val sentTime: String,            // e.g. "3 hours ago"
     val channelAvatarUrl: String?,
     val videoThumbnailUrl: String?,
-    /** Where a tap goes; null when the item named nowhere Koda can open. */
+    /** Where a tap goes; null when the item named nowhere Veyraq can open. */
     val target: NotificationTarget?,
     val isRead: Boolean,
     /**
@@ -77,7 +77,7 @@ sealed interface NotificationTarget {
      * October 2026, signed in] "X posted ..." items carry a `browseEndpoint`
      * with that browse id and its params, and the page they open holds the
      * post itself as one `backstagePostRenderer` beside its comment section,
-     * so the post opens in Koda with its comments. [url] is the way out when
+     * so the post opens in Veyraq with its comments. [url] is the way out when
      * the page cannot be read.
      */
     data class Post(val detailParams: String, val url: String?) : NotificationTarget

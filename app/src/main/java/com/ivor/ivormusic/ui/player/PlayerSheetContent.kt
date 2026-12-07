@@ -44,7 +44,6 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
@@ -84,6 +83,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -229,6 +229,27 @@ fun PlayerSheetContent(
                 scaleY = scale
             }
         )
+
+        val psContext = androidx.compose.ui.platform.LocalContext.current
+        var kittyModeActive by remember(psContext) {
+            val p = psContext.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+            mutableStateOf(
+                p.getBoolean("hello_kitty_cute_mode", false) &&
+                    p.getString("user_gender", "male").equals("female", ignoreCase = true)
+            )
+        }
+        DisposableEffect(psContext) {
+            val prefs = psContext.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+                if (key == "hello_kitty_cute_mode" || key == "user_gender") {
+                    kittyModeActive = sp.getBoolean("hello_kitty_cute_mode", false) &&
+                        sp.getString("user_gender", "male").equals("female", ignoreCase = true)
+                }
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+        val sheetIsPlaying by viewModel.isPlaying.collectAsState()
 
         val panelVisible by remember { derivedStateOf { panel.value > 0f } }
         if (panelVisible) {
@@ -395,6 +416,7 @@ private fun ClassicNowPlaying(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .coverSeekOnly(LocalCoverSeek.current)
                 .swipeToSkip(swipeToSkip),
             contentAlignment = Alignment.Center
         ) {
@@ -599,9 +621,8 @@ private fun ClassicNowPlaying(
                 shape = RoundedCornerShape(playCorner),
                 pressedShape = RoundedCornerShape(16.dp)
             )
-            val glassPlayerActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
             val transportTonal = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = if (glassPlayerActive) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.48f) else MaterialTheme.colorScheme.secondaryContainer,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
             ButtonGroup(
@@ -763,20 +784,11 @@ private fun ClassicPanelEntry(
     onSelect: (ClassicTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val glassEntryActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-    val entryShape = RoundedCornerShape(28.dp)
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = entryShape,
-        color = if (glassEntryActive) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
-        Box {
-            if (glassEntryActive) {
-                com.ivor.ivormusic.ui.theme.GlassSurface(
-                    shape = entryShape,
-                    modifier = Modifier.matchParentSize()
-                ) {}
-            }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 modifier = Modifier
@@ -815,7 +827,6 @@ private fun ClassicPanelEntry(
                 }
             }
         }
-        }
     }
 }
 
@@ -837,21 +848,12 @@ private fun ClassicPanel(
     val removal = rememberQueueRemoval(onUndo = { viewModel.undoQueueRemoval() })
     val haptics = rememberPlayerHaptics()
 
-    val glassPanelActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-    val panelShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     Surface(
         modifier = modifier.fillMaxSize(),
-        shape = panelShape,
-        color = if (glassPanelActive) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Box {
-            if (glassPanelActive) {
-                com.ivor.ivormusic.ui.theme.GlassSurface(
-                    shape = panelShape,
-                    enableTextScrim = true,
-                    modifier = Modifier.matchParentSize()
-                ) {}
-            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -1082,7 +1084,7 @@ private fun ClassicUpNext(
             ) {
                 ClassicSongRow(
                     song = item.song,
-                    highlighted = isCurrent,
+                    currentOccurrence = isCurrent,
                     first = index == 0,
                     last = index == queue.lastIndex,
                     onClick = { viewModel.skipToQueueItem(item.id) },
@@ -1209,7 +1211,7 @@ private fun ClassicRelated(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                shape = MaterialShapes.Cookie9Sided.toShape(),
+                                shape = CircleShape,
                                 color = MaterialTheme.colorScheme.tertiary,
                                 contentColor = MaterialTheme.colorScheme.onTertiary,
                                 modifier = Modifier.size(44.dp)
@@ -1241,7 +1243,6 @@ private fun ClassicRelated(
             itemsIndexed(list, key = { _, item -> "related_${item.id}" }) { index, item ->
                 ClassicSongRow(
                     song = item,
-                    highlighted = false,
                     first = index == 0,
                     last = index == list.lastIndex,
                     onClick = { viewModel.playSongRadio(item) },
@@ -1285,14 +1286,15 @@ private fun ClassicPanelMessage(text: String) {
 @Composable
 private fun ClassicSongRow(
     song: Song,
-    highlighted: Boolean,
     first: Boolean,
     last: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    currentOccurrence: Boolean? = null,
     status: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit
 ) {
+    val highlighted = currentOccurrence == true
     val outer = 20.dp
     val inner = 4.dp
     Surface(
@@ -1320,26 +1322,23 @@ private fun ClassicSongRow(
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
-                if (highlighted) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Rounded.GraphicEq,
-                            contentDescription = stringResource(R.string.cd_playing),
-                            tint = MaterialTheme.colorScheme.inverseOnSurface
-                        )
-                    }
-                }
+                com.ivor.ivormusic.ui.components.NowPlayingMark(
+                    song.id,
+                    Modifier.fillMaxSize(),
+                    currentOccurrence = currentOccurrence
+                )
             }
             Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                val titleResting = LocalContentColor.current
                 Text(
                     song.title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
+                    color = if (currentOccurrence != null) {
+                        titleResting
+                    } else {
+                        com.ivor.ivormusic.ui.components.nowPlayingTitleColor(song.id, titleResting)
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

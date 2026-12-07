@@ -465,7 +465,7 @@ object WaveformAnalyzer {
                 for (i in 0 until count) out[i] = shorts.get(i) / 32_768f
                 out to count
             }
-            // 8-bit and 24/32-bit output exist in the platform but no decoder Koda plays
+            // 8-bit and 24/32-bit output exist in the platform but no decoder Veyraq plays
             // produces them. Measuring them wrongly would be worse than not measuring them.
             else -> null
         }

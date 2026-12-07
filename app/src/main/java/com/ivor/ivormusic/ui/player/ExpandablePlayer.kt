@@ -1,5 +1,8 @@
 package com.ivor.ivormusic.ui.player
 
+import androidx.compose.ui.draw.clip
+import com.ivor.ivormusic.ui.theme.liquidGlassBackdrop
+
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -281,12 +284,15 @@ fun ExpandablePlayer(
 
 
     // Derive all properties from the single progress value
-    // The bubble's own size, so closing into it only ever changes the width.
-    val collapsedHeight = MINI_BUBBLE_SIZE
-    val collapsedWidthPadding = 16.dp
-    // The pill's resting width and where it starts, inside the page area. A
-    // cap only ever narrows it, and the leftover is split either side so the
-    // pill centres over the page rather than hugging the rail.
+    val bubbleFraction: () -> Float = {
+        collapsedBubbleFraction().coerceIn(0f, 1f) *
+            (1f - (expandProgress / MINI_BUBBLE_RELEASE).coerceIn(0f, 1f))
+    }
+    val dockFraction = bubbleFraction()
+
+    // Resting state: 64.dp pill above NavBar. Scroll-collapsed: 58.dp compact pill centered between Home Orb (82.dp) & Search Orb (82.dp).
+    val collapsedHeight = lerp(64.dp, 58.dp, dockFraction)
+    val collapsedWidthPadding = lerp(16.dp, 82.dp, dockFraction)
     val collapsedPageWidth = (screenWidth - collapsedStartInset - collapsedEndInset)
         .coerceAtLeast(0.dp)
     val collapsedPillWidth = (collapsedPageWidth - collapsedWidthPadding * 2)
@@ -295,23 +301,10 @@ fun ExpandablePlayer(
     val collapsedStartPadding = collapsedStartInset + (collapsedPageWidth - collapsedPillWidth) / 2
     val collapsedEndPadding = (screenWidth - collapsedStartPadding - collapsedPillWidth)
         .coerceAtLeast(0.dp)
-    val collapsedBottomPadding = collapsedBottomSpacing + bottomInset
-    // Exactly half the collapsed height: a radius larger than that (the old
-    // 50.dp) is illegal for the shape and rendered visibly distorted corners.
-    // It also now matches MiniPlayerContent's inner 50% pill, so the ripple
-    // and the container clip along the same outline.
+    val effectiveBottomSpacing = lerp(collapsedBottomSpacing, 16.dp, dockFraction)
+    val collapsedBottomPadding = effectiveBottomSpacing + bottomInset
     val collapsedCornerRadius = collapsedHeight / 2
-    // The bubble is the pill's own artwork slot and the 8dp round it, so the
-    // cover the pill was showing is the cover the bubble shows: nothing is
-    // swapped, the pill just closes round it.
     val bubbleSizePx = with(density) { MINI_BUBBLE_SIZE.toPx() }
-    // Opening the player from the bubble widens it back to the pill over the
-    // first part of the expansion, so the container transform starts from the
-    // shape it has always started from.
-    val bubbleFraction: () -> Float = {
-        collapsedBubbleFraction().coerceIn(0f, 1f) *
-            (1f - (expandProgress / MINI_BUBBLE_RELEASE).coerceIn(0f, 1f))
-    }
 
     val expandedHeight = screenHeight
     val expandedWidthPadding = 0.dp
@@ -415,7 +408,7 @@ fun ExpandablePlayer(
                 .offset {
                     IntOffset(
                         0,
-                        (collapsedFollowOffsetPx() * (1f - expandProgress) + miniOffsetY()).roundToInt()
+                        (collapsedFollowOffsetPx() * (1f - bubbleFraction()) * (1f - expandProgress) + miniOffsetY()).roundToInt()
                     )
                 }
                 .graphicsLayer {
@@ -427,26 +420,6 @@ fun ExpandablePlayer(
                 }
                 .fillMaxWidth()
                 .height(height.coerceAtLeast(0.dp))
-                // The pill closes toward its bottom end corner. Sized here,
-                // in layout, because the fraction moves on every scroll
-                // frame; everything below this line (the gestures, the
-                // click, the surface itself) takes the smaller bounds.
-                .layout { measurable, constraints ->
-                    val fraction = bubbleFraction()
-                    val width = androidx.compose.ui.util.lerp(
-                        constraints.maxWidth.toFloat(), bubbleSizePx, fraction
-                    ).roundToInt().coerceAtMost(constraints.maxWidth)
-                    val height = androidx.compose.ui.util.lerp(
-                        constraints.maxHeight.toFloat(), bubbleSizePx, fraction
-                    ).roundToInt().coerceAtMost(constraints.maxHeight)
-                    val placeable = measurable.measure(Constraints.fixed(width, height))
-                    layout(constraints.maxWidth, constraints.maxHeight) {
-                        placeable.placeRelative(
-                            constraints.maxWidth - width,
-                            constraints.maxHeight - height
-                        )
-                    }
-                }
                 .pointerInput(isExpanded) {
                     if (isExpanded) {
                         // Expanded: Only handle vertical drag for collapse
@@ -580,17 +553,26 @@ fun ExpandablePlayer(
             color = if (com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) Color.Transparent else containerColor
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                val glassMiniActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-                if (glassMiniActive && expandProgress < 0.04f) {
-                    val miniTokens = MaterialTheme.colorScheme.toGlassTokens(accentOverride = containerColor)
+                val glassMiniAlpha = (1f - expandProgress * 2.5f).coerceIn(0f, 1f)
+                val glassQuality = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current
+                if (glassMiniAlpha > 0.01f && glassQuality != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) {
+                    val miniGlassAccent: Color? = if (artworkColors || miniCustomization.color != com.ivor.ivormusic.data.MiniPlayerColor.NEUTRAL) MaterialTheme.colorScheme.primary else null
+                    val miniGlassTokens = MaterialTheme.colorScheme.toGlassTokens(
+                        accentOverride = miniGlassAccent,
+                        quality = glassQuality,
+                        reduceGlass = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceGlass ?: false,
+                        reduceMotion = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceMotion ?: false
+                    )
                     com.ivor.ivormusic.ui.theme.GlassSurface(
-                        shape = CappedRoundedShape(cornerRadius.coerceAtLeast(0.dp)),
-                        tokens = miniTokens,
-                        enableTextScrim = true,
                         modifier = Modifier
                             .matchParentSize()
-                            .graphicsLayer { alpha = (1f - expandProgress).coerceIn(0f, 1f) }
-                    ) {}
+                            .graphicsLayer { alpha = glassMiniAlpha },
+                        shape = CappedRoundedShape(cornerRadius.coerceAtLeast(0.dp)),
+                        cornerRadius = cornerRadius.coerceAtLeast(0.dp),
+                        tokens = miniGlassTokens,
+                        enableTextScrim = true,
+                        content = {}
+                    )
                 }
 
                 // --- Mini layer: fades out over the first part of the expansion ---
@@ -605,32 +587,14 @@ fun ExpandablePlayer(
                     val miniHeightPx = with(density) { collapsedHeight.roundToPx() }
                     Box(
                         modifier = Modifier
-                            // Measured once at its collapsed size, like the
-                            // full layer below: re-measuring the artwork and
-                            // title against the surface's changing width on
-                            // every frame is work for a layer that is fading
-                            // or being closed over.
-                            //
-                            // Placed bottom-centre as a pill, and with its
-                            // start on the surface's start as a bubble: the
-                            // surface closes from the start side, so the cover
-                            // at the row's start rides with that edge and ends
-                            // up centred in the circle.
                             .layout { measurable, constraints ->
-                                val placeable = measurable.measure(
-                                    Constraints.fixed(miniWidthPx, miniHeightPx)
-                                )
-                                val fraction = bubbleFraction()
-                                val x = androidx.compose.ui.util.lerp(
-                                    (constraints.maxWidth - miniWidthPx) / 2f, 0f, fraction
-                                )
-                                val y = androidx.compose.ui.util.lerp(
-                                    (constraints.maxHeight - miniHeightPx).toFloat(),
-                                    (constraints.maxHeight - miniHeightPx) / 2f,
-                                    fraction
-                                )
+                                val w = miniWidthPx.coerceAtLeast(1)
+                                val h = miniHeightPx.coerceAtLeast(1)
+                                val placeable = measurable.measure(Constraints.fixed(w, h))
+                                val x = ((constraints.maxWidth - w) / 2f).roundToInt()
+                                val y = ((constraints.maxHeight - h) / 2f).roundToInt()
                                 layout(constraints.maxWidth, constraints.maxHeight) {
-                                    placeable.placeRelative(x.roundToInt(), y.roundToInt())
+                                    placeable.placeRelative(x, y)
                                 }
                             }
                             .graphicsLayer { alpha = miniAlpha }
@@ -640,7 +604,7 @@ fun ExpandablePlayer(
                             isPlaying = isPlaying,
                             isBuffering = isBuffering,
                             playWhenReady = playWhenReady,
-                            progress = progress,
+                            progress = if (com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) 0f else progress,
                             onPlayPauseClick = onPlayPauseClick,
                             onNextClick = onNextClick,
                             onClick = { onExpandChange(true) },
@@ -661,7 +625,7 @@ fun ExpandablePlayer(
                             skipState = miniSkip,
                             previousSong = previousItem?.song,
                             nextSong = nextItem?.song,
-                            detailAlpha = { 1f - bubbleFraction() },
+                            detailAlpha = { 1f - 0.15f * bubbleFraction() },
                             durationMs = duration,
                             customization = miniCustomization,
                             onButtonClick = { button ->
@@ -694,9 +658,6 @@ fun ExpandablePlayer(
                     val fullAlpha = containerFullAlpha(expandProgress)
                     val hkCtx = LocalContext.current
                     val hkPrefs = remember(hkCtx) { com.ivor.ivormusic.data.ThemePreferences(hkCtx) }
-                    val hkGender by hkPrefs.userGender.collectAsState()
-                    val hkMode by hkPrefs.helloKittyMode.collectAsState()
-                    val showHelloKittyPlayer = hkGender == com.ivor.ivormusic.data.UserGender.FEMALE && hkMode
                     // Optionally re-theme the expanded player's accent roles
                     // from the album cover; every style's buttons read
                     // MaterialTheme.colorScheme, so one wrapper covers them
@@ -704,12 +665,14 @@ fun ExpandablePlayer(
                     // Local songs carry albumArtUri, YouTube songs only a
                     // thumbnailUrl (Palette samples at 128px, so the normal
                     // -res thumbnail is plenty and never 404s like maxres)
-                    val playerColorScheme = rememberArtworkColorScheme(
-                        enabled = artworkColors,
-                        albumArtUri = currentSong.albumArtUri?.toString()
-                            ?: currentSong.thumbnailUrl,
-                        base = MaterialTheme.colorScheme
-                    )
+                    val playerColorScheme = androidx.compose.runtime.key(MaterialTheme.colorScheme) {
+                        rememberArtworkColorScheme(
+                            enabled = artworkColors,
+                            albumArtUri = currentSong.albumArtUri?.toString()
+                                ?: currentSong.thumbnailUrl,
+                            base = MaterialTheme.colorScheme
+                        )
+                    }
                     MaterialTheme(colorScheme = playerColorScheme) {
                     Box(
                         modifier = Modifier
@@ -724,6 +687,33 @@ fun ExpandablePlayer(
                             // object and read as a slip.
                             .graphicsLayer { alpha = fullAlpha }
                     ) {
+                        var expKittyActive by remember(hkCtx) {
+                            val p = hkCtx.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+                            mutableStateOf(
+                                p.getBoolean("hello_kitty_cute_mode", false) &&
+                                    p.getString("user_gender", "male").equals("female", ignoreCase = true)
+                            )
+                        }
+                        DisposableEffect(hkCtx) {
+                            val prefs = hkCtx.getSharedPreferences("ivor_music_theme_prefs", android.content.Context.MODE_PRIVATE)
+                            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+                                if (key == "hello_kitty_cute_mode" || key == "user_gender") {
+                                    expKittyActive = sp.getBoolean("hello_kitty_cute_mode", false) &&
+                                        sp.getString("user_gender", "male").equals("female", ignoreCase = true)
+                                }
+                            }
+                            prefs.registerOnSharedPreferenceChangeListener(listener)
+                            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+                        }
+                        if (expKittyActive && isExpanded && !queueOpen.value && !nowPlayingOptionsOpen.value) {
+                            com.ivor.ivormusic.ui.theme.HelloKittyCutePlayerOverlay(
+                                isPlaying = isPlaying,
+                                bottomClearance = 196.dp,
+                                showTopBadge = true,
+                                characterSize = 80.dp,
+                                modifier = Modifier.fillMaxSize().zIndex(12f)
+                            )
+                        }
                         // Static blur radius when open avoids rebuilding GPU RenderEffect shaders on every frame.
                         Box(
                             modifier = Modifier

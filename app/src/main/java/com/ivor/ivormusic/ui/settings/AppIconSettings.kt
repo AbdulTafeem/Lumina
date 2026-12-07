@@ -103,7 +103,7 @@ import com.ivor.ivormusic.util.rememberKodaHaptics
  *
  * **A custom style cannot be a launcher icon, and the page says so.** The home
  * screen draws a static resource behind an `<activity-alias>` - there is no
- * runtime path from arbitrary colours to it. So a saved style becomes Koda's
+ * runtime path from arbitrary colours to it. So a saved style becomes Veyraq's
  * mark inside the app and puts the closest real preset on the launcher, and the
  * header names that preset rather than letting someone discover the
  * substitution on their home screen.

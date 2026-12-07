@@ -84,14 +84,8 @@ private fun SwipeAwaySnackbar(data: SnackbarData) {
     // travel before it is off screen.
     var size by remember(data) { mutableStateOf(IntSize.Zero) }
 
-    val glassSnackActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-    val snackShape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
     Snackbar(
         snackbarData = data,
-        shape = snackShape,
-        containerColor = if (glassSnackActive) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.material3.SnackbarDefaults.color,
-        contentColor = if (glassSnackActive) androidx.compose.material3.MaterialTheme.colorScheme.onSurface else androidx.compose.material3.SnackbarDefaults.contentColor,
-        actionColor = if (glassSnackActive) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.SnackbarDefaults.actionColor,
         modifier = Modifier
             .onSizeChanged { size = it }
             .offset {

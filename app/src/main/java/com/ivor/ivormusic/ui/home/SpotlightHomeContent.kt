@@ -134,6 +134,19 @@ fun SpotlightHomeContent(
      */
     filter: SpotlightFilter,
     onFilterChange: (SpotlightFilter) -> Unit,
+    /**
+     * Sections switched off under Home and navigation. Speed dial is this
+     * Home's shortcut grid; Recent albums and Mixes are Classic's alone.
+     */
+    hiddenSections: Set<com.ivor.ivormusic.data.HomeSection> = emptySet(),
+    /**
+     * Offline, [offlineSongs] (downloads, then fully cached songs) lead the
+     * page, as they do on Classic: the quick picks and YouTube's tabs are
+     * mostly songs that need a connection. No defaults, so the one call site
+     * cannot leave the shelf unwired.
+     */
+    isOffline: Boolean,
+    offlineSongs: List<Song>,
 ) {
     val isRefreshing by viewModel.isLoading.collectAsState()
 
@@ -188,14 +201,15 @@ fun SpotlightHomeContent(
         },
         modifier = Modifier.fillMaxSize(),
     ) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+        // The top bar floats over the page; see FloatingTopBarHost.
+        val scrolledPastTop by remember(listState) {
+            androidx.compose.runtime.derivedStateOf { listState.canScrollBackward }
+        }
+        com.ivor.ivormusic.ui.components.FloatingTopBarHost(
+            scrolledPastTop = scrolledPastTop,
             contentPadding = contentPadding,
-        ) {
-            item(key = "topbar") {
+            modifier = Modifier.fillMaxSize(),
+            bar = {
                 TopBarSection(
                     onProfileClick = onProfileClick,
                     onSettingsClick = onSettingsClick,
@@ -208,19 +222,25 @@ fun SpotlightHomeContent(
                     modeToggleState = modeToggleState,
                 )
             }
+        ) { barHeight ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            contentPadding = contentPadding,
+        ) {
+            item(key = "topbar") { Spacer(Modifier.height(barHeight)) }
 
             item(key = "chips") {
                 SpotlightFilterChips(selected = filter, onSelect = onFilterChange)
             }
-            if (filter == SpotlightFilter.All) {
-                item(key = "editorial-spatial-deck") {
-                    EditorialSpatialMixDeck(songs = songs, likedSongs = likedSongs, recentlyPlayed = recentlyPlayed, discoverySongs = discoverySongs, isDarkMode = isDarkMode, onPlaySongs = onPlaySongs)
-                }
-            }
 
             // The shortcut grid only makes sense unfiltered - a two-column grid
             // of "your most reached-for things" is not a thing you scope.
-            if (filter == SpotlightFilter.All && shortcuts.isNotEmpty()) {
+            if (filter == SpotlightFilter.All && shortcuts.isNotEmpty() &&
+                com.ivor.ivormusic.data.HomeSection.SPEED_DIAL !in hiddenSections
+            ) {
                 item(key = "shortcuts") {
                     SpotlightShortcutGrid(
                         shortcuts = shortcuts,
@@ -231,6 +251,28 @@ fun SpotlightHomeContent(
                                 is Shortcut.Track -> onRecentClick(shortcut.song)
                             }
                         },
+                    )
+                }
+            }
+
+            // What will play without a connection, first and only while
+            // offline. Under All alone: a filter is a choice of what to look
+            // at, and this answers a different question.
+            if (filter == SpotlightFilter.All && isOffline && offlineSongs.isNotEmpty()) {
+                val readyOffline = offlineSongs.take(QUICK_PICK_PAGES * QUICK_PICK_ROWS)
+                item(key = "offline-header") {
+                    SpotlightSectionHeader(
+                        title = stringResource(R.string.ready_offline),
+                        subtitle = stringResource(R.string.home_offline_subtitle),
+                        actionLabel = stringResource(R.string.action_play_all),
+                        onAction = { onPlaySongs(offlineSongs, offlineSongs.firstOrNull()) },
+                    )
+                }
+                item(key = "offline-songs") {
+                    SpotlightQuickPicks(
+                        songs = readyOffline,
+                        onSongClick = { onPlaySongs(offlineSongs, it) },
+                        onSongLongPress = onSongLongPress,
                     )
                 }
             }
@@ -299,7 +341,9 @@ fun SpotlightHomeContent(
                     }
                 }
 
-                if (discoveryCollections.artists.isNotEmpty()) {
+                if (discoveryCollections.artists.isNotEmpty() &&
+                    com.ivor.ivormusic.data.HomeSection.ARTISTS !in hiddenSections
+                ) {
                     item(key = "discovery-artists-header") {
                         SpotlightSectionHeader(
                             title = stringResource(R.string.spotlight_artists_for_you),
@@ -339,7 +383,8 @@ fun SpotlightHomeContent(
             if (filter != SpotlightFilter.Playlists &&
                 filter != SpotlightFilter.Recommended &&
                 filter.browseKey() == null &&
-                recentlyPlayed.isNotEmpty()
+                recentlyPlayed.isNotEmpty() &&
+                com.ivor.ivormusic.data.HomeSection.JUMP_BACK_IN !in hiddenSections
             ) {
                 item(key = "recent-header") {
                     SpotlightSectionHeader(title = stringResource(R.string.home_section_jump_back_in))
@@ -353,6 +398,7 @@ fun SpotlightHomeContent(
                                 it.artist,
                                 it.albumArtUri?.toString() ?: it.thumbnailUrl,
                                 it.albumArtUri?.toString() ?: it.highResThumbnailUrl,
+                                mediaId = it.id,
                             )
                         },
                         onClick = { id ->
@@ -403,6 +449,7 @@ fun SpotlightHomeContent(
                                 it.artist,
                                 it.albumArtUri?.toString() ?: it.thumbnailUrl,
                                 it.albumArtUri?.toString() ?: it.highResThumbnailUrl,
+                                mediaId = it.id,
                             )
                         },
                         onClick = { id -> songs.find { it.id == id }?.let(onSongClick) },
@@ -438,6 +485,7 @@ fun SpotlightHomeContent(
             }
 
             item(key = "tail") { Spacer(Modifier.height(24.dp)) }
+        }
         }
     }
 }
@@ -571,7 +619,7 @@ private fun SpotlightFilterChips(
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
                 colors = ToggleButtonDefaults.colors(
-                    containerColor = if (com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.42f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     checkedContainerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     checkedContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -691,22 +739,12 @@ private fun SpotlightShortcutTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val glassShortcutActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-    val shortcutShape = RoundedCornerShape(16.dp)
     Surface(
         onClick = onClick,
-        shape = shortcutShape,
-        color = if (glassShortcutActive) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.height(60.dp),
     ) {
-        Box {
-            if (glassShortcutActive) {
-                com.ivor.ivormusic.ui.theme.GlassSurface(
-                    shape = shortcutShape,
-                    cornerRadius = 16.dp,
-                    modifier = Modifier.matchParentSize()
-                ) {}
-            }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier.size(60.dp),
@@ -735,17 +773,26 @@ private fun SpotlightShortcutTile(
                         shortcut.song.albumArtUri?.toString() ?: shortcut.song.highResThumbnailUrl,
                     )
                 }
+                if (shortcut is Shortcut.Track) {
+                    com.ivor.ivormusic.ui.components.NowPlayingMark(
+                        shortcut.song.id,
+                        Modifier.fillMaxSize(),
+                    )
+                }
             }
+            val trackId = (shortcut as? Shortcut.Track)?.song?.id
             Text(
                 text = if (shortcut is Shortcut.Liked) stringResource(R.string.shortcut_liked_songs) else shortcut.title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
+                    trackId,
+                    MaterialTheme.colorScheme.onSurface
+                ),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 10.dp),
             )
-        }
         }
     }
 }
@@ -869,13 +916,17 @@ private fun SpotlightQuickPickRow(
             // already enough: asking for 1080 here would fetch a megabyte to
             // fill a thumbnail and evict the covers that do need it.
             ShortcutImage(song.albumArtUri?.toString() ?: song.thumbnailUrl)
+            com.ivor.ivormusic.ui.components.NowPlayingMark(song.id, Modifier.fillMaxSize())
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = song.title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
+                    song.id,
+                    MaterialTheme.colorScheme.onSurface
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -908,6 +959,8 @@ internal data class ShelfItem(
      * large avatar: a miss then costs sharpness, not an empty card.
      */
     val artworkHighRes: String? = null,
+    /** Set for a song card. Playlists and albums leave it empty. */
+    val mediaId: String? = null,
 )
 
 /**
@@ -937,6 +990,11 @@ internal fun SpotlightShelf(items: List<ShelfItem>, onClick: (String) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     ShortcutImage(item.artwork, item.artworkHighRes)
+                    com.ivor.ivormusic.ui.components.NowPlayingMark(
+                        item.mediaId,
+                        Modifier.fillMaxSize(),
+                        barSize = 36.dp,
+                    )
                 }
                 Column(
                     modifier = Modifier.padding(
@@ -950,7 +1008,10 @@ internal fun SpotlightShelf(items: List<ShelfItem>, onClick: (String) -> Unit) {
                         text = item.title,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
+                            item.mediaId,
+                            MaterialTheme.colorScheme.onSurface
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

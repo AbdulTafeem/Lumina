@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.player
 
+import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -547,7 +549,7 @@ private fun DraggableSticker(
     val polygon = remember(currentSong?.id) {
         dieCuts[abs(currentSong?.id?.hashCode() ?: 0) % dieCuts.size]
     }
-    val shape = remember(polygon) { EditorialPolygonShape(polygon) }
+    val shape = remember(polygon) { RoundedCornerShape(14.dp) }
 
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
