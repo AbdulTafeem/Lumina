@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="icon.png" width="120" alt="Veyraq logo"/>
+  <img src="icon.png" width="128" alt="Veyraq logo"/>
 </p>
 
 <h1 align="center">Veyraq</h1>
 
 <p align="center">
-  <b>A sleek music and video player for Android, powered by YouTube Music.</b>
+  <b>An expressive music and video player for Android, powered by YouTube Music.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/AbdulTafeem/Lumina/releases/latest"><img src="https://img.shields.io/github/v/release/AbdulTafeem/Lumina?style=for-the-badge&label=Download&color=6750A4" alt="Latest release"/></a>
-  <a href="https://github.com/AbdulTafeem/Lumina/releases"><img src="https://img.shields.io/github/downloads/AbdulTafeem/Lumina/total?style=for-the-badge&color=1B6C3A" alt="Downloads"/></a>
+  <a href="https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest"><img src="https://img.shields.io/github/v/release/AbdulTafeem/Veyraq-Releases?style=for-the-badge&label=Download&color=6750A4" alt="Latest release"/></a>
+  <a href="https://github.com/AbdulTafeem/Veyraq-Releases/releases"><img src="https://img.shields.io/github/downloads/AbdulTafeem/Veyraq-Releases/total?style=for-the-badge&color=1B6C3A" alt="Downloads"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/AbdulTafeem/Lumina?style=for-the-badge&color=8B4513" alt="GPL-3.0 license"/></a>
 </p>
 
@@ -19,18 +19,39 @@
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-purple?style=for-the-badge&logo=kotlin" alt="Kotlin and Jetpack Compose"/>
 </p>
 
-Veyraq brings a full music player and a full video player together in one fast, expressive Android app. Switch modes right from Home and your feed, search, library, and player adapt seamlessly.
+Veyraq brings a full-featured music player and a complete video player together in one fluid Android app. Switch between Music and Video modes right from Home—and your feed, search, library, and player adapt instantly.
 
-No official YouTube API key is needed, and signing in is completely optional. Search, playback, downloads, local playlists, likes, subscriptions, and recommendations work right out of the box—and signing in unlocks your personal YouTube feeds, history, playlists, and comments.
+No official YouTube API key is required, and signing in is completely optional. Search, high-quality background playback, offline downloads, local playlists, likes, subscriptions, and recommendations work right out of the box. Signing in unlocks your personal YouTube feeds, library, listening history, playlists, and comments.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/01-home-music-your-mix.png" width="24%" alt="Music home"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/03-player-editorial.png" width="24%" alt="Editorial music player"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/41-home-video-recommended.png" width="24%" alt="Video home"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/42-video-watch-page.png" width="24%" alt="Video watch page"/>
+</p>
 
 ## What's New in v5.7.4
 
-- **Liquid Glass Optics:** Refined live glass surfaces so cards, bars, and overlays look cleaner and respond smoothly across devices.
-- **Reliable Search:** Fixed an issue where tapping the Search button could unexpectedly close the app.
-- **Sharper Dark & AMOLED Contrast:** Improved text and icon readability across dark and pure-black AMOLED themes in every color palette.
-- **Instant Hello Kitty Mode Sync:** Theme and accent switches now apply immediately across the full player, mini player, and sheets.
-- **Streamlined Glass Settings:** Simplified Liquid Glass controls to focus on quality tiers and reduced-glass preferences without clutter.
+- **Liquid Glass Optics:** Refined live glass surfaces across navigation bars, cards, and overlays for cleaner depth, smoother animations, and automatic fallback support on every device.
+- **Reliable Instant Search:** Fixed an issue where tapping the Search button could unexpectedly close the app, keeping music and video discovery fast and dependable.
+- **Sharper Dark & AMOLED Contrast:** Improved text and icon readability across dark and pure-black AMOLED themes so titles, controls, and labels stay crisp in every color palette.
+- **Instant Hello Kitty Mode Sync:** Theme and accent changes now apply immediately across the full player, mini player, and sheets as soon as you toggle them.
+- **Streamlined Glass Settings:** Simplified Liquid Glass controls so you can switch quality modes or reduce glass effects effortlessly.
+
+## Highlights
+
+- **Music & Video in One App:** Seamlessly toggle between dedicated Music and Video experiences without losing your queue or place.
+- **Multiple Expressive Player Styles:** Choose from Editorial, Wheel, Classic, Gesture, Canvas, Bento, Sticker, Morph, Hero, and Dial player layouts.
+- **Live Synced Lyrics:** Real-time word and line-synced lyrics with customizable fonts, spacing, colors, motion, and shareable lyric cards.
+- **Offline Downloads & Caching:** Save songs, albums, and playlists for offline listening with smart storage controls and local library support.
+- **Listening Recap & Stats:** Explore your listening habits by week, month, year, or all time, and share visual recap cards of your top tracks and artists.
+- **Custom Themes & Launcher Icons:** Personalize your look with Material You dynamic colors, pure AMOLED black, Liquid Glass surfaces, Hello Kitty Mode, and 9 themed launcher icons.
+- **Background & PiP Playback:** Continuous background audio, Android Auto support, sleep timer, SponsorBlock integration, and Picture-in-Picture video playback.
 
 ## Download
 
-Grab the latest **v5.7.4** APK from **[GitHub Releases](https://github.com/AbdulTafeem/Lumina/releases/latest)**. Veyraq requires Android 11 (API 30) or newer.
+Get the latest **v5.7.4** APK from **[GitHub Releases](https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest)**. Veyraq requires Android 11 (API 30) or newer.
+
+## License
+
+Veyraq is free and open-source software licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
