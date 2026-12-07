@@ -24,10 +24,10 @@ Veyraq brings a full-featured music player and a complete video player together 
 No official YouTube API key is required, and signing in is completely optional. Search, high-quality background playback, offline downloads, local playlists, likes, subscriptions, and recommendations work right out of the box. Signing in unlocks your personal YouTube feeds, library, listening history, playlists, and comments.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/01-home-music-your-mix.png" width="24%" alt="Music home"/>
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/03-player-editorial.png" width="24%" alt="Editorial music player"/>
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/41-home-video-recommended.png" width="24%" alt="Video home"/>
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/42-video-watch-page.png" width="24%" alt="Video watch page"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-music-home.jpg" width="24%" alt="Music home"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-music-player.jpg" width="24%" alt="Editorial music player"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-video-home.jpg" width="24%" alt="Video home"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-watch-page.jpg" width="24%" alt="Video watch page"/>
 </p>
 
 ## What's New in v5.7.4
