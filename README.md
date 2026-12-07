@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.svg" width="120" alt="Veyraq logo"/>
+  <img src="icon.png" width="120" alt="Veyraq logo"/>
 </p>
 
 <h1 align="center">Veyraq</h1>
