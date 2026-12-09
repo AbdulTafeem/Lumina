@@ -353,7 +353,7 @@ private fun ClassicNowPlaying(
                 modifier = Modifier.align(Alignment.CenterStart).size(48.dp)
             ) {
                 Icon(
-                    com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown,
+                    Icons.Rounded.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.cl_collapse),
                     modifier = Modifier.size(28.dp)
                 )
@@ -666,7 +666,7 @@ private fun ClassicNowPlaying(
                                 .animateWidth(prevInteraction)
                         ) {
                             Icon(
-                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious,
+                                Icons.Rounded.SkipPrevious,
                                 contentDescription = stringResource(R.string.cd_previous),
                                 modifier = Modifier.size(36.dp)
                             )
@@ -705,7 +705,7 @@ private fun ClassicNowPlaying(
                                 )
                             } else {
                                 Icon(
-                                    if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                                    if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                     contentDescription = stringResource(if (isPlaying) R.string.cd_pause else R.string.cd_play),
                                     modifier = Modifier.size(48.dp)
                                 )
@@ -727,7 +727,7 @@ private fun ClassicNowPlaying(
                                 .animateWidth(nextInteraction)
                         ) {
                             Icon(
-                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
+                                Icons.Rounded.SkipNext,
                                 contentDescription = stringResource(R.string.cd_next),
                                 modifier = Modifier.size(36.dp)
                             )
@@ -918,7 +918,7 @@ private fun ClassicPanel(
                                 modifier = Modifier.size(52.dp)
                             ) {
                                 Icon(
-                                    if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                                    if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                     contentDescription = stringResource(if (isPlaying) R.string.cd_pause else R.string.cd_play),
                                     modifier = Modifier.size(28.dp)
                                 )

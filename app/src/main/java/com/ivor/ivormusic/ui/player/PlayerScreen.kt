@@ -1,5 +1,6 @@
 package com.ivor.ivormusic.ui.player
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -63,10 +65,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.ivor.ivormusic.data.Song
-import com.ivor.ivormusic.data.isUnknownArtist
-import com.ivor.ivormusic.data.isUnknownTitle
-import com.ivor.ivormusic.ui.components.SongArtwork
 import com.ivor.ivormusic.ui.theme.IvorMusicTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -77,7 +77,6 @@ fun PlayerScreen(
 ) {
     val currentSong by viewModel.currentSong.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
-    val playerHaptics = rememberPlayerHaptics()
     val isBuffering by viewModel.isBuffering.collectAsState()
     val playWhenReady by viewModel.playWhenReady.collectAsState()
     val progress by viewModel.progress.collectAsState()
@@ -93,7 +92,7 @@ fun PlayerScreen(
                 title = { },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, contentDescription = "Collapse")
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Collapse")
                     }
                 },
                 actions = {
@@ -148,10 +147,9 @@ fun PlayerScreen(
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    val artSong = currentSong?.takeIf { it.albumArtUri != null || it.thumbnailUrl != null }
-                    if (artSong != null) {
-                        SongArtwork(
-                            song = artSong,
+                    if (currentSong?.albumArtUri != null || currentSong?.thumbnailUrl != null) {
+                        AsyncImage(
+                            model = currentSong?.highResThumbnailUrl ?: currentSong?.albumArtUri,
                             contentDescription = "Album Art",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
@@ -177,7 +175,7 @@ fun PlayerScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = (currentSong?.title.takeIf { !isUnknownTitle(it) } ?: "Untitled Song"),
+                        text = (currentSong?.title.takeIf { !it.isNullOrBlank() && !it.startsWith("Unknown") } ?: "Untitled Song"),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = (-0.5).sp,
@@ -193,7 +191,7 @@ fun PlayerScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = (currentSong?.artist.takeIf { !isUnknownArtist(it) } ?: "Unknown Artist"),
+                        text = (currentSong?.artist.takeIf { !it.isNullOrBlank() && !it.startsWith("Unknown") } ?: "Unknown Artist"),
                         style = MaterialTheme.typography.titleMedium,
                         color = onSurfaceVariantColor,
                         maxLines = 1,
@@ -220,22 +218,21 @@ fun PlayerScreen(
             // Wavy Progress Bar with Enhanced Styling
             Column(modifier = Modifier.fillMaxWidth()) {
                 Box(contentAlignment = Alignment.Center) {
-                    // Advanced from the clock each frame rather than eased toward
-                    // a once-a-second sample - see rememberSmoothProgress.
-                    val smoothProgress = rememberSmoothProgress(
-                        positionMs = progress,
-                        durationMs = duration,
-                        isPlaying = isPlaying
+                    val progressFraction = if (duration > 0) progress.toFloat() / duration.toFloat() else 0f
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = progressFraction,
+                        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                        label = "Progress"
                     )
-
+                    
                     val thickStrokeWidth = with(LocalDensity.current) { 6.dp.toPx() }
                     val thickStroke = Stroke(width = thickStrokeWidth, cap = StrokeCap.Round)
 
-                    ExpressiveScrubber(
-                        progress = { smoothProgress.value },
+                    LinearWavyProgressIndicator(
+                        progress = { animatedProgress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(scrubberTrackHeight(12.dp)),
+                            .height(12.dp),
                         stroke = thickStroke,
                         trackStroke = thickStroke,
                         color = primaryColor,
@@ -244,7 +241,6 @@ fun PlayerScreen(
 
                     // Transparent Slider for interaction
                     Slider(
-                        interactionSource = LocalPlayerScrubInteraction.current,
                         value = progress.toFloat(),
                         onValueChange = { viewModel.seekTo(it.toLong()) },
                         valueRange = 0f..(duration.toFloat().coerceAtLeast(1f)),
@@ -285,21 +281,18 @@ fun PlayerScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FilledIconButton(
-                    onClick = { playerHaptics.skip(); viewModel.skipToPrevious() },
+                    onClick = { viewModel.skipToPrevious() },
                     modifier = Modifier.size(64.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = secondaryContainerColor
                     )
                 ) {
-                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(32.dp))
+                    Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(32.dp))
                 }
 
                 FilledIconButton(
-                    onClick = {
-                        playerHaptics.playPause(!viewModel.isPlaying.value)
-                        viewModel.togglePlayPause()
-                    },
+                    onClick = { viewModel.togglePlayPause() },
                     modifier = Modifier.size(96.dp),
                     shapes = IconButtonDefaults.shapes(
                         shape = RoundedCornerShape(32.dp)
@@ -328,14 +321,14 @@ fun PlayerScreen(
                 }
 
                 FilledIconButton(
-                    onClick = { playerHaptics.skip(); viewModel.skipToNext() },
+                    onClick = { viewModel.skipToNext() },
                     modifier = Modifier.size(64.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = secondaryContainerColor
                     )
                 ) {
-                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, contentDescription = "Next", modifier = Modifier.size(32.dp))
+                    Icon(Icons.Default.SkipNext, contentDescription = "Next", modifier = Modifier.size(32.dp))
                 }
             }
 

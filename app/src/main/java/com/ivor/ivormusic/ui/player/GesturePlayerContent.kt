@@ -341,7 +341,7 @@ private fun GestureNowPlayingView(
                 ) {
                     IconButton(onClick = onCollapse, modifier = Modifier.fillMaxSize()) {
                         Icon(
-                            com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown,
+                            Icons.Default.KeyboardArrowDown,
                             "Collapse",
                             tint = onSurfaceColor,
                             modifier = Modifier.size(28.dp)
@@ -1185,7 +1185,7 @@ private fun GestureQueueView(
                     ),
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse", modifier = Modifier.size(28.dp))
+                    Icon(Icons.Default.KeyboardArrowDown, "Collapse", modifier = Modifier.size(28.dp))
                 }
                 
                 Surface(
