@@ -2,13 +2,18 @@
  * Liquid Glass Surface & Backdrop Capture for Veyraq Music (fork, GPL-3.0).
  *
  * API 33+ (Android 13+): Records screen backdrop into a shared GraphicsLayer
- * and applies the ported @samasante/liquid-glass AGSL lens + frost RenderEffect.
+ * and applies blur-then-refract @samasante/liquid-glass AGSL lens + specular RenderEffect.
  * API 30-32 (Android 11-12): Safe frosted translucent tint + Fresnel rim fallback.
  */
 package com.ivor.ivormusic.ui.theme
 
+import android.content.Context
 import android.graphics.RenderEffect as AndroidRenderEffect
 import android.graphics.Shader
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -18,7 +23,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,25 +37,59 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
+import kotlin.math.atan2
 
 val LocalGlassBackdropLayer = staticCompositionLocalOf<GraphicsLayer?> { null }
 val LocalRecordedBackdropLayer = staticCompositionLocalOf<GraphicsLayer?> { null }
 private val activeRecordingBackdropLayers =
     java.util.Collections.newSetFromMap(java.util.IdentityHashMap<GraphicsLayer, Boolean>())
+
+@Composable
+fun rememberGlassTiltAngle(baseAngle: Float = 45f, enabled: Boolean = true): State<Float> {
+    val context = LocalContext.current
+    val angleState = remember(baseAngle) { mutableFloatStateOf(baseAngle) }
+    DisposableEffect(context, baseAngle, enabled) {
+        if (!enabled) {
+            angleState.floatValue = baseAngle
+            return@DisposableEffect onDispose {}
+        }
+        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        val gravitySensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
+            ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (sensorManager == null || gravitySensor == null) {
+            return@DisposableEffect onDispose {}
+        }
+        var filteredX = 0f
+        var filteredY = 0f
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                val alpha = 0.14f
+                filteredX += alpha * (event.values[0] - filteredX)
+                filteredY += alpha * (event.values[1] - filteredY)
+                val tiltDeg = (atan2(filteredX, filteredY) * (180.0 / PI)).toFloat() * 0.55f
+                angleState.floatValue = baseAngle + tiltDeg.coerceIn(-38f, 38f)
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+        }
+        sensorManager.registerListener(listener, gravitySensor, SensorManager.SENSOR_DELAY_UI)
+        onDispose { sensorManager.unregisterListener(listener) }
+    }
+    return angleState
+}
 
 fun Modifier.recordGlassBackdrop(layer: GraphicsLayer?): Modifier =
     if (layer == null) this else this.drawWithContent {
@@ -81,8 +123,8 @@ fun Modifier.liquidGlassBackdrop(
         .then(
             if (resolved.quality != GlassQuality.OFF) {
                 Modifier
-                    .background(resolved.tintColor.copy(alpha = if (elevated) 0.34f else 0.22f), shape)
-                    .border(BorderStroke(0.85.dp, Color.White.copy(alpha = 0.25f)), shape)
+                    .background(resolved.tintColor.copy(alpha = if (elevated) 0.28f else 0.16f), shape)
+                    .border(BorderStroke(0.85.dp, Color.White.copy(alpha = 0.28f)), shape)
             } else Modifier
         )
 }
@@ -101,7 +143,13 @@ fun Modifier.liquidGlassBackdrop(
     val localLayer = rememberGraphicsLayer()
     var rootOffset by remember { mutableStateOf(Offset.Zero) }
     val useAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && tokens.quality == GlassQuality.FULL && !tokens.reduceGlass
-    val lensShader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { remember { runCatching { createLiquidGlassShader() }.getOrNull() } } else null
+    val dynamicSheenAngle by rememberGlassTiltAngle(
+        baseAngle = tokens.sheenAngle,
+        enabled = useAgsl && !tokens.reduceMotion
+    )
+    val lensShader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        remember { runCatching { createLiquidGlassShader() }.getOrNull() }
+    } else null
 
     return this
         .onGloballyPositioned { coords ->
@@ -135,7 +183,7 @@ fun Modifier.liquidGlassBackdrop(
                     lensShader.setFloatUniform("bend", tokens.bend)
                     lensShader.setFloatUniform("bendWidth", tokens.bendWidth)
                     lensShader.setFloatUniform("specular", tokens.specular)
-                    lensShader.setFloatUniform("sheenAngleRad", (tokens.sheenAngle * PI / 180.0).toFloat())
+                    lensShader.setFloatUniform("sheenAngleRad", (dynamicSheenAngle * PI / 180.0).toFloat())
                     lensShader.setFloatUniform("sheen", tokens.sheen)
                     lensShader.setFloatUniform("sheenWidth", tokens.sheenWidth)
                     lensShader.setFloatUniform("sheenFalloff", tokens.sheenFalloff)
@@ -146,9 +194,10 @@ fun Modifier.liquidGlassBackdrop(
                     lensShader.setFloatUniform("saturation", tokens.saturate)
                     lensShader.setFloatUniform("splay", tokens.splay)
                     val shaderEffect = AndroidRenderEffect.createRuntimeShaderEffect(lensShader, "content")
+                    // Blur the backdrop first, then apply optical AGSL lens refraction & rim dispersion on top
                     localLayer.renderEffect = if (blurRadiusPx > 0.5f) {
                         val blurEffect = AndroidRenderEffect.createBlurEffect(blurRadiusPx, blurRadiusPx, Shader.TileMode.CLAMP)
-                        AndroidRenderEffect.createChainEffect(shaderEffect, blurEffect)
+                        AndroidRenderEffect.createChainEffect(blurEffect, shaderEffect)
                     } else {
                         shaderEffect
                     }.asComposeRenderEffect()
@@ -179,7 +228,7 @@ fun GlassSurface(
     val baseTokens = tokens ?: LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens(accentOverride = accentColor)
     val resolvedQuality = qualityOverride ?: LocalGlassQuality.current
     val activeTokens = remember(baseTokens, resolvedQuality, accentColor, tintColor) {
-        val withAccent = if (accentColor != null) baseTokens.copy(tintColor = accentColor.copy(alpha = 0.30f), innerGlow = accentColor.copy(alpha = 0.20f)) else baseTokens
+        val withAccent = if (accentColor != null) baseTokens.copy(tintColor = accentColor.copy(alpha = 0.26f), innerGlow = accentColor.copy(alpha = 0.18f)) else baseTokens
         val withTint = if (tintColor != null) withAccent.copy(tintColor = tintColor) else withAccent
         withTint.copy(quality = resolvedQuality)
     }
@@ -191,18 +240,19 @@ fun GlassSurface(
     val specularBezelBrush = remember(activeTokens) {
         Brush.linearGradient(
             0.0f to activeTokens.rimHighlight,
-            0.45f to activeTokens.rimHighlight.copy(alpha = activeTokens.rimHighlight.alpha * 0.45f),
-            1.0f to activeTokens.rimShadow.copy(alpha = 0.28f)
+            0.40f to activeTokens.rimHighlight.copy(alpha = activeTokens.rimHighlight.alpha * 0.45f),
+            0.75f to activeTokens.innerGlow,
+            1.0f to activeTokens.rimShadow.copy(alpha = 0.30f)
         )
     }
 
     val liquidGlassBodyBrush = remember(activeTokens, hasBackdrop) {
         val isDarkGlass = activeTokens.tintColor.luminance() < 0.35f
-        val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkGlass) 0.04f else 0.14f
-        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.62f else 0.88f
+        val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkGlass) 0.08f else 0.22f
+        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.42f else 0.84f
         Brush.verticalGradient(
             0.0f to Color.White.copy(alpha = topAlpha),
-            0.22f to activeTokens.tintColor.copy(alpha = bodyAlpha),
+            0.24f to activeTokens.tintColor.copy(alpha = bodyAlpha),
             1.0f to activeTokens.tintColor.copy(alpha = (bodyAlpha + 0.08f).coerceIn(0f, 0.98f))
         )
     }
@@ -213,7 +263,7 @@ fun GlassSurface(
             .liquidGlassBackdrop(tokens = activeTokens, cornerRadius = resolvedRadius, touchOffset = touchOffset)
             .background(liquidGlassBodyBrush, resolvedShape)
             .then(if (enableTextScrim) Modifier.background(activeTokens.scrimColor, resolvedShape) else Modifier)
-            .border(BorderStroke(0.85.dp, specularBezelBrush), resolvedShape)
+            .border(BorderStroke(0.9.dp, specularBezelBrush), resolvedShape)
     ) {
         content()
     }
