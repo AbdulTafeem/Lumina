@@ -342,13 +342,13 @@ fun MiniPlayerContent(
                         // circle beside play gave the pill two targets of
                         // equal weight.
                         MiniPlayerButton.NEXT -> MiniPlainButton(
-                            icon = Icons.Default.SkipNext,
+                            icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
                             label = stringResource(R.string.cd_next),
                             tint = contentColor,
                             onClick = onNextClick
                         )
                         MiniPlayerButton.PREVIOUS -> MiniPlainButton(
-                            icon = Icons.Default.SkipPrevious,
+                            icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious,
                             label = stringResource(R.string.cd_previous),
                             tint = contentColor,
                             onClick = { onButtonClick(button) }

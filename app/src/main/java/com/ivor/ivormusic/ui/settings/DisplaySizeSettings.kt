@@ -411,7 +411,7 @@ private fun MockScreen() {
                     MockTextLine(widthFraction = 0.32f, height = 6.dp, dim = true)
                 }
                 Icon(
-                    imageVector = Icons.Rounded.PlayArrow,
+                    imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(20.dp)

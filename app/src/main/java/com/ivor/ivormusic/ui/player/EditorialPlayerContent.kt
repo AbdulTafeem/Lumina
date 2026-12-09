@@ -322,7 +322,7 @@ private fun EditorialNowPlayingView(
                 field = field,
                 size = 44.dp
             ) {
-                Icon(Icons.Default.KeyboardArrowDown, "Collapse", modifier = Modifier.size(26.dp))
+                Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse", modifier = Modifier.size(26.dp))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Inverted while a timer runs - in a two-tone player, swapping
@@ -501,7 +501,7 @@ private fun EditorialNowPlayingView(
                     field = field,
                     size = 80.dp
                 ) {
-                    Icon(Icons.Default.SkipNext, "Next", modifier = Modifier.size(34.dp))
+                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next", modifier = Modifier.size(34.dp))
                 }
             }
 
@@ -519,7 +519,7 @@ private fun EditorialNowPlayingView(
                     field = field,
                     size = 80.dp
                 ) {
-                    Icon(Icons.Default.SkipPrevious, "Previous", modifier = Modifier.size(34.dp))
+                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous", modifier = Modifier.size(34.dp))
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
@@ -925,7 +925,7 @@ internal fun EditorialQueueView(
                 field = field,
                 size = 44.dp
             ) {
-                Icon(Icons.Default.KeyboardArrowDown, "Collapse", modifier = Modifier.size(26.dp))
+                Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse", modifier = Modifier.size(26.dp))
             }
             Text(
                 text = stringResource(R.string.ps_up_next),

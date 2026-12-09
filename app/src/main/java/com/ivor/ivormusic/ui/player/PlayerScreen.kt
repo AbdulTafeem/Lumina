@@ -93,7 +93,7 @@ fun PlayerScreen(
                 title = { },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Collapse")
+                        Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, contentDescription = "Collapse")
                     }
                 },
                 actions = {
@@ -292,7 +292,7 @@ fun PlayerScreen(
                         containerColor = secondaryContainerColor
                     )
                 ) {
-                    Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(32.dp))
+                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(32.dp))
                 }
 
                 FilledIconButton(
@@ -335,7 +335,7 @@ fun PlayerScreen(
                         containerColor = secondaryContainerColor
                     )
                 ) {
-                    Icon(Icons.Default.SkipNext, contentDescription = "Next", modifier = Modifier.size(32.dp))
+                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, contentDescription = "Next", modifier = Modifier.size(32.dp))
                 }
             }
 

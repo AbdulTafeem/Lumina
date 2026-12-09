@@ -954,7 +954,7 @@ private fun HistoryRunRow(
                 if (run.song != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.cd_play)) },
-                        leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null) },
+                        leadingIcon = { Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null) },
                         onClick = {
                             menuOpen = false
                             onPlay()

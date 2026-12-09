@@ -229,7 +229,7 @@ private fun LyricsAppearancePreview() {
                 }
             ) {
                 Icon(
-                    imageVector = if (previewPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    imageVector = if (previewPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                     contentDescription = stringResource(
                         if (previewPlaying) R.string.lyrics_look_pause_preview else R.string.lyrics_look_play_preview
                     )

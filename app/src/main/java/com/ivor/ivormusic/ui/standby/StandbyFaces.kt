@@ -312,7 +312,7 @@ internal fun MiniTransport(viewModel: PlayerViewModel, paused: Boolean, modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         GlyphButton(stringResource(R.string.cd_previous), 48.dp, { haptics.confirm(); viewModel.skipToPrevious() }) {
-            Icon(Icons.Rounded.SkipPrevious, contentDescription = null, modifier = Modifier.size(30.dp))
+            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, contentDescription = null, modifier = Modifier.size(30.dp))
         }
         GlyphButton(
             stringResource(if (paused) R.string.cd_play else R.string.cd_pause),
@@ -325,14 +325,14 @@ internal fun MiniTransport(viewModel: PlayerViewModel, paused: Boolean, modifier
                 label = "miniPlayPause",
             ) { showPlay ->
                 Icon(
-                    if (showPlay) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                    if (showPlay) com.ivor.ivormusic.ui.theme.VeyraqIcons.Play else com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause,
                     contentDescription = null,
                     modifier = Modifier.size(40.dp),
                 )
             }
         }
         GlyphButton(stringResource(R.string.cd_next), 48.dp, { haptics.confirm(); viewModel.skipToNext() }) {
-            Icon(Icons.Rounded.SkipNext, contentDescription = null, modifier = Modifier.size(30.dp))
+            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, contentDescription = null, modifier = Modifier.size(30.dp))
         }
     }
 }
@@ -774,7 +774,7 @@ private fun SongPill(viewModel: PlayerViewModel, state: StandbyState) {
             { haptics.toggle(state.isPaused); viewModel.togglePlayPause() },
         ) {
             Icon(
-                if (state.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                if (state.isPaused) com.ivor.ivormusic.ui.theme.VeyraqIcons.Play else com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause,
                 contentDescription = null,
                 modifier = Modifier.size(30.dp),
             )

@@ -1629,7 +1629,7 @@ internal fun PlaySplitButton(
                 contentPadding = PaddingValues(horizontal = 24.dp)
             ) {
                 Icon(
-                    Icons.Rounded.PlayArrow,
+                    com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp)
                 )
@@ -1653,7 +1653,7 @@ internal fun PlaySplitButton(
                         label = "playMenuRotation"
                     )
                     Icon(
-                        Icons.Rounded.KeyboardArrowDown,
+                        com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown,
                         contentDescription = stringResource(R.string.ar_more_play_options),
                         modifier = Modifier.graphicsLayer { rotationZ = rotation }
                     )
@@ -2097,7 +2097,7 @@ private fun ArtistSongCard(
             },
             trailingContent = {
                 Icon(
-                    Icons.Rounded.PlayArrow,
+                    com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                     contentDescription = stringResource(R.string.cd_play),
                     tint = primaryColor,
                     modifier = Modifier.size(24.dp)

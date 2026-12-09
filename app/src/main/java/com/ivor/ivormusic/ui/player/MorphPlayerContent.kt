@@ -249,7 +249,7 @@ fun MorphPlayerSheetContent(
                     ) {
                         MorphUtilityButton(onClick = onCollapse) {
                             Icon(
-                                Icons.Default.KeyboardArrowDown, "Collapse",
+                                com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse",
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -466,12 +466,12 @@ fun MorphPlayerSheetContent(
                                     androidx.compose.material3.IconButton(
                                         onClick = { playerHaptics.skip(); viewModel.skipToPrevious() }
                                     ) {
-                                        Icon(Icons.Default.SkipPrevious, "Previous")
+                                        Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous")
                                     }
                                     androidx.compose.material3.IconButton(
                                         onClick = { playerHaptics.skip(); viewModel.skipToNext() }
                                     ) {
-                                        Icon(Icons.Default.SkipNext, "Next")
+                                        Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next")
                                     }
                                     IconToggleButton(
                                         checked = repeatMode != Player.REPEAT_MODE_OFF,

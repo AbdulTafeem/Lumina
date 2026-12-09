@@ -381,7 +381,7 @@ fun BackupScreen(
                                 if (scheduledFolderUri != null && folderStatus == FolderStatus.VALID) {
                                     SettingsDivider()
                                     SettingsRow(
-                                        icon = Icons.Rounded.PlayArrow,
+                                        icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                                         title = stringResource(R.string.bk_run_now),
                                         subtitle = stringResource(R.string.bk_run_now_sub),
                                         onClick = {

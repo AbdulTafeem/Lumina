@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -244,6 +245,7 @@ fun GlassSurface(
     val hasBackdrop = currentBackdrop != null && currentBackdrop !== LocalRecordedBackdropLayer.current
 
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    var touchLightOffset by remember { mutableStateOf(Offset.Unspecified) }
     val specularBezelBrush = remember(activeTokens, isDarkTheme) {
         val topRim = if (isDarkTheme) Color.White.copy(alpha = 0.48f) else Color.White.copy(alpha = 0.92f)
         val midRim = if (isDarkTheme) activeTokens.rimHighlight.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.45f)
@@ -278,6 +280,15 @@ fun GlassSurface(
             .liquidGlassBackdrop(tokens = activeTokens, cornerRadius = resolvedRadius, touchOffset = touchOffset)
             .background(liquidGlassBodyBrush, resolvedShape)
             .then(if (enableTextScrim) Modifier.background(activeTokens.scrimColor, resolvedShape) else Modifier)
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull()
+                        touchLightOffset = if (change != null && change.pressed) change.position else Offset.Unspecified
+                    }
+                }
+            }
             .drawWithContent {
                 drawContent()
                 val glossAlpha = if (isDarkTheme) 0.14f else 0.34f
@@ -288,6 +299,20 @@ fun GlassSurface(
                         1.0f to Color.Black.copy(alpha = if (isDarkTheme) 0.18f else 0.04f)
                     )
                 )
+                if (touchLightOffset != Offset.Unspecified) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = if (isDarkTheme) 0.24f else 0.45f),
+                                Color.Transparent
+                            ),
+                            center = touchLightOffset,
+                            radius = size.maxDimension * 0.55f
+                        ),
+                        radius = size.maxDimension * 0.55f,
+                        center = touchLightOffset
+                    )
+                }
             }
             .border(BorderStroke(1.15.dp, specularBezelBrush), resolvedShape)
     ) {

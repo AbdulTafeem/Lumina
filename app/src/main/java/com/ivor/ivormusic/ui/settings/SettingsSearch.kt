@@ -258,7 +258,7 @@ internal fun buildSettingsSearchIndex(
         listOf("controls", "auto hide", "hide delay", "timeout", "buttons disappear", "overlay")
     ) { onOpenPage(SettingsPage.VIDEO_PLAYER) }
     entry(
-        "video_centre_buttons", stringResource(R.string.cz_video_centre), stringResource(R.string.cz_video_player), Icons.Rounded.SkipNext,
+        "video_centre_buttons", stringResource(R.string.cz_video_centre), stringResource(R.string.cz_video_player), com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
         listOf(
             "skip", "previous", "next", "next video", "previous video", "centre", "center",
             "transport", "10 seconds", "rewind", "forward"
@@ -794,7 +794,7 @@ internal fun buildSettingsSearchIndex(
         listOf("cache", "cache shorts", "buffer", "preload", "playback")
     ) { onOpenPage(SettingsPage.STORAGE) }
     entry(
-        "playback_preload", stringResource(R.string.sp_playback_preload), "Storage and cache", Icons.Rounded.SkipNext,
+        "playback_preload", stringResource(R.string.sp_playback_preload), "Storage and cache", com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
         listOf("preload", "prefetch", "automatic", "upcoming", "next song", "shorts", "buffer")
     ) { onOpenPage(SettingsPage.STORAGE) }
     entry(
@@ -864,7 +864,7 @@ internal fun buildSettingsSearchIndex(
         listOf("swipe", "gesture", "dismiss", "remove song", "quick action", "playlist row", "swipe right", "swipe left", "play", "queue", "add to queue", "options")
     ) { onOpenPage(SettingsPage.GESTURES) }
     entry(
-        "editorial_one_row", stringResource(R.string.sp_editorial_one_row), "Player", Icons.Rounded.SkipNext,
+        "editorial_one_row", stringResource(R.string.sp_editorial_one_row), "Player", com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
         listOf("editorial", "previous", "next", "play", "buttons", "one row", "single line", "controls", "layout")
     ) { onOpenPage(SettingsPage.PLAYER) }
     entry(

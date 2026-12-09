@@ -160,7 +160,7 @@ fun ModeMorphButton(
             label = "modeIcon"
         ) { video ->
             Icon(
-                imageVector = if (video) Icons.Rounded.PlayArrow else Icons.Rounded.MusicNote,
+                imageVector = if (video) com.ivor.ivormusic.ui.theme.VeyraqIcons.Play else Icons.Rounded.MusicNote,
                 contentDescription = switchLabel,
                 tint = content,
                 modifier = Modifier.size(22.dp)

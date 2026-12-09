@@ -627,7 +627,7 @@ private fun ProgressCard(
                 Icon(
                     imageVector = when {
                         failed -> Icons.Rounded.ErrorOutline
-                        paused -> Icons.Rounded.Pause
+                        paused -> com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause
                         queued -> Icons.Rounded.Schedule
                         else -> Icons.Rounded.Download
                     },
@@ -673,7 +673,7 @@ private fun ProgressCard(
                         if (paused) onResume(item.songId) else onPause(item.songId)
                     }) {
                         Icon(
-                            if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                            if (paused) com.ivor.ivormusic.ui.theme.VeyraqIcons.Play else com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause,
                             contentDescription = stringResource(if (paused) R.string.dl_resume else R.string.cd_pause)
                         )
                     }
@@ -757,7 +757,7 @@ private fun DownloadedRow(
                     )
                 }
                 Icon(
-                    imageVector = Icons.Rounded.PlayArrow,
+                    imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.size(24.dp)

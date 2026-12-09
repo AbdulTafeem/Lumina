@@ -1373,7 +1373,7 @@ private fun StandbyTransport(viewModel: PlayerViewModel, paused: Boolean) {
                 viewModel.skipToPrevious()
             },
         ) {
-            Icon(Icons.Rounded.SkipPrevious, contentDescription = null, modifier = Modifier.size(40.dp))
+            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, contentDescription = null, modifier = Modifier.size(40.dp))
         }
         GlyphButton(
             contentDescription = stringResource(if (paused) R.string.cd_play else R.string.cd_pause),
@@ -1399,7 +1399,7 @@ private fun StandbyTransport(viewModel: PlayerViewModel, paused: Boolean) {
                 label = "StandbyPlayPause",
             ) { showPlay ->
                 Icon(
-                    imageVector = if (showPlay) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                    imageVector = if (showPlay) com.ivor.ivormusic.ui.theme.VeyraqIcons.Play else com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause,
                     contentDescription = null,
                     modifier = Modifier.size(58.dp),
                 )
@@ -1413,7 +1413,7 @@ private fun StandbyTransport(viewModel: PlayerViewModel, paused: Boolean) {
                 viewModel.skipToNext()
             },
         ) {
-            Icon(Icons.Rounded.SkipNext, contentDescription = null, modifier = Modifier.size(40.dp))
+            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, contentDescription = null, modifier = Modifier.size(40.dp))
         }
     }
 }

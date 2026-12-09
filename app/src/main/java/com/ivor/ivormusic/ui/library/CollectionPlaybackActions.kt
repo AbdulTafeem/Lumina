@@ -41,7 +41,7 @@ internal fun CollectionPlaybackActions(
             modifier = Modifier.weight(1f).widthIn(min = 132.dp).heightIn(min = 56.dp),
             shapes = ButtonDefaults.shapes(),
         ) {
-            Icon(Icons.Rounded.PlayArrow, null, Modifier.size(24.dp))
+            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, null, Modifier.size(24.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.action_play_all), style = MaterialTheme.typography.titleMedium)
         }

@@ -1974,7 +1974,7 @@ private fun SearchSongCard(
             },
             trailingContent = {
                 Icon(
-                    Icons.Rounded.PlayArrow,
+                    com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                     contentDescription = stringResource(R.string.cd_play),
                     tint = accentColor,
                     modifier = Modifier.size(24.dp)
@@ -2146,7 +2146,7 @@ private fun SearchTopResultCard(
             )
             Spacer(Modifier.height(12.dp))
             androidx.compose.material3.Button(onClick = onPlay) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.cd_play))
             }
@@ -2987,7 +2987,7 @@ private fun LinkHeroCard(
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Rounded.PlayArrow,
+                                com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                                 contentDescription = stringResource(R.string.cd_play),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(34.dp)
@@ -3099,7 +3099,7 @@ private fun LinkPlaylistHeader(
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Rounded.PlayArrow,
+                            com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                             contentDescription = "Play all",
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(24.dp)

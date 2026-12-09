@@ -979,7 +979,7 @@ private fun DeckCardSurface(
                             LoadingIndicator(modifier = Modifier.size(28.dp))
                         } else {
                             Icon(
-                                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                imageVector = if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                                 contentDescription = stringResource(
                                     if (isPlaying) R.string.taste_preview_pause else R.string.taste_preview_play
                                 )

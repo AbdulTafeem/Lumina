@@ -305,7 +305,7 @@ private val NotificationKind.label: Int
 
 private val NotificationKind.icon: ImageVector
     get() = when (this) {
-        NotificationKind.VIDEO -> Icons.Rounded.PlayArrow
+        NotificationKind.VIDEO -> com.ivor.ivormusic.ui.theme.VeyraqIcons.Play
         NotificationKind.SHORT -> Icons.Rounded.Bolt
         NotificationKind.POST -> Icons.Rounded.Forum
         NotificationKind.OTHER -> Icons.Rounded.Person

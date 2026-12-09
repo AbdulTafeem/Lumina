@@ -187,7 +187,7 @@ fun DialPlayerSheetContent(
                             size = 44.dp
                         ) {
                             Icon(
-                                Icons.Default.KeyboardArrowDown, "Collapse",
+                                com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse",
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -334,7 +334,7 @@ fun DialPlayerSheetContent(
                             size = 56.dp
                         ) {
                             Icon(
-                                Icons.Default.SkipPrevious, "Previous",
+                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous",
                                 modifier = Modifier.size(28.dp)
                             )
                         }
@@ -381,7 +381,7 @@ fun DialPlayerSheetContent(
                             field = ink,
                             size = 56.dp
                         ) {
-                            Icon(Icons.Default.SkipNext, "Next", modifier = Modifier.size(28.dp))
+                            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next", modifier = Modifier.size(28.dp))
                         }
                     }
 

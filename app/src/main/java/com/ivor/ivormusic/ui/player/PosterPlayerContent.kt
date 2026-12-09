@@ -337,7 +337,7 @@ fun PosterPlayerSheetContent(
                                 size = 44.dp
                             ) {
                                 Icon(
-                                    Icons.Default.KeyboardArrowDown, "Collapse",
+                                    com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse",
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -528,7 +528,7 @@ fun PosterPlayerSheetContent(
                                             size = 52.dp
                                         ) {
                                             Icon(
-                                                Icons.Default.SkipPrevious, "Previous",
+                                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous",
                                                 tint = Color.White,
                                                 modifier = Modifier.size(30.dp)
                                             )
@@ -555,8 +555,8 @@ fun PosterPlayerSheetContent(
                                                 )
                                             } else {
                                                 Icon(
-                                                    if (isPlaying) Icons.Rounded.Pause
-                                                    else Icons.Rounded.PlayArrow,
+                                                    if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause
+                                                    else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
                                                     if (isPlaying) "Pause" else "Play",
                                                     tint = scrim,
                                                     modifier = Modifier.size(34.dp)
@@ -574,7 +574,7 @@ fun PosterPlayerSheetContent(
                                             size = 52.dp
                                         ) {
                                             Icon(
-                                                Icons.Default.SkipNext, "Next",
+                                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next",
                                                 tint = Color.White,
                                                 modifier = Modifier.size(30.dp)
                                             )

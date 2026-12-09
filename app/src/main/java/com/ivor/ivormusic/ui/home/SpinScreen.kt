@@ -768,7 +768,7 @@ private fun SpinRow(
                     modifier = Modifier.padding(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = stringResource(R.string.cd_play),
