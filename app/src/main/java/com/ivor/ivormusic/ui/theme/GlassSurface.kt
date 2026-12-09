@@ -159,13 +159,21 @@ fun Modifier.liquidGlassBackdrop(
         .drawWithContent {
             val w = size.width
             val h = size.height
-            if (w > 1f && h > 1f && !activeRecordingBackdropLayers.contains(backdropLayer)) {
-                localLayer.record {
-                    drawContext.canvas.save()
-                    drawContext.canvas.translate(-rootOffset.x, -rootOffset.y)
-                    drawLayer(backdropLayer)
-                    drawContext.canvas.restore()
-                }
+            if (w > 1f && h > 1f && !activeRecordingBackdropLayers.contains(backdropLayer) && !activeRecordingBackdropLayers.contains(localLayer)) {
+                val recorded = runCatching {
+                    activeRecordingBackdropLayers.add(localLayer)
+                    try {
+                        localLayer.record {
+                            drawContext.canvas.save()
+                            drawContext.canvas.translate(-rootOffset.x, -rootOffset.y)
+                            drawLayer(backdropLayer)
+                            drawContext.canvas.restore()
+                        }
+                    } finally {
+                        activeRecordingBackdropLayers.remove(localLayer)
+                    }
+                }.isSuccess
+                if (recorded) {
                 if (useAgsl && lensShader != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val tx = if (touchOffset == Offset.Zero) w * 0.5f else touchOffset.x
                     val ty = if (touchOffset == Offset.Zero) h * 0.5f else touchOffset.y
@@ -206,7 +214,8 @@ fun Modifier.liquidGlassBackdrop(
                 } else {
                     localLayer.renderEffect = null
                 }
-                drawLayer(localLayer)
+                runCatching { drawLayer(localLayer) }
+                }
             }
             drawContent()
         }
@@ -246,14 +255,20 @@ fun GlassSurface(
         )
     }
 
-    val liquidGlassBodyBrush = remember(activeTokens, hasBackdrop) {
-        val isDarkGlass = activeTokens.tintColor.luminance() < 0.35f
-        val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkGlass) 0.16f else 0.30f
-        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.14f else 0.72f
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val adaptiveContentColor = MaterialTheme.colorScheme.onSurface
+    val liquidGlassBodyBrush = remember(activeTokens, hasBackdrop, isDarkTheme) {
+        val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkTheme) 0.11f else 0.28f
+        val baseBody = if (isDarkTheme) {
+            androidx.compose.ui.graphics.lerp(Color(0xFF0E1014), activeTokens.tintColor.copy(alpha = 1f), 0.22f)
+        } else {
+            androidx.compose.ui.graphics.lerp(Color.White, activeTokens.tintColor.copy(alpha = 1f), 0.18f)
+        }
+        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.16f else 0.68f
         Brush.verticalGradient(
             0.0f to Color.White.copy(alpha = topAlpha),
-            0.24f to activeTokens.tintColor.copy(alpha = bodyAlpha),
-            1.0f to activeTokens.tintColor.copy(alpha = (bodyAlpha + 0.08f).coerceIn(0f, 0.98f))
+            0.22f to baseBody.copy(alpha = bodyAlpha),
+            1.0f to baseBody.copy(alpha = (bodyAlpha + 0.08f).coerceIn(0f, 0.96f))
         )
     }
 
@@ -263,8 +278,12 @@ fun GlassSurface(
             .liquidGlassBackdrop(tokens = activeTokens, cornerRadius = resolvedRadius, touchOffset = touchOffset)
             .background(liquidGlassBodyBrush, resolvedShape)
             .then(if (enableTextScrim) Modifier.background(activeTokens.scrimColor, resolvedShape) else Modifier)
-            .border(BorderStroke(0.9.dp, specularBezelBrush), resolvedShape)
+            .border(BorderStroke(0.95.dp, specularBezelBrush), resolvedShape)
     ) {
-        content()
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides adaptiveContentColor
+        ) {
+            content()
+        }
     }
 }
