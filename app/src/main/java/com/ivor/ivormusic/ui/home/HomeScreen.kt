@@ -1,5 +1,6 @@
 package com.ivor.ivormusic.ui.home
 
+import com.ivor.ivormusic.ui.theme.liquidGlassBackdrop
 import com.ivor.ivormusic.ui.theme.recordGlassBackdrop
 
 import android.Manifest
@@ -1836,10 +1837,17 @@ fun HomeScreen(
                 )
             }
         } else if (nonExpressiveNavigationBar) {
+            val stdGlassActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
             NavigationBar(
+                containerColor = if (stdGlassActive) Color.Transparent else androidx.compose.material3.NavigationBarDefaults.containerColor,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
+                    .then(
+                        if (stdGlassActive) {
+                            Modifier.liquidGlassBackdrop(cornerRadius = 0.dp, elevated = true)
+                        } else Modifier
+                    )
                     .navBarScrub(navScrub)
             ) {
                 navTabs.forEach { (index, label, icons) ->
