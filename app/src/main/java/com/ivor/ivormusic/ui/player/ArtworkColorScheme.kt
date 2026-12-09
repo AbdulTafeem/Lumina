@@ -107,8 +107,15 @@ private fun ColorScheme.withArtworkAccents(
     secondarySeed: Color,
     isDark: Boolean
 ): ColorScheme {
+    val bgTint = if (isDark) 0.14f else 0.08f
+    val cardTint = if (isDark) 0.20f else 0.13f
     return if (isDark) {
         copy(
+            background = lerp(background, primarySeed.withTone(0.14f), bgTint),
+            surface = lerp(surface, primarySeed.withTone(0.14f), bgTint),
+            surfaceContainer = lerp(surfaceContainer, primarySeed.withTone(0.20f), cardTint),
+            surfaceContainerHigh = lerp(surfaceContainerHigh, primarySeed.withTone(0.24f), cardTint),
+            surfaceContainerHighest = lerp(surfaceContainerHighest, primarySeed.withTone(0.28f), cardTint),
             primary = primarySeed.withTone(0.80f),
             onPrimary = primarySeed.withTone(0.20f),
             primaryContainer = primarySeed.withTone(0.30f),
@@ -126,6 +133,11 @@ private fun ColorScheme.withArtworkAccents(
         )
     } else {
         copy(
+            background = lerp(background, primarySeed.withTone(0.94f), bgTint),
+            surface = lerp(surface, primarySeed.withTone(0.94f), bgTint),
+            surfaceContainer = lerp(surfaceContainer, primarySeed.withTone(0.90f), cardTint),
+            surfaceContainerHigh = lerp(surfaceContainerHigh, primarySeed.withTone(0.88f), cardTint),
+            surfaceContainerHighest = lerp(surfaceContainerHighest, primarySeed.withTone(0.85f), cardTint),
             primary = primarySeed.withTone(0.40f),
             onPrimary = primarySeed.withTone(0.98f),
             primaryContainer = primarySeed.withTone(0.90f),

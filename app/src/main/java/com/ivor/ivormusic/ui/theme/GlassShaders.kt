@@ -112,8 +112,8 @@ private const val LIQUID_GLASS_AGSL = """
         }
 
         float2 shiftPx = disp * (strength * resolution);
-        float2 coordR = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.48), float2(0.0), resolution);
-        float2 coordG = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.24), float2(0.0), resolution);
+        float2 coordR = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.28), float2(0.0), resolution);
+        float2 coordG = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.14), float2(0.0), resolution);
         float2 coordB = clamp(fragCoord - shiftPx, float2(0.0), resolution);
 
         half4 sampleG = content.eval(coordG);

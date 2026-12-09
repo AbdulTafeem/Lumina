@@ -1,5 +1,7 @@
 package com.ivor.ivormusic.ui.player
 
+import com.ivor.ivormusic.ui.theme.toGlassTokens
+
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -700,14 +702,23 @@ fun ExpandablePlayer(
                     // Local songs carry albumArtUri, YouTube songs only a
                     // thumbnailUrl (Palette samples at 128px, so the normal
                     // -res thumbnail is plenty and never 404s like maxres)
-                    val playerColorScheme = androidx.compose.runtime.key(MaterialTheme.colorScheme) {
+                    val playerColorScheme = androidx.compose.runtime.key(currentSong.id, MaterialTheme.colorScheme) {
                         rememberArtworkColorScheme(
                             enabled = artworkColors,
                             albumArtUri = currentSong.albumArtUri?.toString()
+                                ?: currentSong.highResThumbnailUrl
                                 ?: currentSong.thumbnailUrl,
                             base = MaterialTheme.colorScheme
                         )
                     }
+                    val playerGlassTokens = remember(playerColorScheme, artworkColors) {
+                        playerColorScheme.toGlassTokens(
+                            accentOverride = if (artworkColors) playerColorScheme.primary else null
+                        )
+                    }
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.ivor.ivormusic.ui.theme.LocalGlassTokens provides playerGlassTokens
+                    ) {
                     MaterialTheme(colorScheme = playerColorScheme) {
                     Box(
                         modifier = Modifier
@@ -987,6 +998,7 @@ fun ExpandablePlayer(
                                 onDismiss = { styleWheel.dismiss() }
                             )
                         }
+                    }
                     }
                     }
                 }
