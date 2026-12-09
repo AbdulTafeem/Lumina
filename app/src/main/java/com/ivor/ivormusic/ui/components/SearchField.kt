@@ -1,4 +1,6 @@
 package com.ivor.ivormusic.ui.components
+import com.ivor.ivormusic.ui.theme.LocalGlassQuality
+import com.ivor.ivormusic.ui.theme.LocalGlassTokens
 import com.ivor.ivormusic.ui.theme.toGlassTokens
 import androidx.compose.ui.res.stringResource
 import com.ivor.ivormusic.R
@@ -80,7 +82,8 @@ fun SearchField(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
-    com.ivor.ivormusic.ui.theme.GlassCapsule(tokens = MaterialTheme.colorScheme.toGlassTokens(quality = com.ivor.ivormusic.ui.theme.GlassQuality.OFF),
+    val searchTokens = LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens(quality = LocalGlassQuality.current)
+    com.ivor.ivormusic.ui.theme.GlassCapsule(tokens = searchTokens,
         modifier = modifier.fillMaxWidth(),
     ) {
     Row(

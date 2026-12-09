@@ -51,7 +51,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.ivor.ivormusic.ui.theme.GlassQuality
+import com.ivor.ivormusic.ui.theme.GlassSurface
+import com.ivor.ivormusic.ui.theme.LocalGlassQuality
+import com.ivor.ivormusic.ui.theme.LocalGlassTokens
 import com.ivor.ivormusic.ui.theme.currentWindowLayout
+import com.ivor.ivormusic.ui.theme.toGlassTokens
 
 /**
  * A modal sheet that knows the shape of the window it opens in.
@@ -93,20 +98,7 @@ fun AdaptiveModalSheet(
 ) {
     val layout = currentWindowLayout()
 
-    if (!layout.usesNavigationRail) {
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            modifier = modifier,
-            sheetState = sheetState ?: rememberModalBottomSheetState(),
-            containerColor = containerColor,
-            contentColor = contentColor,
-            tonalElevation = tonalElevation,
-            contentWindowInsets = contentWindowInsets,
-            dragHandle = dragHandle,
-            content = content,
-        )
-        return
-    }
+    val glassQuality = LocalGlassQuality.current; val useGlass = glassQuality != GlassQuality.OFF; val sheetTokens = if (useGlass) { LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens(quality = glassQuality) } else null; if (!layout.usesNavigationRail) { val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp); ModalBottomSheet(onDismissRequest = onDismissRequest, modifier = modifier, sheetState = sheetState ?: rememberModalBottomSheetState(), shape = sheetShape, containerColor = if (useGlass) Color.Transparent else containerColor, contentColor = contentColor, tonalElevation = if (useGlass) 0.dp else tonalElevation, contentWindowInsets = contentWindowInsets, dragHandle = if (useGlass) null else dragHandle) { if (useGlass && sheetTokens != null) { GlassSurface(shape = sheetShape, cornerRadius = 28.dp, tokens = sheetTokens, enableTextScrim = true) { Column(modifier = Modifier.fillMaxSize()) { if (dragHandle != null) { Box(modifier = Modifier.align(Alignment.CenterHorizontally)) { dragHandle() } }; content() } } } else { content() } }; return }
 
     SidePanel(
         onDismissRequest = onDismissRequest,
