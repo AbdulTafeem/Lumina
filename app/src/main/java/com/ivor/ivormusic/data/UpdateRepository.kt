@@ -23,7 +23,7 @@ class UpdateRepository {
     
     /**
      * Check if an update is available.
-     * @param repoPath The GitHub repo path (e.g., "ivorisnoob/TheMusicApp")
+     * @param repoPath The GitHub repo path (e.g., "AbdulTafeem/Veyraq-Releases")
      * @param currentVersion The current app version (e.g., "1.4")
      * @return UpdateResult with update info or current status
      */

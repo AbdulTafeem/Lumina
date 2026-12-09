@@ -298,7 +298,7 @@ private fun Wordmark(palette: CardPalette, u: CardUnits) {
         )
         Spacer(Modifier.width(u.dp(4)))
         Text(
-            text = "Koda",
+            text = "Veyraq",
             color = palette.content.copy(alpha = 0.62f),
             fontSize = u.sp(11.5f),
             lineHeight = 1.2.em,
