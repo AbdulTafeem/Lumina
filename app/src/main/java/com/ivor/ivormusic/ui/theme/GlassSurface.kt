@@ -248,8 +248,8 @@ fun GlassSurface(
 
     val liquidGlassBodyBrush = remember(activeTokens, hasBackdrop) {
         val isDarkGlass = activeTokens.tintColor.luminance() < 0.35f
-        val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkGlass) 0.08f else 0.22f
-        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.42f else 0.84f
+        val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkGlass) 0.16f else 0.30f
+        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.14f else 0.72f
         Brush.verticalGradient(
             0.0f to Color.White.copy(alpha = topAlpha),
             0.24f to activeTokens.tintColor.copy(alpha = bodyAlpha),

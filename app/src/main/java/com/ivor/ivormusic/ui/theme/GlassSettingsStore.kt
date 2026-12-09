@@ -21,19 +21,14 @@ object GlassSettingsStore {
     private const val KEY_BEND = "optics_bend"
     private const val KEY_SPECULAR = "optics_specular"
 
-    fun getQuality(context: Context): GlassQuality {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return GlassQuality.fromValue(prefs.getInt(KEY_QUALITY, GlassQuality.FULL.storageValue))
-    }
+    fun getQuality(context: Context): GlassQuality = GlassQuality.FULL
 
     fun setQuality(context: Context, quality: GlassQuality) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putInt(KEY_QUALITY, quality.storageValue).apply()
     }
 
-    fun isReduceGlass(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_REDUCE_GLASS, false)
+    fun isReduceGlass(context: Context): Boolean = false
 
     fun setReduceGlass(context: Context, reduce: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -42,7 +37,7 @@ object GlassSettingsStore {
 
     fun applyStoredOptics(context: Context, base: GlassTokens): GlassTokens {
         val p = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val reduce = p.getBoolean(KEY_REDUCE_GLASS, base.reduceGlass)
+        val reduce = false
         val quality = getQuality(context)
         return base.copy(
             quality = quality,

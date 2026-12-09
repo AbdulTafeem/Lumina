@@ -36,25 +36,25 @@ data class GlassTokens(
     val scrimColor: Color,
     val outerRadius: Dp = 26.dp,
     val innerRadius: Dp = 18.dp,
-    val blurRadius: Dp = 24.dp,
+    val blurRadius: Dp = 12.dp,
     // Tuned optical glass defaults for crisp edge refraction, chromatic dispersion, and specular rim
-    val strength: Float = 0.085f,
-    val depth: Float = 0.58f,
-    val curvature: Float = 0.72f,
-    val dispersion: Float = 0.72f,
-    val bend: Float = 0.34f,
-    val bendWidth: Float = 0.22f,
-    val frost: Float = 0.62f,
-    val brightness: Float = 0.06f,
-    val specular: Float = 1.25f,
+    val strength: Float = 0.135f,
+    val depth: Float = 0.64f,
+    val curvature: Float = 0.82f,
+    val dispersion: Float = 1.35f,
+    val bend: Float = 0.52f,
+    val bendWidth: Float = 0.26f,
+    val frost: Float = 0.38f,
+    val brightness: Float = 0.04f,
+    val specular: Float = 1.45f,
     val sheenAngle: Float = 45f,
-    val sheen: Float = 0.44f,
+    val sheen: Float = 0.58f,
     val sheenWidth: Float = 3.5f,
     val sheenFalloff: Float = 1.4f,
-    val glow: Float = 0.18f,
+    val glow: Float = 0.24f,
     val glowSpread: Float = 0.85f,
     val glowFalloff: Float = 0.65f,
-    val saturate: Float = 1.18f,
+    val saturate: Float = 1.38f,
     val splay: Float = 0.22f,
     val quality: GlassQuality = GlassQuality.FULL,
     val reduceGlass: Boolean = false,
@@ -72,19 +72,19 @@ fun ColorScheme.toGlassTokens(
 ): GlassTokens {
     val neutralGlass = if (isLight) Color(0xFFF7F8FC) else Color(0xFF16171B)
     val base = accentOverride ?: neutralGlass
-    val effectiveFrost = if (reduceGlass || quality != GlassQuality.FULL) 0.42f else 0.68f
+    val effectiveFrost = 0.38f
     return GlassTokens(
         tintColor = if (accentOverride != null) {
             lerp(neutralGlass, accentOverride, if (isLight) 0.18f else 0.26f)
-                .copy(alpha = if (isLight) 0.64f else 0.62f)
+                .copy(alpha = if (isLight) 0.24f else 0.22f)
         } else {
-            base.copy(alpha = if (isLight) 0.64f else 0.62f)
+            base.copy(alpha = if (isLight) 0.24f else 0.22f)
         },
-        rimHighlight = if (isLight) Color.White.copy(alpha = 0.94f) else Color.White.copy(alpha = 0.32f),
+        rimHighlight = if (isLight) Color.White.copy(alpha = 0.96f) else Color.White.copy(alpha = 0.58f),
         rimShadow = if (isLight) Color.Black.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.35f),
         innerGlow = if (accentOverride != null) accentOverride.copy(alpha = 0.16f) else Color.White.copy(alpha = if (isLight) 0.16f else 0.06f),
-        scrimColor = neutralGlass.copy(alpha = if (isLight) 0.38f else 0.36f),
-        blurRadius = if (reduceGlass) 14.dp else 24.dp,
+        scrimColor = neutralGlass.copy(alpha = if (isLight) 0.14f else 0.16f),
+        blurRadius = 12.dp,
         frost = effectiveFrost,
         brightness = if (isLight) 0.05f else 0.03f,
         quality = quality,

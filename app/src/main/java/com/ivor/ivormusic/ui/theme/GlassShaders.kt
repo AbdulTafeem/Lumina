@@ -112,8 +112,8 @@ private const val LIQUID_GLASS_AGSL = """
         }
 
         float2 shiftPx = disp * (strength * resolution);
-        float2 coordR = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.22), float2(0.0), resolution);
-        float2 coordG = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.11), float2(0.0), resolution);
+        float2 coordR = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.48), float2(0.0), resolution);
+        float2 coordG = clamp(fragCoord - shiftPx * (1.0 + dispersion * 0.24), float2(0.0), resolution);
         float2 coordB = clamp(fragCoord - shiftPx, float2(0.0), resolution);
 
         half4 sampleG = content.eval(coordG);
@@ -139,10 +139,10 @@ private const val LIQUID_GLASS_AGSL = """
         float touchGlow = 1.0 - clamp(touchDist / max(max(resolution.x, resolution.y) * 0.55, 1.0), 0.0, 1.0);
         spec = clamp((spec + 0.12 * touchGlow * (1.0 - smoothstep(-24.0, 0.0, sdf))) * specular, 0.0, 1.0);
 
-        col = mix(col, tintColor.rgb, tintColor.a * 0.42);
+        col = mix(col, tintColor.rgb, tintColor.a * 0.24);
         if (brightness > 0.0) { col = mix(col, half3(1.0), clamp(brightness, 0.0, 1.0)); }
         else if (brightness < 0.0) { col = mix(col, half3(0.0), clamp(-brightness, 0.0, 1.0)); }
-        col += rimColor.rgb * (spec * 0.498);
+        col += rimColor.rgb * (spec * 0.64);
 
         half3 backdrop = content.eval(fragCoord).rgb;
         return half4(mix(backdrop, col, coverage), sampleG.a);
