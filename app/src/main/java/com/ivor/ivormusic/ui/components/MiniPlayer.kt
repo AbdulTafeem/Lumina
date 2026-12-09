@@ -129,7 +129,8 @@ fun MiniPlayerContent(
     val playerHaptics = rememberPlayerHaptics()
     // What sits on the pill. It follows the pill's own colour: the container
     // is painted by ExpandablePlayer from the same setting.
-    val contentColor = if (customization.color == MiniPlayerColor.NEUTRAL) {
+    val isGlassActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+    val contentColor = if (isGlassActive || customization.color == MiniPlayerColor.NEUTRAL) {
         MaterialTheme.colorScheme.onSurface
     } else {
         MaterialTheme.colorScheme.onPrimaryContainer
