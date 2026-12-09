@@ -143,10 +143,7 @@ fun Modifier.liquidGlassBackdrop(
     val localLayer = rememberGraphicsLayer()
     var rootOffset by remember { mutableStateOf(Offset.Zero) }
     val useAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && tokens.quality == GlassQuality.FULL && !tokens.reduceGlass
-    val dynamicSheenAngle by rememberGlassTiltAngle(
-        baseAngle = tokens.sheenAngle,
-        enabled = useAgsl && !tokens.reduceMotion
-    )
+    val dynamicSheenAngle = tokens.sheenAngle
     val lensShader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         remember { runCatching { createLiquidGlassShader() }.getOrNull() }
     } else null
@@ -159,7 +156,7 @@ fun Modifier.liquidGlassBackdrop(
         .drawWithContent {
             val w = size.width
             val h = size.height
-            if (w > 1f && h > 1f && !activeRecordingBackdropLayers.contains(backdropLayer) && !activeRecordingBackdropLayers.contains(localLayer)) {
+            if (false && w > 1f && h > 1f && !activeRecordingBackdropLayers.contains(backdropLayer) && !activeRecordingBackdropLayers.contains(localLayer)) {
                 val recorded = runCatching {
                     activeRecordingBackdropLayers.add(localLayer)
                     try {
@@ -246,16 +243,19 @@ fun GlassSurface(
     val currentBackdrop = LocalGlassBackdropLayer.current
     val hasBackdrop = currentBackdrop != null && currentBackdrop !== LocalRecordedBackdropLayer.current
 
-    val specularBezelBrush = remember(activeTokens) {
-        Brush.linearGradient(
-            0.0f to activeTokens.rimHighlight,
-            0.40f to activeTokens.rimHighlight.copy(alpha = activeTokens.rimHighlight.alpha * 0.45f),
-            0.75f to activeTokens.innerGlow,
-            1.0f to activeTokens.rimShadow.copy(alpha = 0.30f)
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val specularBezelBrush = remember(activeTokens, isDarkTheme) {
+        val topRim = if (isDarkTheme) Color.White.copy(alpha = 0.48f) else Color.White.copy(alpha = 0.92f)
+        val midRim = if (isDarkTheme) activeTokens.rimHighlight.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.45f)
+        val bottomRim = if (isDarkTheme) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.14f)
+        Brush.verticalGradient(
+            0.0f to topRim,
+            0.35f to midRim,
+            0.75f to activeTokens.innerGlow.copy(alpha = 0.18f),
+            1.0f to bottomRim
         )
     }
 
-    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val adaptiveContentColor = MaterialTheme.colorScheme.onSurface
     val liquidGlassBodyBrush = remember(activeTokens, hasBackdrop, isDarkTheme) {
         val topAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.0f else if (isDarkTheme) 0.11f else 0.28f
@@ -264,7 +264,7 @@ fun GlassSurface(
         } else {
             androidx.compose.ui.graphics.lerp(Color.White, activeTokens.tintColor.copy(alpha = 1f), 0.18f)
         }
-        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (hasBackdrop) 0.16f else 0.68f
+        val bodyAlpha = if (activeTokens.quality == GlassQuality.OFF) 0.98f else if (isDarkTheme) 0.80f else 0.86f
         Brush.verticalGradient(
             0.0f to Color.White.copy(alpha = topAlpha),
             0.22f to baseBody.copy(alpha = bodyAlpha),
@@ -278,7 +278,18 @@ fun GlassSurface(
             .liquidGlassBackdrop(tokens = activeTokens, cornerRadius = resolvedRadius, touchOffset = touchOffset)
             .background(liquidGlassBodyBrush, resolvedShape)
             .then(if (enableTextScrim) Modifier.background(activeTokens.scrimColor, resolvedShape) else Modifier)
-            .border(BorderStroke(0.95.dp, specularBezelBrush), resolvedShape)
+            .drawWithContent {
+                drawContent()
+                val glossAlpha = if (isDarkTheme) 0.14f else 0.34f
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0.0f to Color.White.copy(alpha = glossAlpha),
+                        0.42f to Color.Transparent,
+                        1.0f to Color.Black.copy(alpha = if (isDarkTheme) 0.18f else 0.04f)
+                    )
+                )
+            }
+            .border(BorderStroke(1.15.dp, specularBezelBrush), resolvedShape)
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.material3.LocalContentColor provides adaptiveContentColor

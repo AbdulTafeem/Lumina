@@ -805,7 +805,7 @@
     <string name="ob_continue">Continue</string>
     <string name="ob_start_listening">Enter Veyraq</string>
     <string name="ob_welcome_title">Sound, refracted.</string>
-    <string name="ob_welcome_body">Welcome to Veyraq â€” where streaming, local tracks, and ambient Liquid Glass design come together. Set up your space in seconds.</string>
+    <string name="ob_welcome_body">Welcome to Veyraq — where streaming, local tracks, and ambient Liquid Glass design come together. Set up your space in seconds.</string>
     <string name="ob_feat_stream_title">Seamless streaming</string>
     <string name="ob_feat_stream_sub">Millions of songs, mixes, and music videos on demand</string>
     <string name="ob_feat_local_title">Offline &amp; local audio</string>
@@ -817,7 +817,7 @@
     <string name="ob_scan_device_audio">Include device audio</string>
     <string name="ob_scan_device_audio_sub">Surface local tracks in Home, Search, and Library</string>
     <string name="ob_music_access">Audio library permission</string>
-    <string name="ob_audio_access_allowed">Permission granted â€” Veyraq can index your local tracks.</string>
+    <string name="ob_audio_access_allowed">Permission granted — Veyraq can index your local tracks.</string>
     <string name="ob_audio_access_needed">Required so Veyraq can discover music files on this device.</string>
     <string name="ob_allow">Allow</string>
     <string name="ob_hint_only_audio">Veyraq only scans audio folders locally. Your files never leave your device.</string>
@@ -826,7 +826,7 @@
     <string name="ob_account_connected">Account connected</string>
     <string name="ob_not_connected">Not connected</string>
     <string name="ob_recs_ready">Your playlists and personalized mixes are ready.</string>
-    <string name="ob_optional_sign_in_later">Optional â€” you can connect anytime from Settings.</string>
+    <string name="ob_optional_sign_in_later">Optional — you can connect anytime from Settings.</string>
     <string name="ob_hint_session_secure">Your credentials stay encrypted locally on this device.</string>
     <string name="ob_page_video_mode">Music &amp; video</string>
     <string name="ob_page_video_mode_body">Switch effortlessly between pure audio and an integrated video feed with floating picture-in-picture.</string>
@@ -837,7 +837,7 @@
     <string name="ob_shorts_sub">Show a Home shelf and use the vertical swipe player</string>
     <string name="ob_shorts_warning">Endless short-form feeds are designed to keep you scrolling. With Shorts off, they stay out of Home and open in the standard video player elsewhere.</string>
     <string name="ob_page_look_and_feel">Style &amp; atmosphere</string>
-    <string name="ob_look_and_feel_body">Tailor Veyraqâ€™s theme, ambient artwork glow, home layout, and now-playing deck to match your taste.</string>
+    <string name="ob_look_and_feel_body">Tailor Veyraq’s theme, ambient artwork glow, home layout, and now-playing deck to match your taste.</string>
     <string name="theme_system">System</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>

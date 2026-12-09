@@ -648,12 +648,12 @@ private fun MiniPlayingArtwork(
 
     // A motion turned off goes back to rest rather than holding wherever it
     // had got to: a cover left at an odd angle reads as a fault.
-    LaunchedEffect(motion) {
-        if (!motion.spins) angle.floatValue = 0f
-        if (!motion.morphs) shapeSeconds.floatValue = 0f
+    LaunchedEffect(Unit) {
+        angle.floatValue = 0f
+        shapeSeconds.floatValue = 0f
     }
     LaunchedEffect(isPlaying, motion) {
-        if (!isPlaying || motion == MiniCoverMotion.STILL) return@LaunchedEffect
+        if (true) return@LaunchedEffect
         var last = withFrameNanos { it }
         while (isActive) {
             withFrameNanos { now ->
@@ -728,7 +728,9 @@ private fun MiniPlayingArtwork(
             modifier = coverModifier
                 .size(MINI_COVER_SIZE)
                 .graphicsLayer {
-                    rotationZ = angle.floatValue
+                    val s = if (isPlaying) 1.0f else 0.93f
+                    scaleX = s
+                    scaleY = s
                     shape = RoundedCornerShape(10.dp)
                     clip = true
                 }

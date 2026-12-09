@@ -79,7 +79,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -791,20 +793,49 @@ internal fun EditorialCircleButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    val interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val liquidScaleX by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isPressed) 1.10f else 1.0f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.48f, stiffness = 420f),
+        label = "liquidScaleX"
+    )
+    val liquidScaleY by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isPressed) 0.90f else 1.0f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.48f, stiffness = 420f),
+        label = "liquidScaleY"
+    )
+    val isLightField = field.luminance() > 0.45f
+    val glassFill = when {
+        accent != Color.Transparent -> accent.copy(alpha = 0.85f)
+        isLightField -> Color.White.copy(alpha = 0.82f)
+        else -> Color(0xFF181A20).copy(alpha = 0.76f)
+    }
+    val iconInk = when {
+        accent != Color.Transparent -> if (accent.luminance() > 0.45f) Color(0xFF121316) else Color.White
+        isLightField -> Color(0xFF121316)
+        else -> Color.White
+    }
     com.ivor.ivormusic.ui.theme.GlassSurface(
         shape = CircleShape,
         cornerRadius = size / 2f,
-        tintColor = if (accent == Color.Transparent) null else accent.copy(alpha = 0.72f),
-        accentColor = if (accent == Color.Transparent) field else accent,
-        modifier = Modifier.size(size)
+        tintColor = glassFill,
+        accentColor = if (accent == Color.Transparent) iconInk else accent,
+        modifier = Modifier
+            .size(size)
+            .graphicsLayer {
+                scaleX = liquidScaleX
+                scaleY = liquidScaleY
+            }
     ) {
         IconButton(
             onClick = onClick,
             enabled = enabled,
+            interactionSource = interactionSource,
             modifier = Modifier.fillMaxSize()
         ) {
             androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.material3.LocalContentColor provides field
+                androidx.compose.material3.LocalContentColor provides iconInk
             ) {
                 content()
             }

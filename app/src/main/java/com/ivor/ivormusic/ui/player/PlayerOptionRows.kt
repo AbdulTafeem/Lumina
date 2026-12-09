@@ -72,16 +72,11 @@ import com.ivor.ivormusic.ui.components.SongArtwork
  */
 @Composable
 internal fun OptionGroup(content: @Composable ColumnScope.() -> Unit) {
-    com.ivor.ivormusic.ui.theme.GlassSurface(
+    com.ivor.ivormusic.ui.components.SegmentedColumn(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 22.dp,
-        enableTextScrim = true
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            content = content
-        )
-    }
+        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.74f),
+        content = content
+    )
 }
 
 @Composable

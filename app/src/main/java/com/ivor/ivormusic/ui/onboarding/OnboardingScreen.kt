@@ -418,7 +418,7 @@ private fun WelcomePage() {
         Spacer(modifier = Modifier.height(8.dp))
 
         MorphingHero(icon = Icons.Rounded.GraphicEq)
-        Box(modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), CircleShape).padding(horizontal = 14.dp, vertical = 5.dp)) { Text("VEYRAQ â€¢ LIQUID GLASS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
+        Box(modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), CircleShape).padding(horizontal = 14.dp, vertical = 5.dp)) { Text("VEYRAQ • LIQUID GLASS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

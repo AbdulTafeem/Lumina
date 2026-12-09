@@ -204,9 +204,9 @@ fun GlassNavBar(
         if (searchTab != null && tabs.size > 2) tabs.filterNot { it.index == 1 } else tabs
     }
     val homeTab = primaryTabs.firstOrNull()
-    val rawCollapsed = collapseFraction().coerceIn(0f, 1f)
+    val rawCollapsed by remember(collapseFraction) { androidx.compose.runtime.derivedStateOf<Float> { collapseFraction().coerceIn(0f, 1f) } }
     val collapsed by animateFloatAsState(
-        targetValue = rawCollapsed,
+        targetValue = if (rawCollapsed > 0.35f) 1f else 0f,
         animationSpec = if (activeTokens.reduceMotion) snap() else spring(
             dampingRatio = 0.82f,
             stiffness = Spring.StiffnessMediumLow

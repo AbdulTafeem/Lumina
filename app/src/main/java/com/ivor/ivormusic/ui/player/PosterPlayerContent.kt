@@ -529,6 +529,7 @@ fun PosterPlayerSheetContent(
                                         ) {
                                             Icon(
                                                 Icons.Default.SkipPrevious, "Previous",
+                                                tint = Color.White,
                                                 modifier = Modifier.size(30.dp)
                                             )
                                         }
@@ -557,6 +558,7 @@ fun PosterPlayerSheetContent(
                                                     if (isPlaying) Icons.Rounded.Pause
                                                     else Icons.Rounded.PlayArrow,
                                                     if (isPlaying) "Pause" else "Play",
+                                                    tint = scrim,
                                                     modifier = Modifier.size(34.dp)
                                                 )
                                             }
@@ -573,6 +575,7 @@ fun PosterPlayerSheetContent(
                                         ) {
                                             Icon(
                                                 Icons.Default.SkipNext, "Next",
+                                                tint = Color.White,
                                                 modifier = Modifier.size(30.dp)
                                             )
                                         }
