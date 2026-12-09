@@ -72,17 +72,22 @@ import com.ivor.ivormusic.ui.components.SongArtwork
  */
 @Composable
 internal fun OptionGroup(content: @Composable ColumnScope.() -> Unit) {
-    com.ivor.ivormusic.ui.components.SegmentedColumn(
+    com.ivor.ivormusic.ui.theme.GlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
-        content = content
-    )
+        cornerRadius = 22.dp,
+        enableTextScrim = true
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            content = content
+        )
+    }
 }
 
 @Composable
 internal fun OptionRowDivider() {
     // The segment gaps separate rows inside a group.
-    if (com.ivor.ivormusic.ui.components.LocalInSegmentedColumn.current) return
+    // Always draw crisp hairline divider inside GlassSurface OptionGroup
     HorizontalDivider(
         // Indented past the icon column, so the divider separates the labels
         // rather than cutting the row in half.

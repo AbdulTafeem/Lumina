@@ -295,26 +295,28 @@ fun GlassNavBar(
                     modifier = Modifier
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                         .pointerInput(Unit) {
-                            detectTapGestures(
-                                onPress = { offset ->
-                                    touchOffset = offset
-                                    isNavPressed = true
-                                    tryAwaitRelease()
-                                    isNavPressed = false
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull()
+                                    if (change != null) {
+                                        touchOffset = change.position
+                                        isNavPressed = change.pressed
+                                    }
                                 }
-                            )
+                            }
                         },
                     contentAlignment = Alignment.CenterStart
                 ) {
-                    // Spring-sliding liquid glass selection bubble
+                    // Spring-sliding iOS 27 Liquid Glass selection droplet lens
                     if (bubbleW > 1f && bubbleAlpha > 0.01f) {
                         val bubbleWidthDp = with(density) { bubbleW.toDp() }
-                        val isLightGlass = activeTokens.tintColor.luminance() > 0.45f
-                        val bubbleBrush = remember(scheme.primary, isLightGlass) {
+                        val isLightTheme = scheme.background.luminance() > 0.5f
+                        val bubbleBrush = remember(scheme.primary, isLightTheme) {
                             Brush.verticalGradient(
-                                0.0f to Color.White.copy(alpha = if (isLightGlass) 0.55f else 0.22f),
-                                0.35f to scheme.primary.copy(alpha = if (isLightGlass) 0.20f else 0.26f),
-                                1.0f to scheme.primary.copy(alpha = if (isLightGlass) 0.14f else 0.18f)
+                                0.0f to Color.White.copy(alpha = if (isLightTheme) 0.78f else 0.24f),
+                                0.38f to scheme.primary.copy(alpha = if (isLightTheme) 0.18f else 0.28f),
+                                1.0f to scheme.primary.copy(alpha = if (isLightTheme) 0.12f else 0.20f)
                             )
                         }
                         Box(
@@ -326,11 +328,11 @@ fun GlassNavBar(
                                 .clip(CircleShape)
                                 .background(bubbleBrush)
                                 .border(
-                                    width = 0.85.dp,
+                                    width = 1.dp,
                                     brush = Brush.verticalGradient(
                                         listOf(
-                                            Color.White.copy(alpha = if (isLightGlass) 0.85f else 0.36f),
-                                            scheme.primary.copy(alpha = 0.28f)
+                                            Color.White.copy(alpha = if (isLightTheme) 0.96f else 0.48f),
+                                            scheme.primary.copy(alpha = 0.32f)
                                         )
                                     ),
                                     shape = CircleShape
@@ -345,9 +347,14 @@ fun GlassNavBar(
                         primaryTabs.forEach { tab ->
                             val selected = tab.index == selectedIndex
                             val contentTint by animateColorAsState(
-                                targetValue = if (selected) scheme.primary else scheme.onSurfaceVariant,
+                                targetValue = if (selected) scheme.primary else scheme.onSurface.copy(alpha = 0.88f),
                                 animationSpec = tween(180),
                                 label = "navContentTint"
+                            )
+                            val iconScale by animateFloatAsState(
+                                targetValue = if (selected) 1.06f else 1.0f,
+                                animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
+                                label = "navIconScale"
                             )
                             Row(
                                 modifier = Modifier
@@ -365,21 +372,23 @@ fun GlassNavBar(
                                         if (!selected) haptics.confirm()
                                         onSelectTab(tab.index)
                                     }
-                                    .padding(horizontal = if (showLabels && selected && collapsed < 0.35f) 16.dp else 14.dp),
+                                    .padding(horizontal = if (showLabels && collapsed < 0.35f) 15.dp else 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
                                 Icon(
                                     imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                                     contentDescription = tab.label,
                                     tint = contentTint,
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .graphicsLayer { scaleX = iconScale; scaleY = iconScale }
                                 )
-                                if (showLabels && selected && collapsed < 0.35f) {
+                                if (showLabels && collapsed < 0.35f) {
                                     Text(
                                         text = tab.label,
                                         style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                                         color = contentTint,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
