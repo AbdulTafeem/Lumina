@@ -36,15 +36,15 @@ data class GlassTokens(
     val scrimColor: Color,
     val outerRadius: Dp = 26.dp,
     val innerRadius: Dp = 18.dp,
-    val blurRadius: Dp = 12.dp,
+    val blurRadius: Dp = 16.dp,
     // Tuned optical glass defaults for crisp edge refraction, chromatic dispersion, and specular rim
-    val strength: Float = 0.11f,
+    val strength: Float = 0.075f,
     val depth: Float = 0.64f,
     val curvature: Float = 0.82f,
-    val dispersion: Float = 1.05f,
+    val dispersion: Float = 0.42f,
     val bend: Float = 0.52f,
     val bendWidth: Float = 0.26f,
-    val frost: Float = 0.38f,
+    val frost: Float = 0.48f,
     val brightness: Float = 0.04f,
     val specular: Float = 1.45f,
     val sheenAngle: Float = 45f,
@@ -54,7 +54,7 @@ data class GlassTokens(
     val glow: Float = 0.24f,
     val glowSpread: Float = 0.85f,
     val glowFalloff: Float = 0.65f,
-    val saturate: Float = 1.26f,
+    val saturate: Float = 1.18f,
     val splay: Float = 0.22f,
     val quality: GlassQuality = GlassQuality.FULL,
     val reduceGlass: Boolean = false,
@@ -72,7 +72,7 @@ fun ColorScheme.toGlassTokens(
 ): GlassTokens {
     val neutralGlass = if (isLight) Color(0xFFF7F8FC) else Color(0xFF16171B)
     val base = accentOverride ?: neutralGlass
-    val effectiveFrost = 0.38f
+    val effectiveFrost = 0.48f
     return GlassTokens(
         tintColor = if (accentOverride != null) {
             lerp(neutralGlass, accentOverride, if (isLight) 0.18f else 0.26f)
@@ -84,7 +84,7 @@ fun ColorScheme.toGlassTokens(
         rimShadow = if (isLight) Color.Black.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.35f),
         innerGlow = if (accentOverride != null) accentOverride.copy(alpha = 0.16f) else Color.White.copy(alpha = if (isLight) 0.16f else 0.06f),
         scrimColor = neutralGlass.copy(alpha = if (isLight) 0.14f else 0.16f),
-        blurRadius = 12.dp,
+        blurRadius = 16.dp,
         frost = effectiveFrost,
         brightness = if (isLight) 0.05f else 0.03f,
         quality = quality,

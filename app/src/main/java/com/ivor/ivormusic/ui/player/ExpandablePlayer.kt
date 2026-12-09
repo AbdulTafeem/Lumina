@@ -765,6 +765,7 @@ fun ExpandablePlayer(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .then(if (styleWheel.isOpen) Modifier.blur(20.dp) else Modifier)
+                                .padding(top = if (expKittyActive) 22.dp else 0.dp)
                         ) {
                         // Any artwork can host the wheel's hold gesture
                         // through this local, without per-style plumbing.

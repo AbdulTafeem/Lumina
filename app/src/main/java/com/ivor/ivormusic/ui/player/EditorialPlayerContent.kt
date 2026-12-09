@@ -791,17 +791,24 @@ internal fun EditorialCircleButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    FilledIconButton(
-        onClick = onClick,
-        enabled = enabled,
+    com.ivor.ivormusic.ui.theme.GlassSurface(
         shape = CircleShape,
-        colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = accent,
-            contentColor = field
-        ),
+        cornerRadius = size / 2f,
+        tintColor = if (accent == Color.Transparent) null else accent.copy(alpha = 0.72f),
+        accentColor = if (accent == Color.Transparent) field else accent,
         modifier = Modifier.size(size)
     ) {
-        content()
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides field
+            ) {
+                content()
+            }
+        }
     }
 }
 
