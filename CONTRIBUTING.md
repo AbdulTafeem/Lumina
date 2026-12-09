@@ -1,6 +1,6 @@
-# Contributing to Koda
+# Contributing to Veyraq
 
-Thank you for your interest in **Koda**.
+Thank you for your interest in **Veyraq**.
 
 > **Pull requests are open again, and they go to the `beta` branch, not `main`.** `beta` is where new work lands and what beta testers get builds from; `main` only moves when a tested `beta` is released. See [Pull Requests](#3-pull-requests) below.
 
@@ -33,11 +33,11 @@ Changelog:
 - Fixed the queue scrolling back to the top after you move a song.
 ```
 
-A pull request from a fork does not get a CI build on its own; that is deliberate, because building it means running the fork's Gradle build with the project's runners. A maintainer builds it when reviewing. Once it is merged into `beta`, a signed build goes to the beta testers in the [Telegram chat](https://t.me/ivorisnoob_chat).
+A pull request from a fork does not get a CI build on its own; that is deliberate, because building it means running the fork's Gradle build with the project's runners. A maintainer builds it when reviewing. Once it is merged into `beta`, a signed build goes to the beta testers in the [Telegram chat](https://github.com/AbdulTafeem/Lumina/issues).
 
 ## Development Setup
 
-1. **Clone the repo**: `git clone https://github.com/Ivorisnoob/Koda.git`
+1. **Clone the repo**: `git clone https://github.com/AbdulTafeem/Lumina.git`
 2. **Open in Android Studio**: Use the latest stable version of Android Studio (Ladybug or newer).
 3. **Sync Gradle**: Let the dependencies download.
 4. **Run**: You're ready to start building!
@@ -46,4 +46,4 @@ A pull request from a fork does not get a CI build on its own; that is deliberat
 This project and everyone participating in it is governed by the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). By participating, you are expected to uphold this code.
 
 ## License
-By contributing, you agree that your contributions will be licensed under the project's **GNU General Public License v3.0 (GPL-3.0)**, the same license as the rest of Koda. See [LICENSE](LICENSE) for the full text.
+By contributing, you agree that your contributions will be licensed under the project's **GNU General Public License v3.0 (GPL-3.0)**, the same license as the rest of Veyraq. See [LICENSE](LICENSE) for the full text.
