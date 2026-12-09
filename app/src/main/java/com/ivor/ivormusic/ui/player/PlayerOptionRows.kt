@@ -74,7 +74,7 @@ import com.ivor.ivormusic.ui.components.SongArtwork
 internal fun OptionGroup(content: @Composable ColumnScope.() -> Unit) {
     com.ivor.ivormusic.ui.components.SegmentedColumn(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
         content = content
     )
 }
@@ -129,7 +129,7 @@ internal fun OptionRow(
             .fillMaxWidth()
             // A minimum rather than a fixed height: the labels grow with the
             // user's font scale instead of being cut off by a literal.
-            .heightIn(min = 56.dp)
+            .heightIn(min = 50.dp)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -226,7 +226,7 @@ internal fun OptionTile(
     val container by animateColorAsState(
         targetValue = when {
             selected -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.52f)
         },
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "optionTileContainer"
@@ -240,7 +240,7 @@ internal fun OptionTile(
 
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 86.dp),
+        modifier = modifier.heightIn(min = 74.dp),
         enabled = enabled,
         shape = RoundedCornerShape(corner),
         color = container,
