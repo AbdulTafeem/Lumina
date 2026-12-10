@@ -1842,9 +1842,8 @@ fun HomeScreen(
         } else if (nonExpressiveNavigationBar) {
             val stdGlassActive = com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
             val stdScheme = MaterialTheme.colorScheme
-            val stdGlassAlpha = remember(stdScheme) {
-                computeNavGlassTintAlpha(stdScheme)
-            }
+            val stdBaseTokens = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current ?: stdScheme.toGlassTokens()
+            val stdGlassAlpha = stdBaseTokens.navTintAlpha
             NavigationBar(
                 containerColor = if (stdGlassActive) stdScheme.surfaceContainerHigh.copy(alpha = stdGlassAlpha) else androidx.compose.material3.NavigationBarDefaults.containerColor,
                 modifier = Modifier
@@ -1853,11 +1852,17 @@ fun HomeScreen(
                     .then(
                         if (stdGlassActive) {
                             Modifier
-                                .liquidGlassBackdrop(tokens = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current ?: stdScheme.toGlassTokens(), cornerRadius = 0.dp)
+                                .liquidGlassBackdrop(
+                                    tokens = stdBaseTokens.copy(
+                                        brightness = -0.03f,
+                                        saturate = 1.06f
+                                    ),
+                                    cornerRadius = 0.dp
+                                )
                                 .drawWithContent {
                                     drawContent()
                                     drawLine(
-                                        color = stdScheme.onSurface.copy(alpha = 0.22f),
+                                        color = stdScheme.onSurface.copy(alpha = 0.24f),
                                         start = androidx.compose.ui.geometry.Offset(0f, 0.5.dp.toPx()),
                                         end = androidx.compose.ui.geometry.Offset(size.width, 0.5.dp.toPx()),
                                         strokeWidth = 1.dp.toPx()
@@ -1908,13 +1913,22 @@ fun HomeScreen(
             val glassNavActive = com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
             val scheme = MaterialTheme.colorScheme
             val baseGlassTokens = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current ?: scheme.toGlassTokens()
-            val adaptiveGlassAlpha = remember(scheme, baseGlassTokens.reduceGlass) {
-                computeNavGlassTintAlpha(scheme, reduceGlass = baseGlassTokens.reduceGlass)
+            val glassTintAlpha = baseGlassTokens.navTintAlpha
+            val labelsVisibleInBar = homeNavigation.tabLabels != com.ivor.ivormusic.data.NavTabLabels.NEVER
+            val glyphScrimAlpha = remember(scheme, labelsVisibleInBar, baseGlassTokens.navGlyphScrimAlpha) {
+                computeNavGlyphScrimAlpha(
+                    scheme = scheme,
+                    baseGlassAlpha = glassTintAlpha,
+                    labelsVisible = labelsVisibleInBar,
+                    fallbackAlpha = baseGlassTokens.navGlyphScrimAlpha
+                )
             }
-            val navGlassTokens = remember(baseGlassTokens, scheme, adaptiveGlassAlpha) {
+            val navGlassTokens = remember(baseGlassTokens, scheme, glassTintAlpha) {
                 baseGlassTokens.copy(
-                    tintColor = scheme.surfaceContainerHigh.copy(alpha = adaptiveGlassAlpha),
-                    scrimColor = scheme.surfaceContainerHigh.copy(alpha = (adaptiveGlassAlpha * 0.62f).coerceIn(0.32f, 0.72f)),
+                    tintColor = scheme.surfaceContainerHigh.copy(alpha = glassTintAlpha),
+                    scrimColor = Color.Transparent,
+                    brightness = if (scheme.background.luminance() > 0.5f) -0.04f else -0.03f,
+                    saturate = 1.06f,
                     rimHighlight = scheme.onSurface.copy(alpha = if (scheme.background.luminance() > 0.5f) 0.34f else 0.44f),
                     rimShadow = scheme.scrim.copy(alpha = 0.28f),
                     innerGlow = scheme.primary.copy(alpha = 0.14f)
@@ -1960,9 +1974,9 @@ fun HomeScreen(
                     )
                     .background(
                         brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0.0f to scheme.surfaceContainerHighest.copy(alpha = (adaptiveGlassAlpha + 0.06f).coerceAtMost(0.94f)),
-                            0.45f to scheme.surfaceContainerHigh.copy(alpha = adaptiveGlassAlpha),
-                            1.0f to scheme.surfaceContainer.copy(alpha = (adaptiveGlassAlpha + 0.05f).coerceAtMost(0.94f))
+                            0.0f to scheme.surfaceContainerHighest.copy(alpha = (glassTintAlpha + 0.06f).coerceAtMost(0.62f)),
+                            0.5f to scheme.surfaceContainerHigh.copy(alpha = glassTintAlpha),
+                            1.0f to scheme.surfaceContainer.copy(alpha = (glassTintAlpha + 0.04f).coerceAtMost(0.60f))
                         ),
                         shape = CircleShape
                     )
@@ -1999,6 +2013,11 @@ fun HomeScreen(
                         navTabs.forEach { (index, label, icons) ->
                             val selected = (navScrub.hoveredTab ?: selectedTab) == index
                             val (filledIcon, outlinedIcon) = icons
+                            val tabLabelVisible = when (homeNavigation.tabLabels) {
+                                com.ivor.ivormusic.data.NavTabLabels.ALWAYS -> true
+                                com.ivor.ivormusic.data.NavTabLabels.NEVER -> false
+                                else -> selected
+                            }
 
                             val animatedPadding by androidx.compose.animation.core.animateDpAsState(
                                 targetValue = if (selected) 20.dp else 12.dp,
@@ -2009,7 +2028,7 @@ fun HomeScreen(
                             val animatedContainerColor by androidx.compose.animation.animateColorAsState(
                                 targetValue = when {
                                     !selected -> Color.Transparent
-                                    glassNavActive -> scheme.primaryContainer.copy(alpha = 0.94f)
+                                    glassNavActive -> scheme.primaryContainer.copy(alpha = 0.90f)
                                     else -> scheme.primaryContainer
                                 },
                                 animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
@@ -2041,6 +2060,28 @@ fun HomeScreen(
                                 Modifier
                             }
 
+                            // Localized soft radial scrim directly behind inactive icons/labels only,
+                            // leaving the surrounding glass pill translucent at GlassTokens.navTintAlpha.
+                            val localizedGlyphScrimModifier = if (glassNavActive && !selected) {
+                                Modifier.drawWithContent {
+                                    val scrimColor = scheme.surfaceContainerHigh.copy(alpha = glyphScrimAlpha)
+                                    drawCircle(
+                                        brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                            0.0f to scrimColor,
+                                            0.58f to scrimColor.copy(alpha = glyphScrimAlpha * 0.65f),
+                                            1.0f to Color.Transparent,
+                                            center = center,
+                                            radius = (size.maxDimension * 0.56f).coerceAtLeast(1f)
+                                        ),
+                                        radius = (size.maxDimension * 0.56f).coerceAtLeast(1f),
+                                        center = center
+                                    )
+                                    drawContent()
+                                }
+                            } else {
+                                Modifier
+                            }
+
                             Surface(
                                 selected = selected,
                                 onClick = { selectNavTab(index) },
@@ -2050,6 +2091,7 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .height(48.dp)
                                     .then(pillBorderModifier)
+                                    .then(localizedGlyphScrimModifier)
                                     .navBarScrubItem(navScrub, index)
                             ) {
                                 Row(
@@ -2067,11 +2109,7 @@ fun HomeScreen(
                                         modifier = Modifier.size(24.dp)
                                     )
                                     androidx.compose.animation.AnimatedVisibility(
-                                        visible = when (homeNavigation.tabLabels) {
-                                            com.ivor.ivormusic.data.NavTabLabels.ALWAYS -> true
-                                            com.ivor.ivormusic.data.NavTabLabels.NEVER -> false
-                                            else -> selected
-                                        },
+                                        visible = tabLabelVisible,
                                         enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandHorizontally(
                                             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
                                         ),
@@ -3964,47 +4002,36 @@ fun JumpBackInSection(
 }
 
 /**
- * Computes the adaptive glass tint opacity for the bottom navigation bar from the active
- * [androidx.compose.material3.ColorScheme] with zero per-frame pixel readback.
- * Solves for the minimum alpha over worst-case bright (white) and dark (black) artwork behind
- * the glass so [androidx.compose.material3.ColorScheme.onSurface] and
- * [androidx.compose.material3.ColorScheme.onSurfaceVariant] meet >= 4.5:1 WCAG AA contrast,
- * while raising opacity when theme luminance is mid-tone / low-contrast.
+ * Computes the localized radial scrim alpha directly behind nav icons & labels (leaving the
+ * glass bar itself translucent at [GlassTokens.navTintAlpha]) with zero per-frame pixel readback.
+ * Enforces >= 3.0:1 WCAG non-text contrast when icons-only, and >= 4.5:1 when labels are visible.
  */
-private fun computeNavGlassTintAlpha(
+private fun computeNavGlyphScrimAlpha(
     scheme: androidx.compose.material3.ColorScheme,
-    reduceGlass: Boolean = false
+    baseGlassAlpha: Float,
+    labelsVisible: Boolean,
+    fallbackAlpha: Float
 ): Float {
     fun wcagContrast(lumA: Float, lumB: Float): Float {
         val hi = maxOf(lumA, lumB)
         val lo = minOf(lumA, lumB)
         return (hi + 0.05f) / (lo + 0.05f)
     }
+    val targetContrast = if (labelsVisible) 4.5f else 3.0f
     val glassLum = scheme.surfaceContainerHigh.luminance()
     val fgLum = scheme.onSurface.luminance()
-    val secondaryFgLum = scheme.onSurfaceVariant.luminance()
-    // Mid-tone or vibrant dynamic schemes have smaller intrinsic separation from busy artwork;
-    // raise baseline opacity slightly so refracted edges never wash out labels.
-    val schemeContrast = wcagContrast(glassLum, fgLum)
-    val baseAlpha = when {
-        reduceGlass -> 0.88f
-        schemeContrast < 7.0f -> 0.84f
-        else -> 0.76f
-    }
-    var alpha = baseAlpha
-    while (alpha < 0.92f) {
-        val overWhiteLum = glassLum * alpha + 1.0f * (1f - alpha)
-        val overBlackLum = glassLum * alpha
-        val minPrimaryContrast = minOf(
-            wcagContrast(overWhiteLum, fgLum),
-            wcagContrast(overBlackLum, fgLum)
+    var scrimAlpha = fallbackAlpha.coerceIn(0.28f, 0.78f)
+    while (scrimAlpha < 0.80f) {
+        // Composite: glassTint over worst-case bright (0.92 after lens brightness dip) and dark (0.0)
+        val effectiveAlpha = 1f - (1f - baseGlassAlpha) * (1f - scrimAlpha)
+        val overBrightLum = glassLum * effectiveAlpha + 0.92f * (1f - effectiveAlpha)
+        val overDarkLum = glassLum * effectiveAlpha
+        val minContrast = minOf(
+            wcagContrast(overBrightLum, fgLum),
+            wcagContrast(overDarkLum, fgLum)
         )
-        val minVariantContrast = minOf(
-            wcagContrast(overWhiteLum, secondaryFgLum),
-            wcagContrast(overBlackLum, secondaryFgLum)
-        )
-        if (minPrimaryContrast >= 4.5f && minVariantContrast >= 4.5f) break
-        alpha += 0.02f
+        if (minContrast >= targetContrast) break
+        scrimAlpha += 0.02f
     }
-    return alpha.coerceIn(0.74f, 0.92f)
+    return scrimAlpha.coerceIn(0.28f, 0.80f)
 }

@@ -55,6 +55,8 @@ data class GlassTokens(
     val glowFalloff: Float = 0.62f,
     val saturate: Float = 1.22f,
     val splay: Float = 0.20f,
+    val navTintAlpha: Float = 0.34f,
+    val navGlyphScrimAlpha: Float = 0.56f,
     val quality: GlassQuality = GlassQuality.FULL,
     val reduceGlass: Boolean = false,
     val reduceMotion: Boolean = false
@@ -85,6 +87,12 @@ fun ColorScheme.toGlassTokens(
         blurRadius = 11.dp,
         frost = 0.22f,
         brightness = if (isLight) 0.04f else 0.01f,
+        navTintAlpha = when {
+            reduceGlass -> 0.54f
+            isLight -> 0.32f
+            else -> 0.36f
+        },
+        navGlyphScrimAlpha = if (isLight) 0.44f else 0.58f,
         quality = quality,
         reduceGlass = reduceGlass,
         reduceMotion = reduceMotion
