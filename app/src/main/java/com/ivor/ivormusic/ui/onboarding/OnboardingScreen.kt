@@ -24,6 +24,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,7 +120,13 @@ import com.ivor.ivormusic.ui.home.HomeStylePicker
 import com.ivor.ivormusic.ui.player.PlayerStylePicker
 import com.ivor.ivormusic.data.SessionManager
 import com.ivor.ivormusic.ui.auth.YouTubeAuthDialog
+import com.ivor.ivormusic.ui.theme.GlassQuality
+import com.ivor.ivormusic.ui.theme.GlassSurface
+import com.ivor.ivormusic.ui.theme.LocalGlassQuality
+import com.ivor.ivormusic.ui.theme.LocalGlassTokens
 import com.ivor.ivormusic.ui.theme.ThemeMode
+import com.ivor.ivormusic.ui.theme.toGlassTokens
+import com.ivor.ivormusic.util.rememberKodaHaptics
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
 
@@ -180,6 +188,7 @@ fun OnboardingScreen(
     }
 
     val isLastPage = pagerState.currentPage == ONBOARDING_PAGE_COUNT - 1
+    val haptics = rememberKodaHaptics()
 
     Box(
         modifier = Modifier
@@ -217,16 +226,17 @@ fun OnboardingScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
-                            .clip(PolygonShape(MaterialShapes.Cookie9Sided))
-                            .background(MaterialTheme.colorScheme.primary),
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)))
+                            .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.MusicNote,
+                            imageVector = Icons.Rounded.GraphicEq,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                     Text(
@@ -242,8 +252,8 @@ fun OnboardingScreen(
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
-                    TextButton(onClick = onFinish) {
-                        Text(stringResource(R.string.ob_skip))
+                    TextButton(onClick = { haptics.confirm(); onFinish() }, shape = CircleShape) {
+                        Text(stringResource(R.string.ob_skip), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -407,7 +417,8 @@ private fun WelcomePage() {
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
-        MorphingHero(icon = Icons.Rounded.MusicNote)
+        MorphingHero(icon = Icons.Rounded.GraphicEq)
+        Box(modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)).border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), CircleShape).padding(horizontal = 14.dp, vertical = 5.dp)) { Text(stringResource(R.string.app_name).uppercase() + " • MUSIC & VIDEO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer) }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -428,9 +439,8 @@ private fun WelcomePage() {
             )
         }
 
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        OnboardingGlassCard(
+            cornerRadius = 28.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -887,16 +897,17 @@ private fun OnboardingPageScaffold(
     }
 }
 
-/** Hero for the welcome page: a shape morphing between two expressive forms. */
+/** Hero for the Veyraq welcome page: layered morphing prism polygons with an optical halo. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MorphingHero(icon: ImageVector) {
+    val reduceMotion = LocalGlassTokens.current?.reduceMotion ?: false
     val transition = rememberInfiniteTransition(label = "heroMorph")
     val morphProgress by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(4200, easing = FastOutSlowInEasing),
+            animation = tween(4400, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "morphProgress"
@@ -905,36 +916,55 @@ private fun MorphingHero(icon: ImageVector) {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(45000, easing = LinearEasing)
+            animation = tween(48000, easing = LinearEasing)
         ),
         label = "heroRotation"
     )
-    val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst) }
+    val effectiveMorph = if (reduceMotion) 0.35f else morphProgress
+    val effectiveRotation = if (reduceMotion) 0f else rotation
+    val outerMorph = remember { Morph(MaterialShapes.Flower, MaterialShapes.Cookie12Sided) }
+    val innerMorph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst) }
 
     Box(contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
-                .size(132.dp)
-                .graphicsLayer { rotationZ = rotation }
-                .clip(MorphShape(morph, morphProgress))
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .size(164.dp)
+                .graphicsLayer { rotationZ = -effectiveRotation * 0.65f }
+                .clip(MorphShape(outerMorph, effectiveMorph))
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f))
+        )
+        Box(
+            modifier = Modifier
+                .size(128.dp)
+                .graphicsLayer { rotationZ = effectiveRotation }
+                .clip(MorphShape(innerMorph, effectiveMorph))
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                    )
+                )
         )
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(56.dp)
+            modifier = Modifier.size(54.dp)
         )
     }
 }
 
-/** Page icon inside a slowly rotating expressive shape. */
+/** Page icon inside a dual-layer expressive polygon badge. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ShapeIconBadge(
     icon: ImageVector,
     shape: RoundedPolygon,
-    size: Dp = 76.dp
+    size: Dp = 80.dp
 ) {
+    val reduceMotion = LocalGlassTokens.current?.reduceMotion ?: false
     val transition = rememberInfiniteTransition(label = "badgeSpin")
     val rotation by transition.animateFloat(
         initialValue = 0f,
@@ -944,12 +974,20 @@ private fun ShapeIconBadge(
         ),
         label = "badgeRotation"
     )
+    val effectiveRotation = if (reduceMotion) 0f else rotation
 
     Box(contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
+                .size(size + 14.dp)
+                .graphicsLayer { rotationZ = -effectiveRotation * 0.5f }
+                .clip(PolygonShape(MaterialShapes.SoftBurst))
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.36f))
+        )
+        Box(
+            modifier = Modifier
                 .size(size)
-                .graphicsLayer { rotationZ = rotation }
+                .graphicsLayer { rotationZ = effectiveRotation }
                 .clip(PolygonShape(shape))
                 .background(MaterialTheme.colorScheme.primaryContainer)
         )
@@ -1011,11 +1049,11 @@ private fun SettingSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    val haptics = rememberKodaHaptics()
+    OnboardingGlassCard(
+        cornerRadius = 24.dp,
         modifier = Modifier.fillMaxWidth(),
-        onClick = { onCheckedChange(!checked) }
+        onClick = { haptics.toggle(!checked); onCheckedChange(!checked) }
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
@@ -1066,9 +1104,8 @@ private fun PermissionRow(
     actionLabel: String,
     onAction: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    OnboardingGlassCard(
+        cornerRadius = 24.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -1127,9 +1164,8 @@ private fun ChoiceCard(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    OnboardingGlassCard(
+        cornerRadius = 24.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -1180,6 +1216,28 @@ private fun <T> ConnectedChoiceGroup(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun OnboardingGlassCard(
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = 24.dp,
+    onClick: (() -> Unit)? = null,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(cornerRadius)
+    val clickableMod = if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = androidx.compose.foundation.BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        ),
+        modifier = modifier.then(clickableMod)
+    ) {
+        Box(content = content)
     }
 }
 

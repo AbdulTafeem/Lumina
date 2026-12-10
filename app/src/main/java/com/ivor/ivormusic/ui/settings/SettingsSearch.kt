@@ -615,6 +615,11 @@ internal fun buildSettingsSearchIndex(
     // Lives on Appearance now: haptics answer every touch in the app, not
     // playback, so both the row and this entry moved.
     entry(
+        "glass_nav_mini_player", "Glass navigation and mini player", stringResource(R.string.settings_appearance),
+        Icons.Rounded.AutoAwesome,
+        listOf("glass", "liquid glass", "navigation", "nav bar", "mini player", "translucent", "blur", "frosted")
+    ) { onOpenPage(SettingsPage.APPEARANCE) }
+    entry(
         "haptics", "Haptics", stringResource(R.string.settings_appearance),
         Icons.Rounded.Vibration,
         listOf(

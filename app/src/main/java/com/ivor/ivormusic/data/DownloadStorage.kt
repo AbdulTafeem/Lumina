@@ -28,6 +28,9 @@ enum class DownloadMediaType(
     VIDEO("Video", "video/mp4", "mp4");
 
     val relativePath: String
+        get() = "${Environment.DIRECTORY_DOWNLOADS}/Veyraq/$folderName"
+
+    val legacyRelativePath: String
         get() = "${Environment.DIRECTORY_DOWNLOADS}/Koda/$folderName"
 }
 
@@ -282,7 +285,7 @@ class DownloadStorage(private val context: Context) {
                 val path = cursor.getString(0).orEmpty()
                 val mimeType = cursor.getString(1).orEmpty()
                 val displayName = cursor.getString(2).orEmpty().lowercase()
-                path.startsWith(DownloadMediaType.MUSIC.relativePath) &&
+                (path.startsWith(DownloadMediaType.MUSIC.relativePath) || path.startsWith(DownloadMediaType.MUSIC.legacyRelativePath)) &&
                     (mimeType.startsWith("image/") ||
                         mimeType.startsWith("text/") ||
                         displayName.endsWith(".lrc") ||

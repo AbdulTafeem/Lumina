@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  TELEGRAM_APK_CHAT_ID: "@ivorisnoob_chat"
+  TELEGRAM_APK_CHAT_ID: ""
 
 jobs:
   # Nothing builds until this job says the run was started by someone with write
@@ -296,7 +296,7 @@ jobs:
         VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts || echo "unknown")
         RUN_URL="https://github.com/${REPO}/actions/runs/${RUN_ID}"
 
-        CAPTION="<b>Latest beta</b> · Koda v${VERSION}
+        CAPTION="<b>Latest beta</b> · Veyraq v${VERSION}
 
         SHA: <code>${HEAD_SHA::7}</code>
         <a href=\"${RUN_URL}\">Workflow Run</a>"
@@ -456,7 +456,7 @@ jobs:
             RESPONSE=$(curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${CHAT_ID}" \
               --data-urlencode "parse_mode=HTML" \
-              --data-urlencode "text=<b>Latest beta</b> · Koda v${VERSION}
+              --data-urlencode "text=<b>Latest beta</b> · Veyraq v${VERSION}
 
         $(esc "$(basename "$apk")") is over Telegram's 50 MB bot limit — grab it from the <a href=\"${RUN_URL}\">workflow artifacts</a>.")
             if ! telegram_ok "$RESPONSE"; then

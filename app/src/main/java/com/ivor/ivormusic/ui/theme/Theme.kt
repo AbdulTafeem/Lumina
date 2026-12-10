@@ -277,6 +277,7 @@ fun IvorMusicTheme(
     val colorScheme = androidx.compose.runtime.key(activeKittyRevision) { rememberFadedColorScheme(targetScheme, fadeKey = artworkSeed) }
     
     val glassQuality by GlassSettingsStore.rememberGlassQuality()
+    val glassNavMiniEnabled by GlassSettingsStore.rememberGlassNavAndMiniPlayerEnabled()
     val reduceGlass by GlassSettingsStore.rememberReduceGlass()
     val glassTokens = remember(colorScheme, glassQuality, reduceGlass, darkTheme) {
         colorScheme.toGlassTokens(
@@ -322,6 +323,7 @@ fun IvorMusicTheme(
         CompositionLocalProvider(
             LocalAppColorScheme provides colorScheme,
             LocalGlassQuality provides glassQuality,
+            LocalGlassNavMini provides glassNavMiniEnabled,
             LocalGlassTokens provides glassTokens,
             LocalGlassBackdropLayer provides backdropLayer,
             LocalAlbumTheming provides AlbumTheming(artworkWholeApp, paletteStyle, darkTheme && amoledDark),

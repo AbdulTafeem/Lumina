@@ -13,6 +13,11 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -169,17 +174,46 @@ fun GlassNavBar(
     tokens: GlassTokens? = null
 ) {
     val activeTokens = tokens ?: LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens()
-    val haptics = LocalHapticFeedback.current
+    val haptics = com.ivor.ivormusic.util.rememberKodaHaptics()
     val scheme = MaterialTheme.colorScheme
+    val density = androidx.compose.ui.platform.LocalDensity.current
     var touchOffset by remember { mutableStateOf(Offset.Zero) }
     var searchTouchOffset by remember { mutableStateOf(Offset.Zero) }
+    var isNavPressed by remember { mutableStateOf(false) }
+    var isSearchPressed by remember { mutableStateOf(false) }
+
+    val navPressScale by animateFloatAsState(
+        targetValue = if (isNavPressed) 0.965f else 1f,
+        animationSpec = if (activeTokens.reduceMotion) snap() else spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "navPillPressScale"
+    )
+    val searchPressScale by animateFloatAsState(
+        targetValue = if (isSearchPressed) 0.93f else 1f,
+        animationSpec = if (activeTokens.reduceMotion) snap() else spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "searchPillPressScale"
+    )
+
     val searchTab = remember(tabs) { tabs.firstOrNull { it.index == 1 } }
     val primaryTabs = remember(tabs, searchTab) {
         if (searchTab != null && tabs.size > 2) tabs.filterNot { it.index == 1 } else tabs
     }
     val homeTab = primaryTabs.firstOrNull()
-    val rawCollapsed = collapseFraction().coerceIn(0f, 1f)
-    val collapsed by animateFloatAsState(targetValue = rawCollapsed, animationSpec = if (activeTokens.reduceMotion) snap() else spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow), label = "navCollapseSpring")
+    val rawCollapsed by remember(collapseFraction) { androidx.compose.runtime.derivedStateOf<Float> { collapseFraction().coerceIn(0f, 1f) } }
+    val collapsed by animateFloatAsState(
+        targetValue = if (rawCollapsed > 0.35f) 1f else 0f,
+        animationSpec = if (activeTokens.reduceMotion) snap() else spring(
+            dampingRatio = 0.82f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "navCollapseSpring"
+    )
+
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -188,12 +222,23 @@ fun GlassNavBar(
         if (collapsed > 0.72f && homeTab != null) {
             val homeSelected = selectedIndex == homeTab.index
             GlassCapsule(
-                modifier = Modifier.size(58.dp).clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    role = Role.Tab,
-                    onClick = { haptics.performHapticFeedback(HapticFeedbackType.ContextClick); onSelectTab(homeTab.index) }
-                ),
+                modifier = Modifier
+                    .size(58.dp)
+                    .graphicsLayer { scaleX = navPressScale; scaleY = navPressScale }
+                    .pointerInput(homeTab.index) {
+                        detectTapGestures(
+                            onPress = { offset ->
+                                touchOffset = offset
+                                isNavPressed = true
+                                tryAwaitRelease()
+                                isNavPressed = false
+                            },
+                            onTap = {
+                                haptics.confirm()
+                                onSelectTab(homeTab.index)
+                            }
+                        )
+                    },
                 tokens = activeTokens,
                 touchOffset = touchOffset
             ) {
@@ -207,64 +252,195 @@ fun GlassNavBar(
                 }
             }
         } else {
+            val tabStartPx = remember { androidx.compose.runtime.mutableStateMapOf<Int, Float>() }
+            val tabWidthPx = remember { androidx.compose.runtime.mutableStateMapOf<Int, Float>() }
+            val activePrimary = primaryTabs.firstOrNull { it.index == selectedIndex }
+            val targetX = activePrimary?.let { tabStartPx[it.index] } ?: 0f
+            val targetW = activePrimary?.let { tabWidthPx[it.index] } ?: 0f
+
+            val bubbleX by animateFloatAsState(
+                targetValue = targetX,
+                animationSpec = if (activeTokens.reduceMotion) snap() else spring(
+                    dampingRatio = 0.78f,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "glassBubbleX"
+            )
+            val bubbleW by animateFloatAsState(
+                targetValue = targetW,
+                animationSpec = if (activeTokens.reduceMotion) snap() else spring(
+                    dampingRatio = 0.80f,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "glassBubbleW"
+            )
+            val bubbleAlpha by animateFloatAsState(
+                targetValue = if (activePrimary != null && targetW > 1f) 1f else 0f,
+                animationSpec = if (activeTokens.reduceMotion) snap() else tween(180),
+                label = "glassBubbleAlpha"
+            )
+
             GlassCapsule(
-                modifier = Modifier.height(58.dp).graphicsLayer {
-                    val squeeze = 1f - collapsed * 0.14f
-                    scaleX = squeeze; scaleY = squeeze
-                },
+                modifier = Modifier
+                    .height(58.dp)
+                    .graphicsLayer {
+                        val squeeze = (1f - collapsed * 0.14f) * navPressScale
+                        scaleX = squeeze
+                        scaleY = squeeze
+                    },
                 tokens = activeTokens,
                 touchOffset = touchOffset
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
-                        .pointerInput(Unit) { detectTapGestures(onPress = { offset -> touchOffset = offset }) },
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    primaryTabs.forEach { tab ->
-                        val selected = tab.index == selectedIndex
-                        val pillAlpha by animateFloatAsState(if (selected) 1f else 0f, if (activeTokens.reduceMotion) snap() else tween(200), label = "navPillAlpha")
-                        val contentTint by animateColorAsState(if (selected) scheme.primary else scheme.onSurfaceVariant, tween(180), label = "navContentTint")
-                        Row(
-                            modifier = Modifier.height(48.dp).clip(CircleShape).background(scheme.primary.copy(alpha = 0.18f * pillAlpha))
-                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick); onSelectTab(tab.index)
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull()
+                                    if (change != null) {
+                                        touchOffset = change.position
+                                        isNavPressed = change.pressed
+                                    }
                                 }
-                                .padding(horizontal = if (showLabels && selected && collapsed < 0.35f) 16.dp else 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(if (selected) tab.selectedIcon else tab.unselectedIcon, tab.label, tint = contentTint, modifier = Modifier.size(22.dp))
-                            if (showLabels && selected && collapsed < 0.35f) {
-                                Text(tab.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = contentTint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        },
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    // Spring-sliding iOS 27 Liquid Glass selection droplet lens
+                    if (bubbleW > 1f && bubbleAlpha > 0.01f) {
+                        val bubbleWidthDp = with(density) { bubbleW.toDp() }
+                        val isLightTheme = scheme.background.luminance() > 0.5f
+                        val bubbleBrush = remember(scheme.primary, isLightTheme) {
+                            Brush.verticalGradient(
+                                0.0f to Color.White.copy(alpha = if (isLightTheme) 0.78f else 0.24f),
+                                0.38f to scheme.primary.copy(alpha = if (isLightTheme) 0.18f else 0.28f),
+                                1.0f to scheme.primary.copy(alpha = if (isLightTheme) 0.12f else 0.20f)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .offset { IntOffset(bubbleX.roundToInt(), 0) }
+                                .width(bubbleWidthDp)
+                                .height(48.dp)
+                                .graphicsLayer { alpha = bubbleAlpha }
+                                .clip(CircleShape)
+                                .background(bubbleBrush)
+                                .border(
+                                    width = 1.dp,
+                                    brush = Brush.verticalGradient(
+                                        listOf(
+                                            Color.White.copy(alpha = if (isLightTheme) 0.96f else 0.48f),
+                                            scheme.primary.copy(alpha = 0.32f)
+                                        )
+                                    ),
+                                    shape = CircleShape
+                                )
+                        )
+                    }
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        primaryTabs.forEach { tab ->
+                            val selected = tab.index == selectedIndex
+                            val contentTint by animateColorAsState(
+                                targetValue = if (selected) scheme.primary else scheme.onSurface.copy(alpha = 0.88f),
+                                animationSpec = tween(180),
+                                label = "navContentTint"
+                            )
+                            val iconScale by animateFloatAsState(
+                                targetValue = if (selected) 1.06f else 1.0f,
+                                animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
+                                label = "navIconScale"
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .onGloballyPositioned { coords ->
+                                        tabStartPx[tab.index] = coords.positionInParent().x
+                                        tabWidthPx[tab.index] = coords.size.width.toFloat()
+                                    }
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        role = Role.Tab
+                                    ) {
+                                        if (!selected) haptics.confirm()
+                                        onSelectTab(tab.index)
+                                    }
+                                    .padding(horizontal = if (showLabels && collapsed < 0.35f) 15.dp else 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                    contentDescription = tab.label,
+                                    tint = contentTint,
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .graphicsLayer { scaleX = iconScale; scaleY = iconScale }
+                                )
+                                if (showLabels && collapsed < 0.35f) {
+                                    Text(
+                                        text = tab.label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                        color = contentTint,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
+
         if (searchTab != null) {
             val searchSelected = selectedIndex == searchTab.index
             GlassCapsule(
-                modifier = Modifier.size(58.dp)
-                    .pointerInput(Unit) { detectTapGestures(onPress = { offset -> searchTouchOffset = offset }) }
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab) {
-                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick); onSelectTab(searchTab.index)
+                modifier = Modifier
+                    .size(58.dp)
+                    .graphicsLayer { scaleX = searchPressScale; scaleY = searchPressScale }
+                    .pointerInput(searchTab.index) {
+                        detectTapGestures(
+                            onPress = { offset ->
+                                searchTouchOffset = offset
+                                isSearchPressed = true
+                                tryAwaitRelease()
+                                isSearchPressed = false
+                            },
+                            onTap = {
+                                if (!searchSelected) haptics.confirm()
+                                onSelectTab(searchTab.index)
+                            }
+                        )
                     },
                 tokens = activeTokens,
                 touchOffset = searchTouchOffset
             ) {
                 Box(
-                    modifier = Modifier.size(58.dp).background(if (searchSelected) scheme.primary.copy(alpha = 0.20f) else Color.Transparent),
+                    modifier = Modifier
+                        .size(58.dp)
+                        .background(if (searchSelected) scheme.primary.copy(alpha = 0.22f) else Color.Transparent),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(if (searchSelected) searchTab.selectedIcon else searchTab.unselectedIcon, searchTab.label, tint = if (searchSelected) scheme.primary else scheme.onSurface, modifier = Modifier.size(23.dp))
+                    Icon(
+                        imageVector = if (searchSelected) searchTab.selectedIcon else searchTab.unselectedIcon,
+                        contentDescription = searchTab.label,
+                        tint = if (searchSelected) scheme.primary else scheme.onSurface,
+                        modifier = Modifier.size(23.dp)
+                    )
                 }
             }
         }
     }
 }
-
 @Composable
 fun GlassMiniPlayer(
     onClick: () -> Unit,

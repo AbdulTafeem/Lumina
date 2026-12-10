@@ -277,3 +277,45 @@ What Koda's earlier engines took from it (both removed September 2026):
 - bilateral (symmetric) motion estimation at the midpoint, the basis of the portable GLES 2 engine;
 - accepting a finer vector only when it clearly beats the coarser one (a lesson learned while testing a thin-object pass that was later dropped);
 - weighting overlapping motion by how well each candidate fits.
+
+## Liquid Glass optics (navigation bar & mini player)
+
+Veyraq's real-time Liquid Glass shader, optical parameters, and SDF lens rendering in `app/src/main/java/com/ivor/ivormusic/ui/theme/GlassTokens.kt`, `GlassShaders.kt`, and `GlassSurface.kt` are ported from **samasante/liquid-glass**.
+
+### samasante/liquid-glass - SDF rounded-rectangle lens & optical parameters
+
+[https://github.com/samasante/liquid-glass](https://github.com/samasante/liquid-glass), which credits Aave's article **"Building glass for the web"** ([https://aave.com/blog/building-glass-for-the-web](https://aave.com/blog/building-glass-for-the-web)) for the signed-distance-field (SDF) rounded-rectangle lens refraction and dispersion technique.
+
+What Veyraq ports from it:
+
+- the SDF rounded-rectangle lens geometry (`sdRoundedRect`), surface normal projection, Snell-style refraction offset, and chromatic dispersion across red/green/blue channels (`GlassShaders.kt`);
+- optical parameter names, defaults, and physical meanings (`strength`, `depth`, `curvature`, `dispersion`, `bend`, `bendWidth`, `frost`, `brightness`, `specular`, `sheenAngle`, `sheen`, `sheenWidth`, `sheenFalloff`, `glow`, `glowSpread`, `glowFalloff`, `saturate`, `splay` in `GlassTokens.kt`);
+- layered specular rim highlights, inner edge glow, and shadow framing (`GlassSurface.kt`).
+
+Changes Veyraq made: ported the TypeScript/WebGL shader and optical model to Kotlin, Jetpack Compose, and Android Graphics Shading Language (AGSL) for API 33+, with a Material 3 frosted-tint and specular-border fallback on API 30-32, zero-readback adaptive contrast, and `GlassQuality` / Reduce Motion support.
+
+Licensed under the MIT License:
+
+```
+MIT License
+
+Copyright (c) 2026 Sam Asante
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

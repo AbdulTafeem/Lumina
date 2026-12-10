@@ -11,7 +11,7 @@ on:
 permissions: {}
 
 env:
-  TELEGRAM_CHAT_ID: "@ivorisnoob_projects"
+  TELEGRAM_CHAT_ID: ""
   API: "https://api.telegram.org"
   # The repository owner's name is rendered as a link to this. Anyone else who
   # shows up as an author stays plain text, because this is a personal site and
@@ -23,7 +23,7 @@ jobs:
   notify-star-milestone:
     # Never run in a fork: the notifications belong to this repository's owner.
     if: >-
-      github.repository == 'Ivorisnoob/Koda'
+      github.repository == 'AbdulTafeem/Lumina'
       && github.event_name == 'watch'
       && github.event.action == 'started'
     runs-on: ubuntu-latest
@@ -53,7 +53,7 @@ jobs:
           curl -s -X POST "${API}/bot${BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${CHAT_ID}" \
             --data-urlencode "parse_mode=HTML" \
-            --data-urlencode "text=<b>Koda</b> | ⭐ Star Milestone!
+            --data-urlencode "text=<b>Veyraq</b> | ⭐ Star Milestone!
 
           🎉 We reached <b>${STAR_COUNT}</b> stars!
 
@@ -67,7 +67,7 @@ jobs:
   # TRUSTED_ACTORS repo variable to let someone else's releases notify.
   notify-release:
     if: >-
-      github.repository == 'Ivorisnoob/Koda'
+      github.repository == 'AbdulTafeem/Lumina'
       && github.event_name == 'release'
       && !github.event.release.prerelease
       && (github.event.release.author.login == github.repository_owner
@@ -130,7 +130,7 @@ jobs:
             HEADLINE="<b>$(esc "$RELEASE_NAME")</b>  <code>$(esc "$TAG_NAME")</code>"
           fi
 
-          TOP="<b>Koda</b> | New Release"
+          TOP="<b>Veyraq</b> | New Release"
 
           HEAD_PART="${TOP}
 

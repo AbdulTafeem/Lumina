@@ -1,5 +1,13 @@
 package com.ivor.ivormusic.ui.player
 
+import com.ivor.ivormusic.ui.theme.toGlassTokens
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+
 import androidx.compose.ui.draw.clip
 import com.ivor.ivormusic.ui.theme.liquidGlassBackdrop
 
@@ -550,26 +558,55 @@ fun ExpandablePlayer(
             // No drop shadow: the pill stands off the page by its container
             // tone alone. A shadow under it read as cheap, and under the
             // bubble as a smudge. [judgement October 2026]
-            color = if (com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) Color.Transparent else containerColor
+            color = if (com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) Color.Transparent else containerColor
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 val glassMiniAlpha = (1f - expandProgress * 2.5f).coerceIn(0f, 1f)
-                val glassQuality = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current
+                val glassQuality = if (com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current) com.ivor.ivormusic.ui.theme.LocalGlassQuality.current else com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+                var miniTouchOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+                var miniPressed by remember { mutableStateOf(false) }
+                val reduceMotionGlass = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceMotion ?: false
+                val miniPressScale by animateFloatAsState(
+                    targetValue = if (miniPressed && expandProgress < 0.05f) 0.975f else 1f,
+                    animationSpec = if (reduceMotionGlass) androidx.compose.animation.core.snap() else spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    ),
+                    label = "miniGlassPressScale"
+                )
                 if (glassMiniAlpha > 0.01f && glassQuality != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) {
                     val miniGlassAccent: Color? = if (artworkColors || miniCustomization.color != com.ivor.ivormusic.data.MiniPlayerColor.NEUTRAL) MaterialTheme.colorScheme.primary else null
+                    val reduceGlassFlag = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceGlass ?: false
                     val miniGlassTokens = MaterialTheme.colorScheme.toGlassTokens(
                         accentOverride = miniGlassAccent,
                         quality = glassQuality,
-                        reduceGlass = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceGlass ?: false,
-                        reduceMotion = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceMotion ?: false
+                        reduceGlass = reduceGlassFlag,
+                        reduceMotion = reduceMotionGlass
                     )
                     com.ivor.ivormusic.ui.theme.GlassSurface(
                         modifier = Modifier
                             .matchParentSize()
-                            .graphicsLayer { alpha = glassMiniAlpha },
+                            .graphicsLayer {
+                                alpha = glassMiniAlpha
+                                scaleX = miniPressScale
+                                scaleY = miniPressScale
+                            }
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    miniTouchOffset = down.position
+                                    miniPressed = true
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        event.changes.firstOrNull()?.let { miniTouchOffset = it.position }
+                                    } while (event.changes.any { it.pressed })
+                                    miniPressed = false
+                                }
+                            },
                         shape = CappedRoundedShape(cornerRadius.coerceAtLeast(0.dp)),
                         cornerRadius = cornerRadius.coerceAtLeast(0.dp),
                         tokens = miniGlassTokens,
+                        touchOffset = miniTouchOffset,
                         enableTextScrim = true,
                         content = {}
                     )
@@ -604,7 +641,7 @@ fun ExpandablePlayer(
                             isPlaying = isPlaying,
                             isBuffering = isBuffering,
                             playWhenReady = playWhenReady,
-                            progress = if (com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) 0f else progress,
+                            progress = progress,
                             onPlayPauseClick = onPlayPauseClick,
                             onNextClick = onNextClick,
                             onClick = { onExpandChange(true) },

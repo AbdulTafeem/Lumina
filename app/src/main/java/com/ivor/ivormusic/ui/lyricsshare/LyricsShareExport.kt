@@ -40,7 +40,7 @@ internal object LyricsShareExport {
 
     private fun fileName(song: Song): String = fileName("lyrics", "${song.artist} ${song.title}")
 
-    /** "Koda-<kind>-<what>-<time>.png", with only letters and digits from [what]. */
+    /** "Veyraq-<kind>-<what>-<time>.png", with only letters and digits from [what]. */
     private fun fileName(kind: String, what: String): String {
         val base = what.replace(Regex("[^\\p{L}\\p{N}]+"), "-").trim('-').take(60)
         return "Veyraq-$kind-${base.ifEmpty { "card" }}-${System.currentTimeMillis()}.png"

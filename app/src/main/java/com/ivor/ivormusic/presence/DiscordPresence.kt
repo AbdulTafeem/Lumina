@@ -42,7 +42,7 @@ object DiscordPresence {
      */
     const val APPLICATION_ID = "1556607739231346708"
 
-    const val PROJECT_URL = "https://github.com/ivorisnoob/Koda"
+    const val PROJECT_URL = "https://github.com/AbdulTafeem/Lumina"
     const val RELEASES_URL = "$PROJECT_URL/releases"
 
     /** Discord's bounds for the card's text fields and tooltips. */

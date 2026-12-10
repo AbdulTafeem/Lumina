@@ -1127,6 +1127,7 @@ fun SettingsScreen(
     }
 
     val hubContent: @Composable (selectedPage: SettingsPage?) -> Unit = { selectedPage ->
+        androidx.compose.runtime.CompositionLocalProvider(com.ivor.ivormusic.ui.theme.LocalGlassBackdropLayer provides null) {
         SettingsHub(
             searchQuery = searchQuery,
             onSearchQueryChange = { searchQuery = it },
@@ -1161,6 +1162,7 @@ fun SettingsScreen(
             onBackClick = onBackClick,
             selectedPage = selectedPage
         )
+        }
     }
 
     CompositionLocalProvider(
@@ -2812,16 +2814,35 @@ private fun ExpressiveAboutDialog(
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier.padding(18.dp),
-                                verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Icon(Icons.Rounded.Info, contentDescription = null)
+                                Row(
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Info, contentDescription = null)
+                                    Text(
+                                        text = stringResource(R.string.about_open_source_note),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
                                 Text(
-                                    text = stringResource(R.string.about_open_source_note),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.weight(1f),
+                                    text = "Veyraq is based on Koda by ivorisnoob (GPL-3.0) — github.com/ivorisnoob/Koda",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.clickable {
+                                        context.openAboutLink("https://github.com/ivorisnoob/Koda")
+                                    }
+                                )
+                                Text(
+                                    text = "Liquid Glass optics ported from samasante/liquid-glass (MIT License, Copyright (c) 2026 Sam Asante), crediting Aave's \"Building glass for the web\".",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.clickable {
+                                        context.openAboutLink("https://github.com/samasante/liquid-glass")
+                                    }
                                 )
                             }
                         }

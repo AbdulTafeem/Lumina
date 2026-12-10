@@ -347,7 +347,7 @@ fun ReportBugScreen(onBack: () -> Unit) {
                             copyAnd(report) {
                                 runCatching {
                                     context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/ivorisnoob_chat"))
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/AbdulTafeem/Lumina/issues"))
                                     )
                                 }
                             }
