@@ -52,6 +52,9 @@ No official YouTube API key is required, and signing in is completely optional. 
 
 Get the latest **v5.7.4** APK from **[GitHub Releases](https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest)**. Veyraq requires Android 11 (API 30) or newer.
 
-## License
+## Credits & License
 
-Veyraq is free and open-source software licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
+Veyraq is based on Koda by ivorisnoob (GPL-3.0) ([https://github.com/ivorisnoob/Koda](https://github.com/ivorisnoob/Koda)).
+
+- **Liquid Glass Optics:** Ported from [samasante/liquid-glass](https://github.com/samasante/liquid-glass) (MIT License, Copyright (c) 2026 Sam Asante), crediting Aave's *"Building glass for the web"* (<https://aave.com/blog/building-glass-for-the-web>).
+- **License:** Veyraq is free and open-source software licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full license texts and notices.
