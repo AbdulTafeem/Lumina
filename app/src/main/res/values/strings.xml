@@ -100,9 +100,9 @@
     <!-- Local only mode notices -->
     <string name="local_only_title">Local only mode is on</string>
     <string name="local_only_default_subtitle">This section needs the internet. Turn off Local only in Settings to use it.</string>
-    <string name="local_only_video_mode_subtitle">Video mode needs the internet. Turn off Local only in Settings to watch videos.</string>
-    <string name="local_only_video_search_subtitle">Video search needs the internet. Turn off Local only in Settings to search videos.</string>
-    <string name="local_only_subscriptions_subtitle">Subscriptions need the internet. Turn off Local only in Settings to see them.</string>
+    <string name="local_only_video_mode_subtitle">Video mode requires an internet connection. Turn off Local only in Settings to watch.</string>
+    <string name="local_only_video_search_subtitle">Video search requires an internet connection. Turn off Local only in Settings to search.</string>
+    <string name="local_only_subscriptions_subtitle">Subscriptions require an internet connection. Turn off Local only in Settings to view.</string>
     <string name="local_only_video_library_subtitle">The video library needs the internet. Turn off Local only in Settings to see it.</string>
     <string name="local_only_update_subtitle">Update checks need the internet. Turn off Local only in Settings to check for updates.</string>
 
@@ -113,17 +113,17 @@
     <string name="crash_dialog_not_now">Not now</string>
 
     <!-- Storage permission (Home) -->
-    <string name="permission_required_title">Permission required to load songs</string>
+    <string name="permission_required_title">Audio access needed to load local songs</string>
 
     <!-- Home screen -->
-    <string name="home_section_recent_albums">Recent Albums</string>
-    <string name="home_section_jump_back_in">Jump back in</string>
-    <string name="home_section_top_artists">Your top artists</string>
-    <string name="home_section_mixes">Mixes for you</string>
-    <string name="home_offline_subtitle">You\'re offline. These play without a connection.</string>
+    <string name="home_section_recent_albums">Recently played albums</string>
+    <string name="home_section_jump_back_in">Pick up where you left off</string>
+    <string name="home_section_top_artists">Artists on repeat</string>
+    <string name="home_section_mixes">Curated mixes</string>
+    <string name="home_offline_subtitle">Offline mode — these tracks play without a connection.</string>
     <string name="your_mix_line1">Your</string>
     <string name="your_mix_line2">Mix</string>
-    <string name="home_mix_up_next">Up next in your mix</string>
+    <string name="home_mix_up_next">Next in your mix</string>
     <string name="update_badge_version">v%1$s</string>
     <string name="artists_joined">%1$s, %2$s</string>
     <string name="cd_profile">Profile</string>
@@ -148,7 +148,7 @@
     <string name="spotlight_playlists_to_try_sub">Collections built around what you listen to</string>
     <string name="spotlight_artists_for_you">Artists you might like</string>
     <string name="spotlight_artists_for_you_sub">Not in your library yet</string>
-    <string name="spotlight_your_playlists">Your playlists</string>
+    <string name="spotlight_your_playlists">Saved playlists</string>
     <string name="spotlight_from_your_library">From your library</string>
     <string name="spotlight_caption_liked">From songs you liked</string>
     <string name="spotlight_caption_recent">From what you played lately</string>
@@ -292,10 +292,10 @@
     <string name="sp_save_watch_history">Save Watch History</string>
     <string name="sp_replace_session_cookies">Replace Session Cookies</string>
     <string name="sp_replace_session_cookies_sub">Paste a fresh cookie header if your session goes stale</string>
-    <string name="sp_sign_out_sub">Disconnect your YouTube account</string>
-    <string name="sp_signed_out_info">Veyraq works signed out. Signing in adds your playlists, liked songs, subscriptions and watch history.</string>
+    <string name="sp_sign_out_sub">Unlink your connected account from this profile</string>
+    <string name="sp_signed_out_info">Veyraq works without an account. Signing in loads your playlists, liked tracks, subscriptions, and history.</string>
     <string name="sp_connect_youtube_music">Connect YouTube Music</string>
-    <string name="sp_connect_youtube_music_sub">Sign in to access your playlists and liked songs</string>
+    <string name="sp_connect_youtube_music_sub">Sign in to load your playlists, mixes, and liked tracks</string>
     <string name="sp_sign_in_cookies">Sign In With Cookies</string>
     <string name="sp_sign_in_cookies_sub">Paste a cookie header instead of using the web sign-in</string>
     <string name="sp_theme">Theme</string>
@@ -336,12 +336,12 @@
     <string name="ac_stat_saved_playlists">Saved playlists</string>
     <string name="ac_stat_dl_songs">Downloaded songs</string>
     <string name="ac_stat_dl_videos">Downloaded videos</string>
-    <string name="ac_data_note">History, likes and subscriptions belong to each profile. Playlists, downloads and settings are shared by every profile on this device.</string>
+    <string name="ac_data_note">Play history, likes, and subscriptions stay separate per profile. Playlists, downloads, and settings are shared on this device.</string>
     <string name="ac_manage_profiles">Add or remove profiles</string>
-    <string name="ac_manage_profiles_sub">Add another account or a device profile, or remove one</string>
+    <string name="ac_manage_profiles_sub">Add another account or local profile, or remove an existing one</string>
     <string name="ac_section_privacy">Privacy</string>
     <string name="ac_section_more">More</string>
-    <string name="ac_backup_sub">Save or restore your profiles, history and settings</string>
+    <string name="ac_backup_sub">Export or restore your profiles, listening history, and settings</string>
     <string name="ac_lastfm_sub">Scrobbling and listening history sync</string>
     <string name="ac_subscriptions_sub">Where subscriptions are saved, and import or export</string>
     <string name="sp_mode_music">Music</string>
@@ -496,7 +496,7 @@
     <string name="settings_customization">Customization</string>
     <string name="settings_theme_and_colors">Theme and colors</string>
     <string name="settings_gestures">Gestures and feedback</string>
-    <string name="si_hub_customization">Everything about how Veyraq looks and behaves, sorted by the part of the app it changes: theme and colors, app icon, display size, the player and mini player, Home and navigation, gestures and touch feedback.</string>
+    <string name="si_hub_customization">Configure how Veyraq looks and responds across themes, Liquid Glass, player styles, Home layout, navigation, and gestures.</string>
     <string name="cz_section_look">Look</string>
     <string name="cz_section_players">Players</string>
     <string name="cz_section_layout">Layout and touch</string>
@@ -1748,8 +1748,8 @@
     <string name="pd_download_full">Download full playlist</string>
 
     <!-- Library detail -->
-    <string name="ready_offline">Ready offline</string>
-    <string name="lib_everything_in_order">Everything you play, in order</string>
+    <string name="ready_offline">Available offline</string>
+    <string name="lib_everything_in_order">Your full chronological playback log</string>
     <string name="lib_edit_playlist">Edit playlist</string>
     <string name="lib_delete_body">It disappears everywhere you use YouTube, including youtube.com and the official apps.</string>
     <string name="lib_search_in_playlist">Search in playlist</string>
@@ -1809,8 +1809,8 @@
     <string name="add_device_profile">Add profile on this device</string>
     <string name="add_device_profile_subtitle">Separate subscriptions, no account needed</string>
     <string name="incognito_title">Incognito</string>
-    <string name="incognito_subtitle">Pause watch, search and listening history. Downloads, playlists and likes still save.</string>
-    <string name="incognito_active">Incognito is on</string>
+    <string name="incognito_subtitle">Pause watch, search, and play history. Likes, playlists, and downloads still save.</string>
+    <string name="incognito_active">Incognito session active</string>
     <string name="profile_signed_out">Signed out - tap to sign in</string>
     <string name="profile_session_expired">Session expired - tap to reconnect</string>
     <string name="profile_on_this_device">On this device</string>
@@ -1824,8 +1824,8 @@
     <string name="remove">Remove</string>
 
     <!-- Library top level -->
-    <string name="library_empty_title">Your library is empty</string>
-    <string name="library_empty_subtitle">Songs you download or like will show up here</string>
+    <string name="library_empty_title">Nothing in your library yet</string>
+    <string name="library_empty_subtitle">Liked tracks and offline downloads will appear here</string>
     <string name="vq_from_music_queue">Your music queue</string>
     <string name="action_undo">Undo</string>
     <string name="cd_in_playlist">In this playlist</string>
@@ -1856,8 +1856,8 @@
     <string name="shortcut_music_long">Open music</string>
     <string name="shortcut_videos">Videos</string>
     <string name="shortcut_videos_long">Open videos</string>
-    <string name="library_start_playlist_hint">Start one here, or import playlists from another app</string>
-    <string name="library_downloads_none">Nothing downloaded yet</string>
+    <string name="library_start_playlist_hint">Create a new playlist here or import one from another service</string>
+    <string name="library_downloads_none">No offline downloads yet</string>
     <string name="fab_downloads">Downloads</string>
     <string name="fab_listening_history">Listening history</string>
     <string name="fab_statistics">Statistics</string>
@@ -1871,8 +1871,8 @@
 
     <!-- Search -->
     <string name="search_title">Search</string>
-    <string name="search_placeholder_music">Search songs, artists, albums...</string>
-    <string name="search_placeholder_videos">Search videos, channels...</string>
+    <string name="search_placeholder_music">Find songs, artists, or albums…</string>
+    <string name="search_placeholder_videos">Find videos or channels…</string>
     <string name="badge_song">Song</string>
     <string name="badge_video">Video</string>
     <string name="badge_live">LIVE</string>
@@ -1891,9 +1891,9 @@
     <string name="topic_sports">Sports</string>
     <string name="topic_learning">Learning</string>
     <string name="search_explore_title">Explore</string>
-    <string name="trending_now">Trending now</string>
-    <string name="search_video_idle_hint">Search for videos, channels and playlists</string>
-    <string name="browse_your_library">Browse Your Library</string>
+    <string name="trending_now">Rising right now</string>
+    <string name="search_video_idle_hint">Discover videos, channels, and playlists</string>
+    <string name="browse_your_library">Explore your library</string>
     <string name="section_channels">Channels</string>
     <string name="section_playlists">Playlists</string>
     <string name="section_artists">Artists</string>
@@ -1917,10 +1917,10 @@
     <string name="spin_empty_hint">Play or like a few songs and they will turn up here.</string>
     <string name="source_youtube_videos">YouTube Videos</string>
     <string name="source_youtube_music">YouTube Music</string>
-    <string name="source_local_library">Local Library</string>
-    <string name="search_no_results">No results found</string>
+    <string name="source_local_library">On this device</string>
+    <string name="search_no_results">Nothing matched your search</string>
     <string name="search_top_result">Top result</string>
-    <string name="search_no_results_hint">Try different keywords or filters</string>
+    <string name="search_no_results_hint">Try broader keywords or switch your source filter</string>
     <string name="thats_everything">That\'s everything</string>
     <string name="cd_clear">Clear</string>
     <string name="cd_voice_search">Search by voice</string>
@@ -2046,14 +2046,14 @@
     <string name="sp_nav_standard">Standard</string>
 
     <!-- Hub category explanations (long press) -->
-    <string name="si_hub_account">Connect a YouTube Music account to bring in your playlists, likes, history and subscriptions. Veyraq works fully signed out; signing in unlocks the personalised feeds.</string>
-    <string name="si_hub_appearance">Everything about how Veyraq looks and feels: theme, colors, app icon, display size, Home layout, navigation style and touch feedback.</string>
+    <string name="si_hub_account">Connect an account to load your playlists, likes, history, and subscriptions. Veyraq works signed out; signing in unlocks personalized mixes.</string>
+    <string name="si_hub_appearance">Customize Veyraq\'s look and feel: theme, Liquid Glass, colors, app icon, display scale, Home layout, and haptics.</string>
     <string name="si_hub_player">Choose between eight now-playing designs and control how the player uses album artwork colors.</string>
     <string name="si_hub_playback">Song transitions, volume levelling, queue behavior, and streaming quality chosen per network.</string>
     <string name="si_hub_content">Switch between music and video mode, go fully offline, and tune Shorts, feeds and recommendations.</string>
     <string name="si_hub_subscriptions">Manage followed channels, choose whether they live on this device or your account, and how the feed refreshes.</string>
     <string name="si_hub_sponsorblock">Skips sponsor reads and other segments in videos automatically, using community-submitted timestamps. Off by default.</string>
-    <string name="si_hub_storage">Where downloads are kept, what gets cached for instant replays, and how much space Veyraq is allowed to use.</string>
+    <string name="si_hub_storage">Manage offline download folders, instant-replay audio cache, and storage limits.</string>
     <string name="si_hub_notifications">Alerts for new uploads from channels you follow, and live status-bar progress for downloads and playback.</string>
     <string name="si_hub_local_library">Show music files already on this device alongside YouTube Music in your library.</string>
     <string name="si_hub_backup">Save settings, playlists, history and stats into one file you can restore on any device.</string>
@@ -2295,7 +2295,7 @@
     <string name="lib_pl_sort_creator">Creator</string>
     <string name="lib_pl_sort_custom">Custom order</string>
     <string name="lib_pl_arrange_title">Arrange playlists</string>
-    <string name="lib_pl_arrange_hint">Drag a playlist by its handle. Choose Custom order again to come back here.</string>
+    <string name="lib_pl_arrange_hint">Drag the handle to reorder playlists. Select Custom order anytime to edit again.</string>
     <string name="pl_sort_custom">Playlist order</string>
     <string name="pl_sort_title">Title</string>
     <string name="pl_sort_artist">Artist</string>
