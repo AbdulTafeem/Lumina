@@ -1598,7 +1598,7 @@ private fun SettingsHub(
 
     val storageValue = buildString {
         append(if (privateDownloadsEnabled) "Private downloads" else "Downloads/Veyraq")
-        append(" Â· ")
+        append(" · ")
         append(
             if (cacheEnabled) {
                 "${com.ivor.ivormusic.data.CacheManager.formatSize(currentCacheSize)} cached"
@@ -2676,7 +2676,7 @@ private fun ExpressiveAboutDialog(
                                 SettingsDivider()
                                 AboutDetailRow(
                                     stringResource(R.string.about_device),
-                                    "Android ${android.os.Build.VERSION.RELEASE} Â· API ${android.os.Build.VERSION.SDK_INT}",
+                                    "Android ${android.os.Build.VERSION.RELEASE} · API ${android.os.Build.VERSION.SDK_INT}",
                                 )
                             }
                         }
@@ -3426,7 +3426,7 @@ private fun FolderItem(
 
 /**
  * Playful picker for the Shorts action rail: each action is a large shaped
- * toggle that previews the real rail button â€” shown buttons sit plump in
+ * toggle that previews the real rail button — shown buttons sit plump in
  * the same cookie shape the rail uses for its active state, hidden ones
  * deflate into a small dimmed circle. Tap to flip; changes apply live.
  */
