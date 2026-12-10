@@ -418,7 +418,7 @@ private fun WelcomePage() {
         Spacer(modifier = Modifier.height(8.dp))
 
         MorphingHero(icon = Icons.Rounded.GraphicEq)
-        Box(modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), CircleShape).padding(horizontal = 14.dp, vertical = 5.dp)) { Text("VEYRAQ • LIQUID GLASS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
+        Box(modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)).border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), CircleShape).padding(horizontal = 14.dp, vertical = 5.dp)) { Text(stringResource(R.string.app_name).uppercase() + " • MUSIC & VIDEO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer) }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -897,16 +897,17 @@ private fun OnboardingPageScaffold(
     }
 }
 
-/** Hero for the welcome page: a shape morphing between two expressive forms. */
+/** Hero for the Veyraq welcome page: layered morphing prism polygons with an optical halo. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MorphingHero(icon: ImageVector) {
+    val reduceMotion = LocalGlassTokens.current?.reduceMotion ?: false
     val transition = rememberInfiniteTransition(label = "heroMorph")
     val morphProgress by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(4200, easing = FastOutSlowInEasing),
+            animation = tween(4400, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "morphProgress"
@@ -915,36 +916,55 @@ private fun MorphingHero(icon: ImageVector) {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(45000, easing = LinearEasing)
+            animation = tween(48000, easing = LinearEasing)
         ),
         label = "heroRotation"
     )
-    val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst) }
+    val effectiveMorph = if (reduceMotion) 0.35f else morphProgress
+    val effectiveRotation = if (reduceMotion) 0f else rotation
+    val outerMorph = remember { Morph(MaterialShapes.Flower, MaterialShapes.Cookie12Sided) }
+    val innerMorph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst) }
 
     Box(contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
-                .size(132.dp)
-                .graphicsLayer { rotationZ = rotation }
-                .clip(MorphShape(morph, morphProgress))
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .size(164.dp)
+                .graphicsLayer { rotationZ = -effectiveRotation * 0.65f }
+                .clip(MorphShape(outerMorph, effectiveMorph))
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f))
+        )
+        Box(
+            modifier = Modifier
+                .size(128.dp)
+                .graphicsLayer { rotationZ = effectiveRotation }
+                .clip(MorphShape(innerMorph, effectiveMorph))
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                    )
+                )
         )
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(56.dp)
+            modifier = Modifier.size(54.dp)
         )
     }
 }
 
-/** Page icon inside a slowly rotating expressive shape. */
+/** Page icon inside a dual-layer expressive polygon badge. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ShapeIconBadge(
     icon: ImageVector,
     shape: RoundedPolygon,
-    size: Dp = 76.dp
+    size: Dp = 80.dp
 ) {
+    val reduceMotion = LocalGlassTokens.current?.reduceMotion ?: false
     val transition = rememberInfiniteTransition(label = "badgeSpin")
     val rotation by transition.animateFloat(
         initialValue = 0f,
@@ -954,12 +974,20 @@ private fun ShapeIconBadge(
         ),
         label = "badgeRotation"
     )
+    val effectiveRotation = if (reduceMotion) 0f else rotation
 
     Box(contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
+                .size(size + 14.dp)
+                .graphicsLayer { rotationZ = -effectiveRotation * 0.5f }
+                .clip(PolygonShape(MaterialShapes.SoftBurst))
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.36f))
+        )
+        Box(
+            modifier = Modifier
                 .size(size)
-                .graphicsLayer { rotationZ = rotation }
+                .graphicsLayer { rotationZ = effectiveRotation }
                 .clip(PolygonShape(shape))
                 .background(MaterialTheme.colorScheme.primaryContainer)
         )
@@ -1198,27 +1226,18 @@ private fun OnboardingGlassCard(
     onClick: (() -> Unit)? = null,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
 ) {
-    val quality = LocalGlassQuality.current
     val shape = RoundedCornerShape(cornerRadius)
     val clickableMod = if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier
-    if (quality != GlassQuality.OFF) {
-        val tokens = LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens(quality = quality)
-        GlassSurface(
-            modifier = modifier.then(clickableMod),
-            shape = shape,
-            cornerRadius = cornerRadius,
-            tokens = tokens,
-            enableTextScrim = true,
-            content = content
-        )
-    } else {
-        Surface(
-            shape = shape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = modifier.then(clickableMod)
-        ) {
-            Box(content = content)
-        }
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = androidx.compose.foundation.BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        ),
+        modifier = modifier.then(clickableMod)
+    ) {
+        Box(content = content)
     }
 }
 
