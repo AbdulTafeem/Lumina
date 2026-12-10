@@ -337,7 +337,7 @@ fun PosterPlayerSheetContent(
                                 size = 44.dp
                             ) {
                                 Icon(
-                                    com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse",
+                                    Icons.Default.KeyboardArrowDown, "Collapse",
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -528,8 +528,7 @@ fun PosterPlayerSheetContent(
                                             size = 52.dp
                                         ) {
                                             Icon(
-                                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous",
-                                                tint = Color.White,
+                                                Icons.Default.SkipPrevious, "Previous",
                                                 modifier = Modifier.size(30.dp)
                                             )
                                         }
@@ -555,10 +554,9 @@ fun PosterPlayerSheetContent(
                                                 )
                                             } else {
                                                 Icon(
-                                                    if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause
-                                                    else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                                                    if (isPlaying) Icons.Rounded.Pause
+                                                    else Icons.Rounded.PlayArrow,
                                                     if (isPlaying) "Pause" else "Play",
-                                                    tint = scrim,
                                                     modifier = Modifier.size(34.dp)
                                                 )
                                             }
@@ -574,8 +572,7 @@ fun PosterPlayerSheetContent(
                                             size = 52.dp
                                         ) {
                                             Icon(
-                                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next",
-                                                tint = Color.White,
+                                                Icons.Default.SkipNext, "Next",
                                                 modifier = Modifier.size(30.dp)
                                             )
                                         }

@@ -3762,7 +3762,7 @@ internal fun PlayerCentreTransport(
         ) {
             if (showEnds) {
                 QueueSkipButton(
-                    icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious,
+                    icon = Icons.Rounded.SkipPrevious,
                     contentDescription = stringResource(R.string.cd_previous),
                     enabled = hasPrevious,
                     onClick = onPrevious,
@@ -3788,7 +3788,7 @@ internal fun PlayerCentreTransport(
             }
             if (showEnds) {
                 QueueSkipButton(
-                    icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
+                    icon = Icons.Rounded.SkipNext,
                     contentDescription = stringResource(R.string.cd_next),
                     enabled = hasNext,
                     onClick = onNext,
@@ -4356,7 +4356,7 @@ fun ExpressivePlayPauseButton(
                 // Animated Icon with Scale/Rotate transition potential (kept simple for now)
                 val iconSize = size * 0.45f
                 Icon(
-                    imageVector = if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = if (isPlaying) stringResource(R.string.cd_pause) else stringResource(R.string.cd_play),
                     modifier = Modifier.size(iconSize)
                 )

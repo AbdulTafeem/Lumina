@@ -248,7 +248,7 @@ fun VideoThumbnail(
                 // Drawn under the frame rather than instead of it, so a file whose
                 // thumbnail could not be decoded still reads as a video.
                 Icon(
-                    imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                    imageVector = Icons.Rounded.PlayArrow,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
                     modifier = Modifier.size(indicatorSize * 0.6f)

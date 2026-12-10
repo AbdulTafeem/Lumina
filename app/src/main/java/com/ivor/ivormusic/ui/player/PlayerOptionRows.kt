@@ -74,7 +74,7 @@ import com.ivor.ivormusic.ui.components.SongArtwork
 internal fun OptionGroup(content: @Composable ColumnScope.() -> Unit) {
     com.ivor.ivormusic.ui.components.SegmentedColumn(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.74f),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         content = content
     )
 }
@@ -82,7 +82,7 @@ internal fun OptionGroup(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun OptionRowDivider() {
     // The segment gaps separate rows inside a group.
-    // Always draw crisp hairline divider inside GlassSurface OptionGroup
+    if (com.ivor.ivormusic.ui.components.LocalInSegmentedColumn.current) return
     HorizontalDivider(
         // Indented past the icon column, so the divider separates the labels
         // rather than cutting the row in half.
@@ -129,7 +129,7 @@ internal fun OptionRow(
             .fillMaxWidth()
             // A minimum rather than a fixed height: the labels grow with the
             // user's font scale instead of being cut off by a literal.
-            .heightIn(min = 50.dp)
+            .heightIn(min = 56.dp)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -226,7 +226,7 @@ internal fun OptionTile(
     val container by animateColorAsState(
         targetValue = when {
             selected -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.52f)
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh
         },
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "optionTileContainer"
@@ -240,7 +240,7 @@ internal fun OptionTile(
 
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 74.dp),
+        modifier = modifier.heightIn(min = 86.dp),
         enabled = enabled,
         shape = RoundedCornerShape(corner),
         color = container,

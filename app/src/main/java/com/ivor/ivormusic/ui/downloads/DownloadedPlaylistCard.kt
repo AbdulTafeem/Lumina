@@ -181,7 +181,7 @@ internal fun DownloadedPlaylistCard(
                 shapes = IconButtonDefaults.shapes()
             ) {
                 Icon(
-                    imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                    imageVector = Icons.Rounded.PlayArrow,
                     contentDescription = stringResource(R.string.action_play_all),
                     modifier = Modifier.size(20.dp)
                 )

@@ -1166,7 +1166,7 @@ internal fun SpotlightSectionHeader(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                        imageVector = Icons.Rounded.PlayArrow,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(16.dp),

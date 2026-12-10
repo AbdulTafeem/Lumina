@@ -2178,7 +2178,7 @@ private fun PlayerSettingsSections(
             if (showEndBehavior) {
                 add { modifier ->
                     com.ivor.ivormusic.ui.player.OptionTile(
-                        icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                        icon = Icons.Rounded.PlayArrow,
                         label = stringResource(R.string.vpc_autoplay),
                         selected = autoplayEnabled,
                         modifier = modifier,
@@ -2780,7 +2780,7 @@ private fun ChaptersSheet(
                     }
                     if (isActive) {
                         Icon(
-                            com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                            Icons.Rounded.PlayArrow,
                             contentDescription = stringResource(R.string.cd_now_playing),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)

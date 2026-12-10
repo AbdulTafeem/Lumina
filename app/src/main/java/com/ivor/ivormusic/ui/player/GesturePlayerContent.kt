@@ -332,65 +332,62 @@ private fun GestureNowPlayingView(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Collapse button (Liquid Glass circle)
-                com.ivor.ivormusic.ui.theme.GlassSurface(
+                // Collapse button
+                FilledIconButton(
+                    onClick = onCollapse,
                     shape = CircleShape,
-                    cornerRadius = 24.dp,
-                    accentColor = primaryColor,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.size(48.dp)
                 ) {
-                    IconButton(onClick = onCollapse, modifier = Modifier.fillMaxSize()) {
-                        Icon(
-                            Icons.Default.KeyboardArrowDown,
-                            "Collapse",
-                            tint = onSurfaceColor,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
+                    Icon(Icons.Default.KeyboardArrowDown, "Collapse", modifier = Modifier.size(28.dp))
                 }
                 
-                // Lyrics Toggle Button (Liquid Glass capsule)
-                com.ivor.ivormusic.ui.theme.GlassSurface(
-                    shape = CircleShape,
-                    cornerRadius = 24.dp,
-                    accentColor = primaryColor,
-                    tintColor = if (showLyrics) primaryColor.copy(alpha = 0.42f) else null,
-                    modifier = Modifier.clickable(onClick = onToggleLyrics)
+                // Lyrics Toggle Button (center)
+                Surface(
+                    onClick = onToggleLyrics,
+                    shape = RoundedCornerShape(24.dp),
+                    color = if (showLyrics) MaterialTheme.colorScheme.primary 
+                           else MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Lyrics,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
-                            tint = if (showLyrics) primaryColor else onSurfaceColor
+                            tint = if (showLyrics) MaterialTheme.colorScheme.onPrimary 
+                                   else MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (showLyrics) "Now Playing" else "Lyrics",
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (showLyrics) primaryColor else onSurfaceColor
+                            color = if (showLyrics) MaterialTheme.colorScheme.onPrimary 
+                                   else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
                 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    com.ivor.ivormusic.ui.theme.GlassSurface(
+                    FilledIconButton(
+                        onClick = onShowQueue,
                         shape = CircleShape,
-                        cornerRadius = 24.dp,
-                        accentColor = primaryColor,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
                         modifier = Modifier.size(48.dp)
                     ) {
-                        IconButton(onClick = onShowQueue, modifier = Modifier.fillMaxSize()) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.QueueMusic,
-                                "Queue",
-                                tint = onSurfaceColor,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                        Icon(
+                            Icons.AutoMirrored.Filled.QueueMusic,
+                            "Queue",
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 }
             }
@@ -671,8 +668,8 @@ private fun GesturePlayerToolbar(
     ) {
         HorizontalFloatingToolbar(
             expanded = true,
-            modifier = Modifier.scale(1.12f),
-            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = primaryColor.copy(alpha = 0.14f), toolbarContentColor = MaterialTheme.colorScheme.onSurface),
+            modifier = Modifier.scale(1.15f),
+            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
             floatingActionButton = {
                 // Use FAB for the favorite button (highlighted action)
                 FloatingToolbarDefaults.StandardFloatingActionButton(

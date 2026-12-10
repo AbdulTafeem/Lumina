@@ -75,7 +75,7 @@ internal fun ProofSheet(
                 Text(stringResource(R.string.recap_proof_sub), style = RecapType.small, color = scheme.onSurfaceVariant)
             }
             FilledTonalButton(onClick = onPlay) {
-                Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null)
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.recap_play))
             }

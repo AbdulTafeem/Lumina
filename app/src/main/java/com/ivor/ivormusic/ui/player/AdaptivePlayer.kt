@@ -666,7 +666,7 @@ internal fun LandscapeNowPlaying(
                             onClick = onCollapse,
                             contentDescription = stringResource(R.string.player_collapse)
                         ) {
-                            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, null, Modifier.size(26.dp))
+                            Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(26.dp))
                         }
                         Spacer(Modifier.weight(1f))
                         if (!withCompanion) {
@@ -764,7 +764,7 @@ internal fun LandscapeNowPlaying(
                         LandscapeSkipButton(
                             onClick = onPrevious,
                             contentDescription = stringResource(R.string.cd_previous)
-                        ) { Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, null, Modifier.size(30.dp)) }
+                        ) { Icon(Icons.Default.SkipPrevious, null, Modifier.size(30.dp)) }
                         MorphingPlayButton(
                             isPlaying = isPlaying,
                             showBuffering = isBuffering && playWhenReady && !isPlaying,
@@ -777,7 +777,7 @@ internal fun LandscapeNowPlaying(
                         LandscapeSkipButton(
                             onClick = onNext,
                             contentDescription = stringResource(R.string.cd_next)
-                        ) { Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, null, Modifier.size(30.dp)) }
+                        ) { Icon(Icons.Default.SkipNext, null, Modifier.size(30.dp)) }
                         LandscapeToggle(
                             checked = repeatMode != Player.REPEAT_MODE_OFF,
                             onCheckedChange = { viewModel.toggleRepeat() },

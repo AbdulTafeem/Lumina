@@ -402,9 +402,9 @@ private fun MiniPlayerPreview(customization: MiniPlayerCustomization, progress: 
 }
 
 private fun MiniPlayerButton.icon() = when (this) {
-    MiniPlayerButton.PREVIOUS -> com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious
-    MiniPlayerButton.PLAY_PAUSE -> com.ivor.ivormusic.ui.theme.VeyraqIcons.Play
-    MiniPlayerButton.NEXT -> com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext
+    MiniPlayerButton.PREVIOUS -> Icons.Rounded.SkipPrevious
+    MiniPlayerButton.PLAY_PAUSE -> Icons.Rounded.PlayArrow
+    MiniPlayerButton.NEXT -> Icons.Rounded.SkipNext
     MiniPlayerButton.LIKE -> Icons.Rounded.Favorite
     MiniPlayerButton.SHUFFLE -> Icons.Rounded.Shuffle
     MiniPlayerButton.REPEAT -> Icons.Rounded.Repeat

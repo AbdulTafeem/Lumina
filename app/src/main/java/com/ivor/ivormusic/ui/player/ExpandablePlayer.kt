@@ -702,23 +702,14 @@ fun ExpandablePlayer(
                     // Local songs carry albumArtUri, YouTube songs only a
                     // thumbnailUrl (Palette samples at 128px, so the normal
                     // -res thumbnail is plenty and never 404s like maxres)
-                    val playerColorScheme = androidx.compose.runtime.key(currentSong.id, MaterialTheme.colorScheme) {
+                    val playerColorScheme = androidx.compose.runtime.key(MaterialTheme.colorScheme) {
                         rememberArtworkColorScheme(
                             enabled = artworkColors,
                             albumArtUri = currentSong.albumArtUri?.toString()
-                                ?: currentSong.highResThumbnailUrl
                                 ?: currentSong.thumbnailUrl,
                             base = MaterialTheme.colorScheme
                         )
                     }
-                    val playerGlassTokens = remember(playerColorScheme, artworkColors) {
-                        playerColorScheme.toGlassTokens(
-                            accentOverride = if (artworkColors) playerColorScheme.primary else null
-                        )
-                    }
-                    androidx.compose.runtime.CompositionLocalProvider(
-                        com.ivor.ivormusic.ui.theme.LocalGlassTokens provides playerGlassTokens
-                    ) {
                     MaterialTheme(colorScheme = playerColorScheme) {
                     Box(
                         modifier = Modifier
@@ -765,7 +756,6 @@ fun ExpandablePlayer(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .then(if (styleWheel.isOpen) Modifier.blur(20.dp) else Modifier)
-                                .padding(top = if (expKittyActive) 22.dp else 0.dp)
                         ) {
                         // Any artwork can host the wheel's hold gesture
                         // through this local, without per-style plumbing.
@@ -999,7 +989,6 @@ fun ExpandablePlayer(
                                 onDismiss = { styleWheel.dismiss() }
                             )
                         }
-                    }
                     }
                     }
                 }

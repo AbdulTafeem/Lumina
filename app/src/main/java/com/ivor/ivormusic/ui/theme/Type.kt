@@ -12,9 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.googlefonts.Font
 import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.text.googlefonts.R as GoogleFontsR
+import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
+// Material 3 Expressive Typography using Roboto Flex Variable Font
+// Using FontVariation.width() for wider/condensed text styles
+
+// Google Font Provider
 val provider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
     providerPackage = "com.google.android.gms",
@@ -22,6 +27,8 @@ val provider = GoogleFont.Provider(
 )
 
 val RobotoFlexFont = GoogleFont("Roboto Flex")
+
+// Standard width (100f) - for body text and regular content
 val RobotoFlex = FontFamily(
     Font(
         googleFont = RobotoFlexFont,
@@ -35,6 +42,7 @@ val RobotoFlex = FontFamily(
 )
 
 val MontserratFont = GoogleFont("Montserrat")
+
 val MontserratFamily = FontFamily(
     Font(googleFont = MontserratFont, fontProvider = provider, weight = FontWeight.Black),
     Font(googleFont = MontserratFont, fontProvider = provider, weight = FontWeight.ExtraBold),
@@ -45,6 +53,10 @@ val MontserratFamily = FontFamily(
     Font(googleFont = MontserratFont, fontProvider = provider, weight = FontWeight.Light),
 )
 
+// Lyric faces (Customization -> Lyrics). Downloaded through the same Google
+// Fonts provider as the rest, so they cost nothing in the APK; where the
+// provider is missing the platform font stands in, as it does for Montserrat.
+// Each declares the weights the page offers, 500 to 800.
 private fun lyricFamily(name: String, weights: List<FontWeight>): FontFamily {
     val font = GoogleFont(name)
     return FontFamily(weights.map { Font(googleFont = font, fontProvider = provider, weight = it) })
@@ -54,18 +66,16 @@ private val LyricWeights = listOf(
     FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold
 )
 
-/** Inter: SF Pro Text/Display equivalent with crisp geometric clarity. */
+/** Inter: the open grotesque nearest Apple's SF Pro, the lyrics' default face. */
 val InterFamily = lyricFamily("Inter", LyricWeights)
 
-/** Plus Jakarta Sans: modern optical display face for headers and album titles. */
-val DisplayGlassFamily = lyricFamily("Plus Jakarta Sans", LyricWeights)
-
-/** Nunito: rounded face for lyrics. */
+/** Nunito: a rounded face for the lyrics. */
 val NunitoFamily = lyricFamily("Nunito", LyricWeights)
 
-/** Lora: book serif for lyrics. */
+/** Lora: a book serif for the lyrics; it stops at Bold, which stands in for ExtraBold. */
 val LoraFamily = lyricFamily("Lora", listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
 
+// Medium width (110f) - for section headers
 val RobotoFlexMediumWidth = FontFamily(
     Font(
         googleFont = RobotoFlexFont,
@@ -80,99 +90,32 @@ val RobotoFlexMediumWidth = FontFamily(
 
 val Typography = Typography(
     displayLarge = TextStyle(
-        fontFamily = DisplayGlassFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 44.sp,
-        letterSpacing = (-0.03).em,
-        lineHeight = 48.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = DisplayGlassFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 26.sp,
-        letterSpacing = (-0.02).em,
-        lineHeight = 32.sp,
+        fontFamily = MontserratFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 68.sp,
+        textGeometricTransform = TextGeometricTransform(scaleX = 1.5f), // Stretch horizontally
+        letterSpacing = (-0.05).em,
+        lineHeight = 0.8.em,
         platformStyle = PlatformTextStyle(includeFontPadding = false)
     ),
     headlineSmall = TextStyle(
-        fontFamily = DisplayGlassFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        letterSpacing = (-0.015).em,
-        lineHeight = 28.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    titleLarge = TextStyle(
-        fontFamily = DisplayGlassFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        letterSpacing = (-0.015).em,
-        lineHeight = 26.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    titleMedium = TextStyle(
-        fontFamily = InterFamily,
+        fontFamily = RobotoFlexMediumWidth,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        letterSpacing = (-0.2).sp,
-        lineHeight = 22.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    titleSmall = TextStyle(
-        fontFamily = InterFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        letterSpacing = (-0.15).sp,
-        lineHeight = 19.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
+        fontSize = 24.sp,
+        lineHeight = 32.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = InterFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 15.sp,
-        letterSpacing = (-0.15).sp,
-        lineHeight = 21.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = InterFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 13.5.sp,
-        letterSpacing = (-0.1).sp,
-        lineHeight = 18.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    bodySmall = TextStyle(
-        fontFamily = InterFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        letterSpacing = 0.sp,
-        lineHeight = 16.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    labelLarge = TextStyle(
-        fontFamily = InterFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
-        letterSpacing = (-0.1).sp,
-        lineHeight = 17.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
+        fontFamily = RobotoFlex,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.5.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = InterFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.5.sp,
-        letterSpacing = 0.1.sp,
-        lineHeight = 15.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
-    ),
-    labelSmall = TextStyle(
-        fontFamily = InterFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 10.5.sp,
-        letterSpacing = 0.15.sp,
-        lineHeight = 14.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false)
+        fontFamily = RobotoFlex,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp
     )
 )

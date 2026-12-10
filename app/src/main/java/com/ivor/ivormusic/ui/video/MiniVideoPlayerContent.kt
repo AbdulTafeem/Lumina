@@ -225,7 +225,7 @@ fun MiniVideoPlayerContent(
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
-                        imageVector = if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                        imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = if (isPlaying) pauseLabel else playLabel,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp)
@@ -336,8 +336,8 @@ fun MiniVideoPlayerContent(
             )
         ) {
             Icon(
-                imageVector = if (isPlaying) com.ivor.ivormusic.ui.theme.VeyraqIcons.Pause
-                    else com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                imageVector = if (isPlaying) Icons.Rounded.Pause
+                    else Icons.Rounded.PlayArrow,
                 contentDescription = if (isPlaying) pauseLabel else playLabel,
                 modifier = Modifier.size(24.dp)
             )

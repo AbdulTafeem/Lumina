@@ -414,7 +414,7 @@ fun ShortsPlayerOverlay(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                                imageVector = Icons.Rounded.PlayArrow,
                                 contentDescription = stringResource(R.string.cd_play),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(40.dp)
@@ -550,7 +550,7 @@ fun ShortsPlayerOverlay(
                 )
             ) {
                 Icon(
-                    imageVector = if (autoAdvance) com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext else Icons.Rounded.RepeatOne,
+                    imageVector = if (autoAdvance) Icons.Rounded.SkipNext else Icons.Rounded.RepeatOne,
                     contentDescription = stringResource(
                         if (autoAdvance) R.string.cd_shorts_auto_advance_on
                         else R.string.cd_shorts_auto_advance_off

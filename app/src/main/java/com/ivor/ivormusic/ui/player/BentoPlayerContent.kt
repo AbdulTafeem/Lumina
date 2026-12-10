@@ -200,7 +200,7 @@ fun BentoPlayerSheetContent(
                                 .fillMaxHeight()
                         ) {
                             Icon(
-                                com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse",
+                                Icons.Default.KeyboardArrowDown, "Collapse",
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -393,7 +393,7 @@ fun BentoPlayerSheetContent(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         ) {
                             Icon(
-                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous",
+                                Icons.Default.SkipPrevious, "Previous",
                                 modifier = Modifier.size(32.dp)
                             )
                         }
@@ -432,7 +432,7 @@ fun BentoPlayerSheetContent(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         ) {
                             Icon(
-                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next",
+                                Icons.Default.SkipNext, "Next",
                                 modifier = Modifier.size(32.dp)
                             )
                         }

@@ -227,7 +227,7 @@ fun StickerPlayerSheetContent(
                             size = 44.dp
                         ) {
                             Icon(
-                                com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse",
+                                Icons.Default.KeyboardArrowDown, "Collapse",
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -438,7 +438,7 @@ fun StickerPlayerSheetContent(
                             size = 56.dp
                         ) {
                             Icon(
-                                com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous",
+                                Icons.Default.SkipPrevious, "Previous",
                                 modifier = Modifier.size(28.dp)
                             )
                         }
@@ -448,7 +448,7 @@ fun StickerPlayerSheetContent(
                             field = onChip,
                             size = 56.dp
                         ) {
-                            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next", modifier = Modifier.size(28.dp))
+                            Icon(Icons.Default.SkipNext, "Next", modifier = Modifier.size(28.dp))
                         }
                         EditorialChip(
                             checked = isFavorite,

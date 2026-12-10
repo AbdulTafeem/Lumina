@@ -1,6 +1,5 @@
 package com.ivor.ivormusic.ui.player
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +34,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -65,8 +63,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.ivor.ivormusic.data.Song
+import com.ivor.ivormusic.data.isUnknownArtist
+import com.ivor.ivormusic.data.isUnknownTitle
+import com.ivor.ivormusic.ui.components.SongArtwork
 import com.ivor.ivormusic.ui.theme.IvorMusicTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -77,6 +77,7 @@ fun PlayerScreen(
 ) {
     val currentSong by viewModel.currentSong.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
+    val playerHaptics = rememberPlayerHaptics()
     val isBuffering by viewModel.isBuffering.collectAsState()
     val playWhenReady by viewModel.playWhenReady.collectAsState()
     val progress by viewModel.progress.collectAsState()
@@ -147,9 +148,10 @@ fun PlayerScreen(
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    if (currentSong?.albumArtUri != null || currentSong?.thumbnailUrl != null) {
-                        AsyncImage(
-                            model = currentSong?.highResThumbnailUrl ?: currentSong?.albumArtUri,
+                    val artSong = currentSong?.takeIf { it.albumArtUri != null || it.thumbnailUrl != null }
+                    if (artSong != null) {
+                        SongArtwork(
+                            song = artSong,
                             contentDescription = "Album Art",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
@@ -175,7 +177,7 @@ fun PlayerScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = (currentSong?.title.takeIf { !it.isNullOrBlank() && !it.startsWith("Unknown") } ?: "Untitled Song"),
+                        text = (currentSong?.title.takeIf { !isUnknownTitle(it) } ?: "Untitled Song"),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = (-0.5).sp,
@@ -191,7 +193,7 @@ fun PlayerScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = (currentSong?.artist.takeIf { !it.isNullOrBlank() && !it.startsWith("Unknown") } ?: "Unknown Artist"),
+                        text = (currentSong?.artist.takeIf { !isUnknownArtist(it) } ?: "Unknown Artist"),
                         style = MaterialTheme.typography.titleMedium,
                         color = onSurfaceVariantColor,
                         maxLines = 1,
@@ -218,21 +220,22 @@ fun PlayerScreen(
             // Wavy Progress Bar with Enhanced Styling
             Column(modifier = Modifier.fillMaxWidth()) {
                 Box(contentAlignment = Alignment.Center) {
-                    val progressFraction = if (duration > 0) progress.toFloat() / duration.toFloat() else 0f
-                    val animatedProgress by animateFloatAsState(
-                        targetValue = progressFraction,
-                        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
-                        label = "Progress"
+                    // Advanced from the clock each frame rather than eased toward
+                    // a once-a-second sample - see rememberSmoothProgress.
+                    val smoothProgress = rememberSmoothProgress(
+                        positionMs = progress,
+                        durationMs = duration,
+                        isPlaying = isPlaying
                     )
-                    
+
                     val thickStrokeWidth = with(LocalDensity.current) { 6.dp.toPx() }
                     val thickStroke = Stroke(width = thickStrokeWidth, cap = StrokeCap.Round)
 
-                    LinearWavyProgressIndicator(
-                        progress = { animatedProgress },
+                    ExpressiveScrubber(
+                        progress = { smoothProgress.value },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(12.dp),
+                            .height(scrubberTrackHeight(12.dp)),
                         stroke = thickStroke,
                         trackStroke = thickStroke,
                         color = primaryColor,
@@ -241,6 +244,7 @@ fun PlayerScreen(
 
                     // Transparent Slider for interaction
                     Slider(
+                        interactionSource = LocalPlayerScrubInteraction.current,
                         value = progress.toFloat(),
                         onValueChange = { viewModel.seekTo(it.toLong()) },
                         valueRange = 0f..(duration.toFloat().coerceAtLeast(1f)),
@@ -281,7 +285,7 @@ fun PlayerScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FilledIconButton(
-                    onClick = { viewModel.skipToPrevious() },
+                    onClick = { playerHaptics.skip(); viewModel.skipToPrevious() },
                     modifier = Modifier.size(64.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledIconButtonColors(
@@ -292,7 +296,10 @@ fun PlayerScreen(
                 }
 
                 FilledIconButton(
-                    onClick = { viewModel.togglePlayPause() },
+                    onClick = {
+                        playerHaptics.playPause(!viewModel.isPlaying.value)
+                        viewModel.togglePlayPause()
+                    },
                     modifier = Modifier.size(96.dp),
                     shapes = IconButtonDefaults.shapes(
                         shape = RoundedCornerShape(32.dp)
@@ -321,7 +328,7 @@ fun PlayerScreen(
                 }
 
                 FilledIconButton(
-                    onClick = { viewModel.skipToNext() },
+                    onClick = { playerHaptics.skip(); viewModel.skipToNext() },
                     modifier = Modifier.size(64.dp),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledIconButtonColors(

@@ -2360,7 +2360,7 @@ internal fun StorageSettingsPage(
                     SettingsDivider()
 
                     SettingsToggleRow(
-                        icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
+                        icon = Icons.Rounded.SkipNext,
                         title = stringResource(R.string.sp_playback_preload),
                         subtitle = stringResource(R.string.sp_playback_preload_sub),
                         enabled = playbackPreloadEnabled,

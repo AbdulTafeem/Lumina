@@ -3622,7 +3622,7 @@ private fun PlaylistTrackSwipeBackground(
     }
     val icon = when (action) {
         ThemePreferences.PLAYLIST_SWIPE_ACTION_REMOVE -> Icons.Rounded.DeleteOutline
-        ThemePreferences.PLAYLIST_SWIPE_ACTION_PLAY -> com.ivor.ivormusic.ui.theme.VeyraqIcons.Play
+        ThemePreferences.PLAYLIST_SWIPE_ACTION_PLAY -> Icons.Rounded.PlayArrow
         ThemePreferences.PLAYLIST_SWIPE_ACTION_QUEUE -> Icons.AutoMirrored.Rounded.QueueMusic
         else -> Icons.Rounded.MoreVert
     }

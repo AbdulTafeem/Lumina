@@ -101,7 +101,7 @@ internal fun VideoPlayerSettingsPage(onBack: () -> Unit) {
                     )
                     val centreChoices = VideoCentreButtons.entries
                     SettingsChoiceRow(
-                        icon = com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext,
+                        icon = Icons.Rounded.SkipNext,
                         title = stringResource(R.string.cz_video_centre),
                         subtitle = stringResource(R.string.cz_video_centre_sub),
                         labels = centreChoices.map { choice ->

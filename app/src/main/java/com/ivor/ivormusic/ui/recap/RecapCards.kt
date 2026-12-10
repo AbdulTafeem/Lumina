@@ -265,7 +265,7 @@ private fun SongCard(s: RecapStoryScope) {
         Spacer(Modifier.height(16.dp))
         Row(Modifier.rise(s.clock, 2.3f), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = { s.play(listOf(song.id), song.id) }) {
-                Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null)
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.recap_play))
             }
@@ -440,7 +440,7 @@ private fun ArtistCard(s: RecapStoryScope) {
         )
         Spacer(Modifier.height(14.dp))
         FilledTonalButton(onClick = { s.play(artist.songIds, null) }, modifier = Modifier.rise(s.clock, 1.6f)) {
-            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null)
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.recap_play_artist))
         }
@@ -785,7 +785,7 @@ private fun CameBackCard(s: RecapStoryScope) {
         )
         Spacer(Modifier.height(16.dp))
         FilledTonalButton(onClick = { s.play(listOf(back.song.id), back.song.id) }, modifier = Modifier.rise(s.clock, 3.05f)) {
-            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null)
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.recap_play))
         }
@@ -1041,7 +1041,7 @@ private fun NewArtistCard(s: RecapStoryScope) {
         )
         Spacer(Modifier.height(16.dp))
         FilledTonalButton(onClick = { s.play(listOf(newcomer.songId), newcomer.songId) }, modifier = Modifier.rise(s.clock, 0.45f)) {
-            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null)
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.recap_play))
         }
@@ -1064,7 +1064,7 @@ private fun OddHourCard(s: RecapStoryScope) {
         Line(dateText(context, play.timestamp, weekday = true), RecapType.body, Modifier.padding(top = 4.dp).rise(s.clock, 0.53f), color = quiet)
         Spacer(Modifier.height(16.dp))
         FilledTonalButton(onClick = { s.play(listOf(play.songId), play.songId) }, modifier = Modifier.rise(s.clock, 0.6f)) {
-            Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.Play, contentDescription = null)
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.recap_play))
         }

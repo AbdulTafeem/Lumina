@@ -544,7 +544,7 @@ private fun DeviceVideoRow(video: LocalVideo, onClick: () -> Unit) {
             // thumbnail could not be decoded still reads as a video rather than
             // as an empty rectangle.
             Icon(
-                com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                Icons.Rounded.PlayArrow,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
                 modifier = Modifier.size(22.dp),

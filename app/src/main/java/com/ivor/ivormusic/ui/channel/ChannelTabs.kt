@@ -408,7 +408,7 @@ private fun FeaturedVideoCard(
                 )
             }
             Icon(
-                imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                imageVector = Icons.Rounded.PlayArrow,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier
@@ -497,7 +497,7 @@ private fun FeaturedVideoCard(
                     )
                 }
                 Icon(
-                    imageVector = com.ivor.ivormusic.ui.theme.VeyraqIcons.Play,
+                    imageVector = Icons.Rounded.PlayArrow,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier
@@ -864,7 +864,7 @@ private fun ChannelPlaylistCard(
 @Composable
 private fun ChannelEmptyState(tabKind: ChannelTabKind) {
     val (icon, message) = when (tabKind) {
-        ChannelTabKind.SHORTS -> com.ivor.ivormusic.ui.theme.VeyraqIcons.Play to "This channel hasn't posted any Shorts"
+        ChannelTabKind.SHORTS -> Icons.Rounded.PlayArrow to "This channel hasn't posted any Shorts"
         ChannelTabKind.LIVE -> Icons.Rounded.Visibility to "No past or upcoming live streams"
         ChannelTabKind.PLAYLISTS -> Icons.Rounded.VideoLibrary to "No public playlists"
         ChannelTabKind.POSTS -> Icons.AutoMirrored.Rounded.Article to "No community posts yet"

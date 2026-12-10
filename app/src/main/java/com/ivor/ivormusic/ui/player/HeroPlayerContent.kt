@@ -369,7 +369,7 @@ fun HeroPlayerSheetContent(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             HeroChromeButton(onClick = onCollapse, field = field, ink = ink) {
-                                Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.ChevronDown, "Collapse", modifier = Modifier.size(26.dp))
+                                Icon(Icons.Default.KeyboardArrowDown, "Collapse", modifier = Modifier.size(26.dp))
                             }
                             Spacer(Modifier.weight(1f))
                             HeroChromeButton(
@@ -515,13 +515,13 @@ fun HeroPlayerSheetContent(
                                         onClick = { playerHaptics.skip(); viewModel.skipToPrevious() },
                                         ink = ink
                                     ) {
-                                        Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipPrevious, "Previous", modifier = Modifier.size(30.dp))
+                                        Icon(Icons.Default.SkipPrevious, "Previous", modifier = Modifier.size(30.dp))
                                     }
                                     HeroSkipPill(
                                         onClick = { playerHaptics.skip(); viewModel.skipToNext() },
                                         ink = ink
                                     ) {
-                                        Icon(com.ivor.ivormusic.ui.theme.VeyraqIcons.SkipNext, "Next", modifier = Modifier.size(30.dp))
+                                        Icon(Icons.Default.SkipNext, "Next", modifier = Modifier.size(30.dp))
                                     }
                                 }
                                 Row(
