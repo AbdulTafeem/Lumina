@@ -1846,7 +1846,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .then(
                         if (stdGlassActive) {
-                            Modifier.liquidGlassBackdrop(cornerRadius = 0.dp, elevated = true)
+                            Modifier.liquidGlassBackdrop(tokens = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens(), cornerRadius = 0.dp)
                         } else Modifier
                     )
                     .navBarScrub(navScrub)

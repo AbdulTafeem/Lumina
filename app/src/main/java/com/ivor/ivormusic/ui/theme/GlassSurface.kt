@@ -157,7 +157,7 @@ fun Modifier.liquidGlassBackdrop(
         .drawWithContent {
             val w = size.width
             val h = size.height
-            if (false && w > 1f && h > 1f && !activeRecordingBackdropLayers.contains(backdropLayer) && !activeRecordingBackdropLayers.contains(localLayer)) {
+            if (w > 1f && h > 1f && !activeRecordingBackdropLayers.contains(backdropLayer) && !activeRecordingBackdropLayers.contains(localLayer)) {
                 val recorded = runCatching {
                     activeRecordingBackdropLayers.add(localLayer)
                     try {

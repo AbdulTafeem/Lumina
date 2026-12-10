@@ -872,6 +872,12 @@ fun VideoPlayerOverlay(
                 )
                 .height(height.coerceAtLeast(0.dp))
         ) {
+        val videoMiniGlassQuality = if (com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current) {
+            com.ivor.ivormusic.ui.theme.LocalGlassQuality.current
+        } else {
+            com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+        }
+        val videoMiniGlassActive = !showExpandedSurface && videoMiniGlassQuality != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
         Surface(
             // Surface's own onClick rather than a .clickable in the chain
             // outside it: the ripple is clipped by the component's shape, so
@@ -883,13 +889,24 @@ fun VideoPlayerOverlay(
                 .fillMaxSize()
                 .then(miniBarGestures),
             shape = RoundedCornerShape(cornerRadius.coerceAtLeast(0.dp)),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = if (showExpandedSurface) 0.dp else 4.dp,
-            shadowElevation = if (showExpandedSurface) 0.dp else MINI_VIDEO_BAR_SHADOW
+            color = if (videoMiniGlassActive) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = if (showExpandedSurface || videoMiniGlassActive) 0.dp else 4.dp,
+            shadowElevation = if (showExpandedSurface || videoMiniGlassActive) 0.dp else MINI_VIDEO_BAR_SHADOW
         ) {
              if (showExpandedSurface) {
                  // Full Screen Content, under the curtain transition.
                  expandedPage()
+             } else if (videoMiniGlassActive) {
+                 val resolvedRadius = cornerRadius.coerceAtLeast(0.dp)
+                 com.ivor.ivormusic.ui.theme.GlassSurface(
+                     modifier = Modifier.fillMaxSize(),
+                     shape = RoundedCornerShape(resolvedRadius),
+                     cornerRadius = resolvedRadius,
+                     qualityOverride = videoMiniGlassQuality,
+                     enableTextScrim = true
+                 ) {
+                     MiniVideoPlayerContent(viewModel = viewModel, skipState = miniSkip, floating = floatingMini)
+                 }
              } else {
                  // Mini Player Content. Tap and both drags are handled by the
                  // Surface above, so the bar itself only draws and offers its
