@@ -129,7 +129,7 @@ fun MiniPlayerContent(
     val playerHaptics = rememberPlayerHaptics()
     // What sits on the pill. It follows the pill's own colour: the container
     // is painted by ExpandablePlayer from the same setting.
-    val isGlassActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+    val isGlassActive = com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
     val contentColor = if (isGlassActive || customization.color == MiniPlayerColor.NEUTRAL) {
         MaterialTheme.colorScheme.onSurface
     } else {
@@ -210,7 +210,7 @@ fun MiniPlayerContent(
     ) {
         // Behind everything, clipped by the pill: a Surface stacks its
         // children, so this simply sits under the row.
-        if (progressStyle.showsFill && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current == com.ivor.ivormusic.ui.theme.GlassQuality.OFF) {
+        if (progressStyle.showsFill && (!com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current || com.ivor.ivormusic.ui.theme.LocalGlassQuality.current == com.ivor.ivormusic.ui.theme.GlassQuality.OFF)) {
             MiniProgressFill(progress = progressNow, isPlaying = isPlaying, detailAlpha = detailAlpha)
         }
         Row(

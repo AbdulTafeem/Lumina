@@ -1,6 +1,7 @@
 package com.ivor.ivormusic.ui.home
 
 import com.ivor.ivormusic.ui.theme.liquidGlassBackdrop
+import com.ivor.ivormusic.ui.theme.toGlassTokens
 import com.ivor.ivormusic.ui.theme.recordGlassBackdrop
 
 import android.Manifest
@@ -1837,7 +1838,7 @@ fun HomeScreen(
                 )
             }
         } else if (nonExpressiveNavigationBar) {
-            val stdGlassActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+            val stdGlassActive = com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
             NavigationBar(
                 containerColor = if (stdGlassActive) Color.Transparent else androidx.compose.material3.NavigationBarDefaults.containerColor,
                 modifier = Modifier
@@ -1888,113 +1889,162 @@ fun HomeScreen(
                     androidx.compose.animation.scaleOut(targetScale = 0.9f),
                 modifier = Modifier.align(Alignment.BottomCenter)
             ) {
-            val glassNavActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
-            if (glassNavActive) {
-                val glassNavItems = remember(navTabs) {
-                    navTabs.map { (index, label, icons) ->
-                        com.ivor.ivormusic.ui.theme.GlassNavTabItem(
-                            index = index,
-                            label = label,
-                            selectedIcon = icons.first,
-                            unselectedIcon = icons.second
-                        )
+            val glassNavActive = com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+            val activeGlassTokens = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current ?: MaterialTheme.colorScheme.toGlassTokens()
+            var navTouchOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+            var navPressed by remember { mutableStateOf(false) }
+            val navPressScale by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (glassNavActive && navPressed) 0.97f else 1f,
+                animationSpec = if (activeGlassTokens.reduceMotion) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(
+                    dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
+                ),
+                label = "floatingNavGlassPressScale"
+            )
+            val scheme = MaterialTheme.colorScheme
+            val glassNavBackdropModifier = if (glassNavActive) {
+                Modifier
+                    .graphicsLayer {
+                        scaleX = navPressScale
+                        scaleY = navPressScale
                     }
-                }
-                com.ivor.ivormusic.ui.theme.GlassNavBar(
-                    tabs = glassNavItems,
-                    selectedIndex = navScrub.hoveredTab ?: selectedTab,
-                    onSelectTab = { selectNavTab(it) },
-                    showLabels = homeNavigation.tabLabels != com.ivor.ivormusic.data.NavTabLabels.NEVER,
-                    collapseFraction = {
-                        val bubble = miniBubbleFraction.value.coerceIn(0f, 1f)
-                        val scroll = if (barHidesOnScroll) floatingToolbarState.hiddenFraction() else 0f
-                        maxOf(bubble, scroll)
-                    },
-                    modifier = Modifier
-                        .navigationBarsPadding()
-                        .padding(bottom = 16.dp)
-                        .navBarScrub(navScrub)
-                )
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            navTouchOffset = down.position
+                            navPressed = true
+                            do {
+                                val event = awaitPointerEvent()
+                                event.changes.firstOrNull()?.let { navTouchOffset = it.position }
+                            } while (event.changes.any { it.pressed })
+                            navPressed = false
+                        }
+                    }
+                    .liquidGlassBackdrop(
+                        tokens = activeGlassTokens,
+                        cornerRadius = 32.dp,
+                        touchOffset = navTouchOffset
+                    )
             } else {
-            HorizontalFloatingToolbar(
-                expanded = true,
-                scrollBehavior = if (barHidesOnScroll) floatingToolbarScrollBehavior else null,
-                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
-                content = {
-                    navTabs.forEach { (index, label, icons) ->
-                        val selected = (navScrub.hoveredTab ?: selectedTab) == index
-                        val (filledIcon, outlinedIcon) = icons
-
-                        val animatedPadding by androidx.compose.animation.core.animateDpAsState(
-                            targetValue = if (selected) 20.dp else 12.dp,
-                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                            label = "padding"
+                Modifier
+            }
+            Box(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = 16.dp)
+                    .navBarScrub(navScrub)
+                    .then(glassNavBackdropModifier)
+            ) {
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    scrollBehavior = if (barHidesOnScroll) floatingToolbarScrollBehavior else null,
+                    colors = if (glassNavActive) {
+                        FloatingToolbarDefaults.standardFloatingToolbarColors(
+                            toolbarContainerColor = Color.Transparent
                         )
+                    } else {
+                        FloatingToolbarDefaults.standardFloatingToolbarColors()
+                    },
+                    content = {
+                        navTabs.forEach { (index, label, icons) ->
+                            val selected = (navScrub.hoveredTab ?: selectedTab) == index
+                            val (filledIcon, outlinedIcon) = icons
 
-                        val animatedContainerColor by androidx.compose.animation.animateColorAsState(
-                            targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                            animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
-                            label = "containerColor"
-                        )
+                            val animatedPadding by androidx.compose.animation.core.animateDpAsState(
+                                targetValue = if (selected) 20.dp else 12.dp,
+                                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                                label = "padding"
+                            )
 
-                        val animatedContentColor by androidx.compose.animation.animateColorAsState(
-                            targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                            animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
-                            label = "contentColor"
-                        )
+                            val animatedContainerColor by androidx.compose.animation.animateColorAsState(
+                                targetValue = when {
+                                    !selected -> Color.Transparent
+                                    glassNavActive -> scheme.primary.copy(alpha = 0.22f)
+                                    else -> scheme.primaryContainer
+                                },
+                                animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
+                                label = "containerColor"
+                            )
 
-                        Surface(
-                            selected = selected,
-                            onClick = { selectNavTab(index) },
-                            shape = CircleShape,
-                            color = animatedContainerColor,
-                            contentColor = animatedContentColor,
-                            modifier = Modifier
-                                .height(48.dp)
-                                .navBarScrubItem(navScrub, index)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(horizontal = animatedPadding)
-                                    .animateContentSize(
-                                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-                                    ),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = if (selected) filledIcon else outlinedIcon,
-                                    contentDescription = label,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                androidx.compose.animation.AnimatedVisibility(
-                                    visible = when (homeNavigation.tabLabels) {
-                                        com.ivor.ivormusic.data.NavTabLabels.ALWAYS -> true
-                                        com.ivor.ivormusic.data.NavTabLabels.NEVER -> false
-                                        else -> selected
-                                    },
-                                    enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandHorizontally(
-                                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-                                    ),
-                                    exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkHorizontally(
-                                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-                                    )
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1
+                            val animatedContentColor by androidx.compose.animation.animateColorAsState(
+                                targetValue = when {
+                                    selected && glassNavActive -> scheme.primary
+                                    selected -> scheme.onPrimaryContainer
+                                    glassNavActive -> scheme.onSurface
+                                    else -> scheme.onSurfaceVariant
+                                },
+                                animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
+                                label = "contentColor"
+                            )
+
+                            val pillBorderModifier = if (glassNavActive && selected) {
+                                Modifier.border(
+                                    width = 1.dp,
+                                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                        listOf(
+                                            scheme.onSurface.copy(alpha = 0.28f),
+                                            scheme.primary.copy(alpha = 0.35f)
                                         )
+                                    ),
+                                    shape = CircleShape
+                                )
+                            } else {
+                                Modifier
+                            }
+
+                            Surface(
+                                selected = selected,
+                                onClick = { selectNavTab(index) },
+                                shape = CircleShape,
+                                color = animatedContainerColor,
+                                contentColor = animatedContentColor,
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .then(pillBorderModifier)
+                                    .navBarScrubItem(navScrub, index)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .padding(horizontal = animatedPadding)
+                                        .animateContentSize(
+                                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
+                                        ),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = if (selected) filledIcon else outlinedIcon,
+                                        contentDescription = label,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    androidx.compose.animation.AnimatedVisibility(
+                                        visible = when (homeNavigation.tabLabels) {
+                                            com.ivor.ivormusic.data.NavTabLabels.ALWAYS -> true
+                                            com.ivor.ivormusic.data.NavTabLabels.NEVER -> false
+                                            else -> selected
+                                        },
+                                        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandHorizontally(
+                                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
+                                        ),
+                                        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkHorizontally(
+                                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
+                                        )
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-            )
+                )
             }
             }
         }

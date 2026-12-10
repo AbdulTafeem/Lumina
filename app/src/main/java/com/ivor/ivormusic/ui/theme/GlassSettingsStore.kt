@@ -32,11 +32,8 @@ object GlassSettingsStore {
     }
 
     fun getQuality(context: Context): GlassQuality {
-        if (!isGlassNavAndMiniPlayerEnabled(context)) return GlassQuality.OFF
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val stored = prefs.getInt(KEY_QUALITY, GlassQuality.FULL.storageValue)
-        val resolved = GlassQuality.fromValue(stored)
-        return if (resolved == GlassQuality.OFF) GlassQuality.FULL else resolved
+        return GlassQuality.fromValue(prefs.getInt(KEY_QUALITY, GlassQuality.FULL.storageValue))
     }
 
     fun setQuality(context: Context, quality: GlassQuality) {

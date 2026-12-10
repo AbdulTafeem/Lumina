@@ -92,4 +92,5 @@ fun ColorScheme.toGlassTokens(
 }
 
 val LocalGlassQuality = staticCompositionLocalOf { GlassQuality.FULL }
+val LocalGlassNavMini = staticCompositionLocalOf { true }
 val LocalGlassTokens = staticCompositionLocalOf<GlassTokens?> { null }

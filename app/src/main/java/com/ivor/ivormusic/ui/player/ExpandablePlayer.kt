@@ -558,11 +558,11 @@ fun ExpandablePlayer(
             // No drop shadow: the pill stands off the page by its container
             // tone alone. A shadow under it read as cheap, and under the
             // bubble as a smudge. [judgement October 2026]
-            color = if (com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) Color.Transparent else containerColor
+            color = if (com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) Color.Transparent else containerColor
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 val glassMiniAlpha = (1f - expandProgress * 2.5f).coerceIn(0f, 1f)
-                val glassQuality = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current
+                val glassQuality = if (com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current) com.ivor.ivormusic.ui.theme.LocalGlassQuality.current else com.ivor.ivormusic.ui.theme.GlassQuality.OFF
                 var miniTouchOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
                 var miniPressed by remember { mutableStateOf(false) }
                 val reduceMotionGlass = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current?.reduceMotion ?: false
