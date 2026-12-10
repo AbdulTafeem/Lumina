@@ -247,7 +247,38 @@ internal fun AppearanceSettingsPage(
             }
         }
         item {
-            com.ivor.ivormusic.ui.theme.GlassSettingsSection()
+            val glassContext = androidx.compose.ui.platform.LocalContext.current
+            val glassEnabled by com.ivor.ivormusic.ui.theme.GlassSettingsStore.rememberGlassNavAndMiniPlayerEnabled()
+            val reduceGlass by com.ivor.ivormusic.ui.theme.GlassSettingsStore.rememberReduceGlass()
+            SettingsSection(title = "Liquid Glass") {
+                SettingsCard {
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.AutoAwesome,
+                        title = "Glass navigation and mini player",
+                        subtitle = if (glassEnabled) {
+                            "Translucent refracting glass on the bottom bar and mini player"
+                        } else {
+                            "Standard Material 3 bottom bar and mini player"
+                        },
+                        enabled = glassEnabled,
+                        onToggle = { enabled ->
+                            com.ivor.ivormusic.ui.theme.GlassSettingsStore.setGlassNavAndMiniPlayerEnabled(glassContext, enabled)
+                        }
+                    )
+                    if (glassEnabled) {
+                        SettingsDivider()
+                        SettingsToggleRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = "Reduce glass effects",
+                            subtitle = "Soften refraction and blur for readability or battery",
+                            enabled = reduceGlass,
+                            onToggle = { reduce ->
+                                com.ivor.ivormusic.ui.theme.GlassSettingsStore.setReduceGlass(glassContext, reduce)
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }

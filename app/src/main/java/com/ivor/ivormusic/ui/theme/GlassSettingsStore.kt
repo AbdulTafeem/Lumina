@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 
 object GlassSettingsStore {
     private const val PREFS_NAME = "liquid_glass_prefs"
+    private const val KEY_GLASS_NAV_MINI_PLAYER = "glass_nav_and_mini_player"
     private const val KEY_QUALITY = "glass_quality_tier"
     private const val KEY_REDUCE_GLASS = "reduce_glass_effects"
     private const val KEY_STRENGTH = "optics_strength"
@@ -21,14 +22,38 @@ object GlassSettingsStore {
     private const val KEY_BEND = "optics_bend"
     private const val KEY_SPECULAR = "optics_specular"
 
-    fun getQuality(context: Context): GlassQuality = GlassQuality.FULL
-
-    fun setQuality(context: Context, quality: GlassQuality) {
+    fun isGlassNavAndMiniPlayerEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putInt(KEY_QUALITY, quality.storageValue).apply()
+            .getBoolean(KEY_GLASS_NAV_MINI_PLAYER, true)
+
+    fun setGlassNavAndMiniPlayerEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_GLASS_NAV_MINI_PLAYER, enabled).apply()
     }
 
-    fun isReduceGlass(context: Context): Boolean = false
+    fun getQuality(context: Context): GlassQuality {
+        if (!isGlassNavAndMiniPlayerEnabled(context)) return GlassQuality.OFF
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val stored = prefs.getInt(KEY_QUALITY, GlassQuality.FULL.storageValue)
+        val resolved = GlassQuality.fromValue(stored)
+        return if (resolved == GlassQuality.OFF) GlassQuality.FULL else resolved
+    }
+
+    fun setQuality(context: Context, quality: GlassQuality) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (quality == GlassQuality.OFF) {
+            prefs.edit().putBoolean(KEY_GLASS_NAV_MINI_PLAYER, false).apply()
+        } else {
+            prefs.edit()
+                .putBoolean(KEY_GLASS_NAV_MINI_PLAYER, true)
+                .putInt(KEY_QUALITY, quality.storageValue)
+                .apply()
+        }
+    }
+
+    fun isReduceGlass(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_REDUCE_GLASS, false)
 
     fun setReduceGlass(context: Context, reduce: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -37,7 +62,7 @@ object GlassSettingsStore {
 
     fun applyStoredOptics(context: Context, base: GlassTokens): GlassTokens {
         val p = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val reduce = false
+        val reduce = p.getBoolean(KEY_REDUCE_GLASS, base.reduceGlass)
         val quality = getQuality(context)
         return base.copy(
             quality = quality,
@@ -59,13 +84,32 @@ object GlassSettingsStore {
     }
 
     @Composable
+    fun rememberGlassNavAndMiniPlayerEnabled(): State<Boolean> {
+        val context = LocalContext.current
+        val state = remember { mutableStateOf(isGlassNavAndMiniPlayerEnabled(context)) }
+        DisposableEffect(context) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY_GLASS_NAV_MINI_PLAYER) {
+                    state.value = isGlassNavAndMiniPlayerEnabled(context)
+                }
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+        return state
+    }
+
+    @Composable
     fun rememberGlassQuality(): State<GlassQuality> {
         val context = LocalContext.current
         val state = remember { mutableStateOf(getQuality(context)) }
         DisposableEffect(context) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY_QUALITY) state.value = getQuality(context)
+                if (key == KEY_QUALITY || key == KEY_GLASS_NAV_MINI_PLAYER) {
+                    state.value = getQuality(context)
+                }
             }
             prefs.registerOnSharedPreferenceChangeListener(listener)
             onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
