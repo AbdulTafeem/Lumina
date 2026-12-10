@@ -30,7 +30,7 @@ No official YouTube API key is required, and signing in is completely optional. 
   <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-watch-page.jpg" width="24%" alt="Video watch page"/>
 </p>
 
-## What's New in v5.7.4
+## What's New in v5.8.0
 
 - **Liquid Glass Optics:** Refined live glass surfaces across navigation bars, cards, and overlays for cleaner depth, smoother animations, and automatic fallback support on every device.
 - **Reliable Instant Search:** Fixed an issue where tapping the Search button could unexpectedly close the app, keeping music and video discovery fast and dependable.
@@ -50,7 +50,7 @@ No official YouTube API key is required, and signing in is completely optional. 
 
 ## Download
 
-Get the latest **v5.7.4** APK from **[GitHub Releases](https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest)**. Veyraq requires Android 11 (API 30) or newer.
+Get the latest **v5.8.0** APK from **[GitHub Releases](https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest)**. Veyraq requires Android 11 (API 30) or newer.
 
 ## Credits & License
 
