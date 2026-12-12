@@ -3,11 +3,11 @@ package com.ivor.ivormusic.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Dark theme surface tones used by DarkColorScheme in Theme.kt.
-val DarkSurfaceVariant = Color(0xFF1E1E1E)
+val DarkSurfaceVariant = Color(0xFF141418)
 
 // Primary accent - light blue for FAB and the dark scheme's primary.
-val PrimaryBlue = Color(0xFFB8D4FF)
-val PrimaryBlueContainer = Color(0xFFB8D4FF)
+val PrimaryBlue = Color(0xFFFF6A3D)
+val PrimaryBlueContainer = Color(0xFFFF6A3D)
 val OnPrimaryBlue = Color(0xFF000000)
 
 // Secondary colors for the dark scheme.
