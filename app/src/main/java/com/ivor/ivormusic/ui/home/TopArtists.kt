@@ -57,8 +57,17 @@ private fun rank(history: List<PlayHistoryEntry>, limit: Int): List<TopArtist> {
 }
 
 private val FEATURED_CREDIT = Regex("""\s+(feat\.?|ft\.?|featuring)\s+.*$""", RegexOption.IGNORE_CASE)
+private val TOPIC_SUFFIX = Regex("""\s*-\s*Topic$""", RegexOption.IGNORE_CASE)
+private val COLLAB_SEPARATOR = Regex("""\s*(?:,|•|\|)\s*""")
 
 internal fun primaryArtist(credit: String): String? {
     if (isUnknownArtist(credit)) return null
-    return credit.replace(FEATURED_CREDIT, "").trim().takeIf { it.isNotEmpty() }
+    val cleaned = credit
+        .replace(TOPIC_SUFFIX, "")
+        .replace(FEATURED_CREDIT, "")
+        .split(COLLAB_SEPARATOR, limit = 2)
+        .firstOrNull()
+        ?.trim()
+        .orEmpty()
+    return cleaned.takeIf { it.isNotEmpty() && !isUnknownArtist(it) }
 }

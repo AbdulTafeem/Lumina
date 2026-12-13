@@ -175,7 +175,7 @@ internal fun TopArtistsSection(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(artists, key = { "artist_${it.name.lowercase()}" }) { artist ->
+            items(artists.distinctBy { it.name.lowercase() }, key = { "artist_${it.name.lowercase()}" }) { artist ->
                 Column(
                     modifier = Modifier
                         .width(ARTIST_AVATAR_SIZE + 16.dp)
@@ -195,7 +195,7 @@ internal fun TopArtistsSection(
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
-                        photos[artist.name]?.let { url ->
+                        (photos[artist.name] ?: photos.entries.firstOrNull { it.key.equals(artist.name, ignoreCase = true) }?.value)?.let { url ->
                             AsyncImage(
                                 model = url,
                                 contentDescription = null,

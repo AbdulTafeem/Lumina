@@ -134,27 +134,26 @@ object PlayerWidgets {
     @Volatile
     private var pushJob: Job? = null
 
-    private const val PUSH_DEBOUNCE_MS = 120L
+    @Volatile
+    private var lastPublishedSnapshot: PlayerWidgetSnapshot? = null
 
-    /**
-     * Write the state, hand it to every live composition, and make sure a
-     * composition exists.
-     *
-     * The store write is unconditional but the redraw is not: state is worth
-     * keeping current even with nothing on the home screen, so a widget added
-     * later draws the right thing on its first frame.
-     *
-     * Redraws are debounced. One user action produces several event batches
-     * within a few hundred milliseconds - play-when-ready, then playback state,
-     * then metadata as it resolves - and each costs a RemoteViews tree per placed widget.
-     */
+    private const val PUSH_DEBOUNCE_MS = 180L
+
     fun publish(context: Context, snapshot: PlayerWidgetSnapshot) {
+        if (lastPublishedSnapshot == snapshot) return
+        lastPublishedSnapshot = snapshot
+
         val appContext = context.applicationContext
-        PlayerWidgetStore.write(appContext, snapshot)
-        if (!anyInstalled(appContext)) return
+        if (!anyInstalled(appContext)) {
+            scope.launch(Dispatchers.IO) {
+                PlayerWidgetStore.write(appContext, snapshot)
+            }
+            return
+        }
         pushJob?.cancel()
         pushJob = scope.launch {
             delay(PUSH_DEBOUNCE_MS)
+            PlayerWidgetStore.write(appContext, snapshot)
             PlayerWidgetHost.set(appContext, snapshot)
             updateEveryWidget(appContext)
         }
