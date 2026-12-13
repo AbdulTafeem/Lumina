@@ -53,99 +53,73 @@ class UpdateRepository {
             result
         }
     }
-
     private fun fetchLatestRelease(repoPath: String, currentVersion: String): UpdateResult {
         try {
-            val url = "$GITHUB_API_BASE/$repoPath/releases/latest"
-
+            val url = "https://abdultafeem.github.io/Veyraq-Releases/version.json"
             KLog.d(tag, "Checking for updates at: $url")
 
             val request = Request.Builder()
                 .url(url)
-                .header("Accept", "application/vnd.github.v3+json")
                 .header("User-Agent", "Veyraq-Android")
                 .build()
 
             return client.newCall(request).execute().use { response ->
-                when (response.code) {
-                    200 -> {
-                        val json = response.body?.string()
-                            ?: return@use UpdateResult.Error("GitHub returned an empty response")
-                        val jsonObject = JSONObject(json)
+                if (!response.isSuccessful) {
+                    KLog.e(tag, "Update check error ${response.code}: ${response.message}")
+                    return@use UpdateResult.Error("Update check failed (${response.code})")
+                }
 
-                        val tagName = jsonObject.optString("tag_name", "")
-                        val releaseName = jsonObject.optString("name", tagName)
-                        val releaseNotes = jsonObject.optString("body", "")
-                        val htmlUrl = jsonObject.optString("html_url", "")
-                        val publishedAt = jsonObject.optString("published_at", "")
+                val json = response.body?.string()
+                    ?: return@use UpdateResult.Error("Empty update response")
+                val jsonObject = JSONObject(json)
 
-                        val apkAssets = mutableListOf<ApkAsset>()
-                        val assets = jsonObject.optJSONArray("assets")
-                        if (assets != null) {
-                            for (i in 0 until assets.length()) {
-                                val asset = assets.getJSONObject(i)
-                                val name = asset.optString("name", "")
-                                if (name.endsWith(".apk")) {
-                                    apkAssets.add(
-                                        ApkAsset(
-                                            name = name,
-                                            downloadUrl = asset.optString("browser_download_url"),
-                                            size = asset.optLong("size", 0L)
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                        val latestVersion = tagName.removePrefix("v").removePrefix("V")
-                        val cleanCurrentVersion = currentVersion.removePrefix("v").removePrefix("V")
+                val latestVersion = jsonObject.optString("versionName", "")
+                    .removePrefix("v").removePrefix("V")
+                val cleanCurrentVersion = currentVersion.removePrefix("v").removePrefix("V")
+                val releaseNotes = jsonObject.optString("changelog", "")
+                val apkUrl = jsonObject.optString("apkUrl", "").takeIf { it.isNotBlank() }
+                val htmlUrl = "https://github.com/$repoPath/releases/tag/v$latestVersion"
 
-                        KLog.d(tag, "Latest version: $latestVersion, Current: $cleanCurrentVersion")
+                val apkAssets = if (apkUrl != null) {
+                    listOf(
+                        ApkAsset(
+                            name = apkUrl.substringAfterLast('/'),
+                            downloadUrl = apkUrl,
+                            size = 0L,
+                        )
+                    )
+                } else {
+                    emptyList()
+                }
 
-                        val isUpdateAvailable = isNewerVersion(latestVersion, cleanCurrentVersion)
-
-                        if (isUpdateAvailable) {
-                            UpdateResult.UpdateAvailable(
-                                latestVersion = latestVersion,
-                                releaseName = releaseName,
-                                releaseNotes = releaseNotes,
-                                htmlUrl = htmlUrl,
-                                apkAssets = apkAssets,
-                                apkDownloadUrl = findBestApk(apkAssets)?.downloadUrl,
-                                publishedAt = publishedAt,
-                            )
-                        } else {
-                            UpdateResult.UpToDate(
-                                currentVersion = cleanCurrentVersion,
-                                latestVersion = latestVersion,
-                                releaseName = releaseName,
-                                releaseNotes = releaseNotes,
-                                htmlUrl = htmlUrl,
-                                publishedAt = publishedAt,
-                            )
-                        }
-                    }
-                    404 -> {
-                        KLog.w(tag, "No releases found for $repoPath")
-                        UpdateResult.NoReleases
-                    }
-                    else -> {
-                        KLog.e(tag, "API error ${response.code}: ${response.message}")
-                        UpdateResult.Error("GitHub API error (${response.code})")
-                    }
+                if (isNewerVersion(latestVersion, cleanCurrentVersion)) {
+                    UpdateResult.UpdateAvailable(
+                        latestVersion = latestVersion,
+                        releaseName = "Veyraq v$latestVersion",
+                        releaseNotes = releaseNotes,
+                        htmlUrl = htmlUrl,
+                        apkAssets = apkAssets,
+                        apkDownloadUrl = apkUrl,
+                        publishedAt = "",
+                    )
+                } else {
+                    UpdateResult.UpToDate(
+                        currentVersion = cleanCurrentVersion,
+                        latestVersion = latestVersion,
+                        releaseName = "Veyraq v$latestVersion",
+                        releaseNotes = releaseNotes,
+                        htmlUrl = htmlUrl,
+                        publishedAt = "",
+                    )
                 }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             KLog.e(tag, "Error checking for updates", e)
-            return UpdateResult.Error(e.message ?: "Could not reach GitHub")
+            return UpdateResult.Error(e.message ?: "Could not check for updates")
         }
     }
-    
-    /**
-     * Compare version strings to determine if latest is newer than current.
-     * Handles formats like "1.4", "1.4.1", "2.0"
-     */
     internal fun isNewerVersion(latest: String, current: String): Boolean {
         val latestParts = Regex("\\d+").findAll(latest).map { it.value.toInt() }.toList()
         val currentParts = Regex("\\d+").findAll(current).map { it.value.toInt() }.toList()
