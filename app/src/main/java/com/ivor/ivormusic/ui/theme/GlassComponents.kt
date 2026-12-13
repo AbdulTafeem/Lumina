@@ -123,8 +123,7 @@ fun GlassButton(
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.94f else 1f,
         animationSpec = if (activeTokens.reduceMotion) snap() else spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
+            dampingRatio = 0.86f, stiffness = 480f
         ),
         label = "glassButtonScale"
     )
@@ -185,16 +184,14 @@ fun GlassNavBar(
     val navPressScale by animateFloatAsState(
         targetValue = if (isNavPressed) 0.965f else 1f,
         animationSpec = if (activeTokens.reduceMotion) snap() else spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
+            dampingRatio = 0.86f, stiffness = 480f
         ),
         label = "navPillPressScale"
     )
     val searchPressScale by animateFloatAsState(
         targetValue = if (isSearchPressed) 0.93f else 1f,
         animationSpec = if (activeTokens.reduceMotion) snap() else spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
+            dampingRatio = 0.86f, stiffness = 480f
         ),
         label = "searchPillPressScale"
     )
@@ -208,8 +205,7 @@ fun GlassNavBar(
     val collapsed by animateFloatAsState(
         targetValue = if (rawCollapsed > 0.35f) 1f else 0f,
         animationSpec = if (activeTokens.reduceMotion) snap() else spring(
-            dampingRatio = 0.82f,
-            stiffness = Spring.StiffnessMediumLow
+            dampingRatio = 0.85f, stiffness = 400f
         ),
         label = "navCollapseSpring"
     )
@@ -261,16 +257,14 @@ fun GlassNavBar(
             val bubbleX by animateFloatAsState(
                 targetValue = targetX,
                 animationSpec = if (activeTokens.reduceMotion) snap() else spring(
-                    dampingRatio = 0.78f,
-                    stiffness = Spring.StiffnessMediumLow
+                    dampingRatio = 0.82f, stiffness = 360f
                 ),
                 label = "glassBubbleX"
             )
             val bubbleW by animateFloatAsState(
                 targetValue = targetW,
                 animationSpec = if (activeTokens.reduceMotion) snap() else spring(
-                    dampingRatio = 0.80f,
-                    stiffness = Spring.StiffnessMediumLow
+                    dampingRatio = 0.84f, stiffness = 380f
                 ),
                 label = "glassBubbleW"
             )
@@ -308,34 +302,42 @@ fun GlassNavBar(
                         },
                     contentAlignment = Alignment.CenterStart
                 ) {
-                    // Spring-sliding iOS 27 Liquid Glass selection droplet lens
+                    // Spring-sliding soft rose/pink Liquid Glass selection capsule
                     if (bubbleW > 1f && bubbleAlpha > 0.01f) {
-                        val bubbleWidthDp = with(density) { bubbleW.toDp() }
                         val isLightTheme = scheme.background.luminance() > 0.5f
-                        val bubbleBrush = remember(scheme.primary, isLightTheme) {
-                            Brush.verticalGradient(
-                                0.0f to Color.White.copy(alpha = if (isLightTheme) 0.78f else 0.24f),
-                                0.38f to scheme.primary.copy(alpha = if (isLightTheme) 0.18f else 0.28f),
-                                1.0f to scheme.primary.copy(alpha = if (isLightTheme) 0.12f else 0.20f)
-                            )
+                        val morphCornerDp by animateDpAsState(
+                            targetValue = if (isNavPressed) 16.dp else 24.dp,
+                            animationSpec = if (activeTokens.reduceMotion) snap() else spring(
+                                dampingRatio = 0.72f, stiffness = 360f
+                            ),
+                            label = "glassBubbleCorner"
+                        )
+                        val morphHeightDp by animateDpAsState(
+                            targetValue = if (isNavPressed) 44.dp else 48.dp,
+                            animationSpec = if (activeTokens.reduceMotion) snap() else spring(
+                                dampingRatio = 0.74f, stiffness = 380f
+                            ),
+                            label = "glassBubbleHeight"
+                        )
+                        val bubbleShape = RoundedCornerShape(morphCornerDp)
+                        val bubbleWidthDp = with(density) { bubbleW.toDp() }
+                        val bubbleFill = if (isLightTheme) {
+                            scheme.primary.copy(alpha = 0.16f)
+                        } else {
+                            scheme.primary.copy(alpha = 0.24f)
                         }
                         Box(
                             modifier = Modifier
                                 .offset { IntOffset(bubbleX.roundToInt(), 0) }
                                 .width(bubbleWidthDp)
-                                .height(48.dp)
+                                .height(morphHeightDp)
                                 .graphicsLayer { alpha = bubbleAlpha }
-                                .clip(CircleShape)
-                                .background(bubbleBrush)
+                                .clip(bubbleShape)
+                                .background(bubbleFill)
                                 .border(
                                     width = 1.dp,
-                                    brush = Brush.verticalGradient(
-                                        listOf(
-                                            Color.White.copy(alpha = if (isLightTheme) 0.96f else 0.48f),
-                                            scheme.primary.copy(alpha = 0.32f)
-                                        )
-                                    ),
-                                    shape = CircleShape
+                                    color = scheme.primary.copy(alpha = if (isLightTheme) 0.22f else 0.36f),
+                                    shape = bubbleShape
                                 )
                         )
                     }
@@ -347,13 +349,13 @@ fun GlassNavBar(
                         primaryTabs.forEach { tab ->
                             val selected = tab.index == selectedIndex
                             val contentTint by animateColorAsState(
-                                targetValue = if (selected) scheme.primary else scheme.onSurface.copy(alpha = 0.88f),
+                                targetValue = if (selected) scheme.primary else scheme.onSurface.copy(alpha = 0.85f),
                                 animationSpec = tween(180),
                                 label = "navContentTint"
                             )
                             val iconScale by animateFloatAsState(
-                                targetValue = if (selected) 1.06f else 1.0f,
-                                animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
+                                targetValue = if (selected) 1.05f else 1.0f,
+                                animationSpec = spring(dampingRatio = 0.68f, stiffness = 420f),
                                 label = "navIconScale"
                             )
                             Row(
@@ -372,7 +374,7 @@ fun GlassNavBar(
                                         if (!selected) haptics.confirm()
                                         onSelectTab(tab.index)
                                     }
-                                    .padding(horizontal = if (showLabels && collapsed < 0.35f) 15.dp else 14.dp),
+                                    .padding(horizontal = if (selected && collapsed < 0.35f) 16.dp else 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
@@ -384,11 +386,11 @@ fun GlassNavBar(
                                         .size(22.dp)
                                         .graphicsLayer { scaleX = iconScale; scaleY = iconScale }
                                 )
-                                if (showLabels && collapsed < 0.35f) {
+                                if (selected && collapsed < 0.35f) {
                                     Text(
                                         text = tab.label,
                                         style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Bold,
                                         color = contentTint,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -452,14 +454,14 @@ fun GlassMiniPlayer(
     val scheme = MaterialTheme.colorScheme
     val base = tokens ?: LocalGlassTokens.current ?: scheme.toGlassTokens()
     val resolvedTokens = remember(base, artworkAccent) {
-        if (artworkAccent != null) base.copy(tintColor = artworkAccent.copy(alpha = 0.30f), innerGlow = artworkAccent.copy(alpha = 0.22f)) else base
+        if (artworkAccent != null) base.copy(tintColor = artworkAccent.copy(alpha = 0.08f), innerGlow = artworkAccent.copy(alpha = 0.06f)) else base
     }
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     var touchOffset by remember { mutableStateOf(Offset.Zero) }
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.975f else 1f,
-        animationSpec = if (resolvedTokens.reduceMotion) snap() else spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (resolvedTokens.reduceMotion) snap() else spring(dampingRatio = 0.86f, stiffness = 480f),
         label = "miniPlayerScale"
     )
     GlassCapsule(
@@ -487,7 +489,7 @@ fun GlassSlider(
     var dragging by remember { mutableStateOf(false) }
     val thumbScale by animateFloatAsState(
         targetValue = if (dragging) 1.24f else 1f,
-        animationSpec = if (activeTokens.reduceMotion) snap() else spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = if (activeTokens.reduceMotion) snap() else spring(dampingRatio = 0.82f, stiffness = 420f),
         label = "glassSliderThumb"
     )
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
@@ -542,7 +544,7 @@ fun GlassSwitch(
     val scheme = MaterialTheme.colorScheme
     val thumbOffset by animateDpAsState(
         targetValue = if (checked) 22.dp else 2.dp,
-        animationSpec = if (activeTokens.reduceMotion) snap() else spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = if (activeTokens.reduceMotion) snap() else spring(dampingRatio = 0.82f, stiffness = 420f),
         label = "glassSwitchThumb"
     )
     GlassCapsule(

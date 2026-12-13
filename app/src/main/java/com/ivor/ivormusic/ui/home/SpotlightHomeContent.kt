@@ -1,4 +1,6 @@
 package com.ivor.ivormusic.ui.home
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.res.stringResource
 import com.ivor.ivormusic.R
 
@@ -845,14 +847,12 @@ private fun SpotlightQuickPicks(
     Column {
         HorizontalPager(
             state = pagerState,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            pageSpacing = 8.dp,
-            // Several pages side by side on a wide page, still snapping one
-            // page at a time.
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            pageSpacing = 12.dp,
             pageSize = QuickPickPageSize,
             modifier = Modifier.fillMaxWidth(),
         ) { page ->
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 pages[page].forEach { song ->
                     SpotlightQuickPickRow(
                         song = song,
@@ -867,21 +867,26 @@ private fun SpotlightQuickPicks(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
+                    .padding(top = 10.dp),
                 horizontalArrangement = Arrangement.Center,
             ) {
                 repeat(pages.size) { index ->
                     val active = index == pagerState.currentPage
+                    val indicatorWidth by androidx.compose.animation.core.animateDpAsState(
+                        targetValue = if (active) 20.dp else 6.dp,
+                        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.80f, stiffness = 420f),
+                        label = "quickPickIndicatorWidth"
+                    )
                     Box(
                         modifier = Modifier
                             .padding(horizontal = 3.dp)
-                            .size(width = if (active) 18.dp else 6.dp, height = 6.dp)
+                            .size(width = indicatorWidth, height = 6.dp)
                             .clip(CircleShape)
                             .background(
                                 if (active) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f)
                                 }
                             ),
                     )
@@ -897,32 +902,38 @@ private fun SpotlightQuickPickRow(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null
 ) {
+    val rowInteraction = remember(song.id) { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isRowPressed by rowInteraction.collectIsPressedAsState()
+    val rowScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isRowPressed) 0.965f else 1f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 480f),
+        label = "quickPickRowScale"
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .graphicsLayer { scaleX = rowScale; scaleY = rowScale }
+            .clip(RoundedCornerShape(18.dp))
             .songRowClick(onClick = onClick, onLongClick = onLongClick)
-            .padding(6.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .size(54.dp)
+                .clip(RoundedCornerShape(14.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
-            // A quick-pick row draws at 48dp, so the feed's own thumbnail is
-            // already enough: asking for 1080 here would fetch a megabyte to
-            // fill a thumbnail and evict the covers that do need it.
             ShortcutImage(song.albumArtUri?.toString() ?: song.thumbnailUrl)
             com.ivor.ivormusic.ui.components.NowPlayingMark(song.id, Modifier.fillMaxSize())
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = song.title,
                 style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = com.ivor.ivormusic.ui.components.nowPlayingTitleColor(
                     song.id,
                     MaterialTheme.colorScheme.onSurface

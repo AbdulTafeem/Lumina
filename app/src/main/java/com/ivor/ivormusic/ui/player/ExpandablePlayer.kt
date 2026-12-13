@@ -569,8 +569,7 @@ fun ExpandablePlayer(
                 val miniPressScale by animateFloatAsState(
                     targetValue = if (miniPressed && expandProgress < 0.05f) 0.975f else 1f,
                     animationSpec = if (reduceMotionGlass) androidx.compose.animation.core.snap() else spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMediumLow
+                        dampingRatio = 0.86f, stiffness = 480f
                     ),
                     label = "miniGlassPressScale"
                 )

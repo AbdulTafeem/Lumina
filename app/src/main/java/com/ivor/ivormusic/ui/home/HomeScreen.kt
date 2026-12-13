@@ -568,7 +568,7 @@ fun HomeScreen(
     // The user's choices for the bar: whether it hides, and when it names
     // its tabs.
     val homeNavigation by homePreferences.homeNavigation.collectAsState()
-    val barHidesOnScroll = homeNavigation.barHidesOnScroll
+    val barHidesOnScroll = false // Split Liquid Glass dock stays pinned above mini-player clearance
     // A bar told to stay put is brought back if it was away, and everything
     // that follows it (the mini player, the bars floating above) with it.
     LaunchedEffect(barHidesOnScroll) {
@@ -1992,25 +1992,26 @@ fun HomeScreen(
             } else {
                 Modifier
             }
-            Box(
+            val searchNavEntry = remember(navTabs) { navTabs.firstOrNull { it.first == 1 } }
+            val primaryNavEntries = remember(navTabs, searchNavEntry) {
+                if (searchNavEntry != null && navTabs.size > 2) navTabs.filterNot { it.first == 1 } else navTabs
+            }
+            Row(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(bottom = 16.dp)
-                    .navBarScrub(navScrub)
-                    .then(glassNavContainerModifier)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .navBarScrub(navScrub),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                HorizontalFloatingToolbar(
-                    expanded = true,
-                    scrollBehavior = if (barHidesOnScroll) floatingToolbarScrollBehavior else null,
-                    colors = if (glassNavActive) {
-                        FloatingToolbarDefaults.standardFloatingToolbarColors(
-                            toolbarContainerColor = Color.Transparent
-                        )
-                    } else {
-                        FloatingToolbarDefaults.standardFloatingToolbarColors()
-                    },
-                    content = {
-                        navTabs.forEach { (index, label, icons) ->
+                Box(modifier = glassNavContainerModifier) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        primaryNavEntries.forEach { (index, label, icons) ->
                             val selected = (navScrub.hoveredTab ?: selectedTab) == index
                             val (filledIcon, outlinedIcon) = icons
                             val tabLabelVisible = when (homeNavigation.tabLabels) {
@@ -2018,70 +2019,29 @@ fun HomeScreen(
                                 com.ivor.ivormusic.data.NavTabLabels.NEVER -> false
                                 else -> selected
                             }
-
                             val animatedPadding by androidx.compose.animation.core.animateDpAsState(
-                                targetValue = if (selected) 20.dp else 12.dp,
+                                targetValue = if (selected) 18.dp else 13.dp,
                                 animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                                label = "padding"
+                                label = "splitDockPadding"
                             )
-
                             val animatedContainerColor by androidx.compose.animation.animateColorAsState(
                                 targetValue = when {
                                     !selected -> Color.Transparent
-                                    glassNavActive -> scheme.primaryContainer.copy(alpha = 0.90f)
+                                    glassNavActive -> scheme.primaryContainer.copy(alpha = 0.92f)
                                     else -> scheme.primaryContainer
                                 },
                                 animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
-                                label = "containerColor"
+                                label = "splitDockContainerColor"
                             )
-
                             val animatedContentColor by androidx.compose.animation.animateColorAsState(
                                 targetValue = when {
-                                    selected -> scheme.onPrimaryContainer
-                                    glassNavActive -> scheme.onSurface
+                                    selected -> scheme.primary
+                                    glassNavActive -> scheme.onSurface.copy(alpha = 0.85f)
                                     else -> scheme.onSurfaceVariant
                                 },
                                 animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
-                                label = "contentColor"
+                                label = "splitDockContentColor"
                             )
-
-                            val pillBorderModifier = if (glassNavActive && selected) {
-                                Modifier.border(
-                                    width = 1.dp,
-                                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                        listOf(
-                                            scheme.onPrimaryContainer.copy(alpha = 0.24f),
-                                            scheme.outlineVariant.copy(alpha = 0.30f)
-                                        )
-                                    ),
-                                    shape = CircleShape
-                                )
-                            } else {
-                                Modifier
-                            }
-
-                            // Localized soft radial scrim directly behind inactive icons/labels only,
-                            // leaving the surrounding glass pill translucent at GlassTokens.navTintAlpha.
-                            val localizedGlyphScrimModifier = if (glassNavActive && !selected) {
-                                Modifier.drawWithContent {
-                                    val scrimColor = scheme.surfaceContainerHigh.copy(alpha = glyphScrimAlpha)
-                                    drawCircle(
-                                        brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                            0.0f to scrimColor,
-                                            0.58f to scrimColor.copy(alpha = glyphScrimAlpha * 0.65f),
-                                            1.0f to Color.Transparent,
-                                            center = center,
-                                            radius = (size.maxDimension * 0.56f).coerceAtLeast(1f)
-                                        ),
-                                        radius = (size.maxDimension * 0.56f).coerceAtLeast(1f),
-                                        center = center
-                                    )
-                                    drawContent()
-                                }
-                            } else {
-                                Modifier
-                            }
-
                             Surface(
                                 selected = selected,
                                 onClick = { selectNavTab(index) },
@@ -2090,23 +2050,19 @@ fun HomeScreen(
                                 contentColor = animatedContentColor,
                                 modifier = Modifier
                                     .height(48.dp)
-                                    .then(pillBorderModifier)
-                                    .then(localizedGlyphScrimModifier)
                                     .navBarScrubItem(navScrub, index)
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .padding(horizontal = animatedPadding)
-                                        .animateContentSize(
-                                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-                                        ),
+                                        .animateContentSize(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
                                         imageVector = if (selected) filledIcon else outlinedIcon,
                                         contentDescription = label,
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(22.dp)
                                     )
                                     androidx.compose.animation.AnimatedVisibility(
                                         visible = tabLabelVisible,
@@ -2118,7 +2074,7 @@ fun HomeScreen(
                                         )
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Spacer(modifier = Modifier.width(7.dp))
                                             Text(
                                                 text = label,
                                                 style = MaterialTheme.typography.labelLarge,
@@ -2131,7 +2087,33 @@ fun HomeScreen(
                             }
                         }
                     }
-                )
+                }
+
+                if (searchNavEntry != null) {
+                    val (sIndex, sLabel, sIcons) = searchNavEntry
+                    val sSelected = (navScrub.hoveredTab ?: selectedTab) == sIndex
+                    val (sFilled, sOutlined) = sIcons
+                    Box(modifier = glassNavContainerModifier) {
+                        Surface(
+                            selected = sSelected,
+                            onClick = { selectNavTab(sIndex) },
+                            shape = CircleShape,
+                            color = if (sSelected) scheme.primaryContainer.copy(alpha = 0.92f) else Color.Transparent,
+                            contentColor = if (sSelected) scheme.primary else scheme.onSurface,
+                            modifier = Modifier
+                                .size(58.dp)
+                                .navBarScrubItem(navScrub, sIndex)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = if (sSelected) sFilled else sOutlined,
+                                    contentDescription = sLabel,
+                                    modifier = Modifier.size(23.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
             }
         }
@@ -2174,6 +2156,28 @@ fun HomeScreen(
         }
 
         // Expandable Player (Mini <-> Full Screen)
+        val miniBarTargetScale = when {
+            showPlayerSheet -> 1f
+            currentSong == null -> 0.92f
+            isPlaying -> 1f
+            else -> 0.985f
+        }
+        val miniBarSpringScale by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = miniBarTargetScale,
+            animationSpec = androidx.compose.animation.core.spring(
+                dampingRatio = 0.72f,
+                stiffness = 380f
+            ),
+            label = "miniBarSpringScale"
+        )
+        val miniBarLiftDp by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (currentSong != null && !showPlayerSheet) 0f else 18f,
+            animationSpec = androidx.compose.animation.core.spring(
+                dampingRatio = 0.78f,
+                stiffness = 340f
+            ),
+            label = "miniBarLiftDp"
+        )
         ExpandablePlayer(
             isExpanded = showPlayerSheet,
             onExpandChange = { showPlayerSheet = it },
@@ -2230,7 +2234,13 @@ fun HomeScreen(
                 viewedPlaylistFromHome = albumItem
                 goToTab(2)
             },
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .graphicsLayer {
+                    scaleX = miniBarSpringScale
+                    scaleY = miniBarSpringScale
+                    translationY = if (showPlayerSheet) 0f else miniBarLiftDp * density
+                }
         )
         
         // Update available indicator. Anchored bottom-start above the floating
@@ -2879,20 +2889,35 @@ fun TopBarSection(
                     containerColor = containerColor,
                     contentColor = iconColor
                 )
-                IconButton(
+                val glassTopActive = com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF
+                val topScheme = MaterialTheme.colorScheme
+                val topTokens = com.ivor.ivormusic.ui.theme.LocalGlassTokens.current ?: topScheme.toGlassTokens()
+                Surface(
                     onClick = onSettingsClick,
-                    shapes = IconButtonDefaults.shapes(),
-                    colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = containerColor,
-                        contentColor = iconColor
-                    ),
-                    modifier = Modifier.size(44.dp)
+                    shape = CircleShape,
+                    color = if (glassTopActive) topScheme.surfaceContainerHigh.copy(alpha = 0.52f) else containerColor,
+                    contentColor = iconColor,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .then(
+                            if (glassTopActive) {
+                                Modifier
+                                    .border(
+                                        width = 1.dp,
+                                        color = topScheme.onSurface.copy(alpha = 0.16f),
+                                        shape = CircleShape
+                                    )
+                            } else Modifier
+                        )
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = stringResource(R.string.cd_settings),
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = stringResource(R.string.cd_settings),
+                            tint = iconColor,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
                 }
             }
         }
@@ -2906,8 +2931,7 @@ fun TopBarSection(
                 .padding(
                     start = 56.dp,
                     // One 44dp button and its gap for each button drawn.
-                    end = 56.dp * (1 + (if (showModeToggle) 1 else 0) +
-                        (if (showDownloads) 1 else 0))
+                    end = 56.dp * (2 + (if (showModeToggle) 1 else 0) + (if (showDownloads) 1 else 0))
                 )
         )
     }

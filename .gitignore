@@ -30,3 +30,4 @@ keystore/
 /design-ideas/
 .idea/deploymentTargetSelector.xml
 .idea/deviceManager.xml
+.tmp-ios27/

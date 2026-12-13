@@ -242,8 +242,7 @@ fun MiniPlayerContent(
                     val artworkScale by animateFloatAsState(
                         targetValue = if (artworkPressed) 0.92f else 1f,
                         animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMediumLow
+                            dampingRatio = 0.85f, stiffness = 460f
                         ),
                         label = "miniArtworkScale"
                     )

@@ -34,27 +34,27 @@ data class GlassTokens(
     val rimShadow: Color,
     val innerGlow: Color,
     val scrimColor: Color,
-    val outerRadius: Dp = 26.dp,
+    val outerRadius: Dp = 28.dp,
     val innerRadius: Dp = 18.dp,
-    val blurRadius: Dp = 11.dp,
-    val strength: Float = 0.088f,
-    val depth: Float = 0.68f,
-    val curvature: Float = 0.85f,
-    val dispersion: Float = 0.46f,
-    val bend: Float = 0.56f,
-    val bendWidth: Float = 0.24f,
-    val frost: Float = 0.22f,
+    val blurRadius: Dp = 14.dp,
+    val strength: Float = 0.082f,
+    val depth: Float = 0.66f,
+    val curvature: Float = 0.84f,
+    val dispersion: Float = 0.42f,
+    val bend: Float = 0.54f,
+    val bendWidth: Float = 0.22f,
+    val frost: Float = 0.30f,
     val brightness: Float = 0.03f,
-    val specular: Float = 1.65f,
+    val specular: Float = 1.60f,
     val sheenAngle: Float = 45f,
-    val sheen: Float = 0.64f,
-    val sheenWidth: Float = 3.2f,
+    val sheen: Float = 0.68f,
+    val sheenWidth: Float = 3.0f,
     val sheenFalloff: Float = 1.35f,
-    val glow: Float = 0.26f,
-    val glowSpread: Float = 0.82f,
-    val glowFalloff: Float = 0.62f,
-    val saturate: Float = 1.22f,
-    val splay: Float = 0.20f,
+    val glow: Float = 0.24f,
+    val glowSpread: Float = 0.80f,
+    val glowFalloff: Float = 0.64f,
+    val saturate: Float = 1.26f,
+    val splay: Float = 0.18f,
     val navTintAlpha: Float = 0.34f,
     val navGlyphScrimAlpha: Float = 0.56f,
     val quality: GlassQuality = GlassQuality.FULL,
@@ -71,28 +71,28 @@ fun ColorScheme.toGlassTokens(
     reduceGlass: Boolean = false,
     reduceMotion: Boolean = false
 ): GlassTokens {
-    val neutralGlass = if (isLight) Color(0xFFFFFFFF) else Color(0xFF0E1014)
-    val base = accentOverride ?: neutralGlass
+    val clearGlass = Color(0xFFFFFFFF)
+    val base = accentOverride ?: clearGlass
     return GlassTokens(
         tintColor = if (accentOverride != null) {
-            lerp(neutralGlass, accentOverride, if (isLight) 0.14f else 0.18f)
-                .copy(alpha = if (isLight) 0.18f else 0.20f)
+            lerp(clearGlass, accentOverride, if (isLight) 0.16f else 0.22f)
+                .copy(alpha = if (isLight) 0.22f else 0.16f)
         } else {
-            base.copy(alpha = if (isLight) 0.20f else 0.22f)
+            Color.White.copy(alpha = if (isLight) 0.34f else 0.13f)
         },
-        rimHighlight = if (isLight) Color.White.copy(alpha = 0.98f) else Color.White.copy(alpha = 0.62f),
-        rimShadow = if (isLight) Color.Black.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.42f),
-        innerGlow = if (accentOverride != null) accentOverride.copy(alpha = 0.14f) else Color.White.copy(alpha = if (isLight) 0.18f else 0.05f),
-        scrimColor = neutralGlass.copy(alpha = if (isLight) 0.16f else 0.24f),
-        blurRadius = 11.dp,
-        frost = 0.22f,
-        brightness = if (isLight) 0.04f else 0.01f,
+        rimHighlight = Color.White.copy(alpha = if (isLight) 0.98f else 0.78f),
+        rimShadow = Color.Black.copy(alpha = if (isLight) 0.08f else 0.28f),
+        innerGlow = if (accentOverride != null) accentOverride.copy(alpha = 0.18f) else Color.White.copy(alpha = if (isLight) 0.28f else 0.14f),
+        scrimColor = Color.White.copy(alpha = if (isLight) 0.18f else 0.10f),
+        blurRadius = 18.dp,
+        frost = 0.24f,
+        brightness = if (isLight) 0.05f else 0.04f,
         navTintAlpha = when {
-            reduceGlass -> 0.54f
-            isLight -> 0.32f
-            else -> 0.36f
+            reduceGlass -> 0.48f
+            isLight -> 0.28f
+            else -> 0.18f
         },
-        navGlyphScrimAlpha = if (isLight) 0.44f else 0.58f,
+        navGlyphScrimAlpha = if (isLight) 0.36f else 0.44f,
         quality = quality,
         reduceGlass = reduceGlass,
         reduceMotion = reduceMotion
