@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Veyraq</string>
+    <string name="app_name">Veyraq Music</string>
     <string name="now_playing_channel_name">Teraz odtwarzane</string>
     <string name="video_playback_channel_name">Odtwarzanie wideo</string>
 

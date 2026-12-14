@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest"><img src="https://img.shields.io/github/v/release/AbdulTafeem/Veyraq-Releases?style=for-the-badge&label=Download&color=6750A4" alt="Latest release"/></a>
   <a href="https://github.com/AbdulTafeem/Veyraq-Releases/releases"><img src="https://img.shields.io/github/downloads/AbdulTafeem/Veyraq-Releases/total?style=for-the-badge&color=1B6C3A" alt="Downloads"/></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/AbdulTafeem/Lumina?style=for-the-badge&color=8B4513" alt="GPL-3.0 license"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/AbdulTafeem/Veyraq-Music?style=for-the-badge&color=8B4513" alt="GPL-3.0 license"/></a>
 </p>
 
 <p align="center">
@@ -24,10 +24,10 @@ Veyraq brings a full-featured music player and a complete video player together 
 No official YouTube API key is required, and signing in is completely optional. Search, high-quality background playback, offline downloads, local playlists, likes, subscriptions, and recommendations work right out of the box. Signing in unlocks your personal YouTube feeds, library, listening history, playlists, and comments.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-music-home.jpg" width="24%" alt="Music home"/>
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-music-player.jpg" width="24%" alt="Editorial music player"/>
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-video-home.jpg" width="24%" alt="Video home"/>
-  <img src="https://raw.githubusercontent.com/AbdulTafeem/Lumina/main/Screenshots/veyraq-watch-page.jpg" width="24%" alt="Video watch page"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Veyraq-Music/main/Screenshots/veyraq-music-home.jpg" width="24%" alt="Music home"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Veyraq-Music/main/Screenshots/veyraq-music-player.jpg" width="24%" alt="Editorial music player"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Veyraq-Music/main/Screenshots/veyraq-video-home.jpg" width="24%" alt="Video home"/>
+  <img src="https://raw.githubusercontent.com/AbdulTafeem/Veyraq-Music/main/Screenshots/veyraq-watch-page.jpg" width="24%" alt="Video watch page"/>
 </p>
 
 ## What's New in v5.8.0
