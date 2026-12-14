@@ -1,5 +1,8 @@
 package com.ivor.ivormusic.ui.theme
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.animation.core.CubicBezierEasing
@@ -14,6 +17,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,6 +66,17 @@ val HelloKittyRibbonRed = Color(0xFFF25287)
 
 private val AppleFluidEasing = CubicBezierEasing(0.22f, 1.0f, 0.36f, 1.0f)
 
+// Pre-computed trig tables & scratch paths to eliminate per-frame allocations at 60fps
+private object RibbonCatGeometryCache {
+    val scratchPath1 = Path()
+    val scratchPath2 = Path()
+    val scratchPath3 = Path()
+    val starCos = FloatArray(10) { i -> cos((-90.0 + i * 36.0) * PI / 180.0).toFloat() }
+    val starSin = FloatArray(10) { i -> sin((-90.0 + i * 36.0) * PI / 180.0).toFloat() }
+    val burstCos = FloatArray(6) { i -> cos((i * 60.0 - 150.0) * PI / 180.0).toFloat() }
+    val burstSin = FloatArray(6) { i -> sin((i * 60.0 - 150.0) * PI / 180.0).toFloat() }
+}
+
 @Composable
 fun HelloKittyBowEmblem(
     modifier: Modifier = Modifier,
@@ -82,101 +99,340 @@ fun DrawScope.drawHelloKittyBow(
     bowWidth: Float,
     ribbonColor: Color = Color(0xFFF66D9B),
     knotColor: Color = Color(0xFFFF8FB6),
+    includeAuraAndTails: Boolean = true,
 ) {
     val halfW = bowWidth / 2f
-    val loopH = bowWidth * 0.40f
-    val silkHighlight = Color(0xFFFFD0E3)
+    val loopH = bowWidth * 0.42f
+    val silkHighlight = Color(0xFFFFE2EE)
+    val softSatin = Color(0xFFFFA8CA)
     val deepVelvet = Color(0xFFC93B6E)
 
+    if (includeAuraAndTails) {
+        // Soft radial rose aura halo (matching 3D bow aesthetic)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0xFFFF7AA8).copy(alpha = 0.28f),
+                    Color(0xFFFFB5D0).copy(alpha = 0.12f),
+                    Color.Transparent
+                ),
+                center = center,
+                radius = bowWidth * 0.92f
+            ),
+            radius = bowWidth * 0.92f,
+            center = center
+        )
+
+        // Left notched swallowtail ribbon tail
+        val leftTail = Path().apply {
+            moveTo(center.x - halfW * 0.12f, center.y + loopH * 0.15f)
+            lineTo(center.x - halfW * 0.62f, center.y + loopH * 1.38f)
+            lineTo(center.x - halfW * 0.36f, center.y + loopH * 1.15f)
+            lineTo(center.x - halfW * 0.14f, center.y + loopH * 1.42f)
+            lineTo(center.x - halfW * 0.04f, center.y + loopH * 0.25f)
+            close()
+        }
+        drawPath(
+            path = leftTail,
+            brush = Brush.linearGradient(
+                colors = listOf(deepVelvet, ribbonColor, silkHighlight),
+                start = Offset(center.x - halfW * 0.12f, center.y + loopH * 0.15f),
+                end = Offset(center.x - halfW * 0.55f, center.y + loopH * 1.38f)
+            )
+        )
+
+        // Right notched swallowtail ribbon tail
+        val rightTail = Path().apply {
+            moveTo(center.x + halfW * 0.12f, center.y + loopH * 0.15f)
+            lineTo(center.x + halfW * 0.62f, center.y + loopH * 1.38f)
+            lineTo(center.x + halfW * 0.36f, center.y + loopH * 1.15f)
+            lineTo(center.x + halfW * 0.14f, center.y + loopH * 1.42f)
+            lineTo(center.x + halfW * 0.04f, center.y + loopH * 0.25f)
+            close()
+        }
+        drawPath(
+            path = rightTail,
+            brush = Brush.linearGradient(
+                colors = listOf(deepVelvet, ribbonColor, silkHighlight),
+                start = Offset(center.x + halfW * 0.12f, center.y + loopH * 0.15f),
+                end = Offset(center.x + halfW * 0.55f, center.y + loopH * 1.38f)
+            )
+        )
+    }
+
+    // Soft ambient drop shadow
     drawOval(
-        color = Color(0xFF6B2242).copy(alpha = 0.22f),
-        topLeft = Offset(center.x - halfW * 0.92f, center.y - loopH * 0.55f + 2.dp.toPx()),
-        size = Size(halfW * 1.84f, loopH * 1.25f)
+        color = Color(0xFF6B2242).copy(alpha = 0.20f),
+        topLeft = Offset(center.x - halfW * 0.92f, center.y - loopH * 0.52f + 2.dp.toPx()),
+        size = Size(halfW * 1.84f, loopH * 1.24f)
     )
 
+    // Left 3D satin bow loop
     val leftLoop = Path().apply {
-        moveTo(center.x - halfW * 0.10f, center.y)
+        moveTo(center.x - halfW * 0.09f, center.y)
         cubicTo(
-            center.x - halfW * 0.58f, center.y - loopH * 1.52f,
-            center.x - halfW * 1.20f, center.y - loopH * 0.94f,
-            center.x - halfW * 0.95f, center.y,
+            center.x - halfW * 0.58f, center.y - loopH * 1.56f,
+            center.x - halfW * 1.22f, center.y - loopH * 0.96f,
+            center.x - halfW * 0.96f, center.y,
         )
         cubicTo(
-            center.x - halfW * 1.20f, center.y + loopH * 0.94f,
-            center.x - halfW * 0.58f, center.y + loopH * 1.52f,
-            center.x - halfW * 0.10f, center.y,
+            center.x - halfW * 1.22f, center.y + loopH * 0.96f,
+            center.x - halfW * 0.58f, center.y + loopH * 1.56f,
+            center.x - halfW * 0.09f, center.y,
         )
         close()
     }
     drawPath(
         path = leftLoop,
         brush = Brush.radialGradient(
-            colors = listOf(silkHighlight, ribbonColor, deepVelvet),
-            center = Offset(center.x - halfW * 0.56f, center.y - loopH * 0.38f),
-            radius = halfW * 0.98f
+            colors = listOf(silkHighlight, softSatin, ribbonColor, deepVelvet),
+            center = Offset(center.x - halfW * 0.58f, center.y - loopH * 0.42f),
+            radius = halfW * 1.02f
         )
     )
+    // Pleated inner crease shadow
     drawOval(
         brush = Brush.radialGradient(
-            colors = listOf(deepVelvet.copy(alpha = 0.48f), Color.Transparent),
-            center = Offset(center.x - halfW * 0.48f, center.y),
-            radius = halfW * 0.24f
+            colors = listOf(deepVelvet.copy(alpha = 0.52f), Color.Transparent),
+            center = Offset(center.x - halfW * 0.46f, center.y),
+            radius = halfW * 0.26f
         ),
         topLeft = Offset(center.x - halfW * 0.66f, center.y - loopH * 0.22f),
-        size = Size(halfW * 0.34f, loopH * 0.44f)
+        size = Size(halfW * 0.36f, loopH * 0.44f)
     )
 
+    // Right 3D satin bow loop
     val rightLoop = Path().apply {
-        moveTo(center.x + halfW * 0.10f, center.y)
+        moveTo(center.x + halfW * 0.09f, center.y)
         cubicTo(
-            center.x + halfW * 0.58f, center.y - loopH * 1.52f,
-            center.x + halfW * 1.20f, center.y - loopH * 0.94f,
-            center.x + halfW * 0.95f, center.y,
+            center.x + halfW * 0.58f, center.y - loopH * 1.56f,
+            center.x + halfW * 1.22f, center.y - loopH * 0.96f,
+            center.x + halfW * 0.96f, center.y,
         )
         cubicTo(
-            center.x + halfW * 1.20f, center.y + loopH * 0.94f,
-            center.x + halfW * 0.58f, center.y + loopH * 1.52f,
-            center.x + halfW * 0.10f, center.y,
+            center.x + halfW * 1.22f, center.y + loopH * 0.96f,
+            center.x + halfW * 0.58f, center.y + loopH * 1.56f,
+            center.x + halfW * 0.09f, center.y,
         )
         close()
     }
     drawPath(
         path = rightLoop,
         brush = Brush.radialGradient(
-            colors = listOf(silkHighlight, ribbonColor, deepVelvet),
-            center = Offset(center.x + halfW * 0.46f, center.y - loopH * 0.38f),
-            radius = halfW * 0.98f
+            colors = listOf(silkHighlight, softSatin, ribbonColor, deepVelvet),
+            center = Offset(center.x + halfW * 0.48f, center.y - loopH * 0.42f),
+            radius = halfW * 1.02f
         )
     )
     drawOval(
         brush = Brush.radialGradient(
-            colors = listOf(deepVelvet.copy(alpha = 0.48f), Color.Transparent),
-            center = Offset(center.x + halfW * 0.48f, center.y),
-            radius = halfW * 0.24f
+            colors = listOf(deepVelvet.copy(alpha = 0.52f), Color.Transparent),
+            center = Offset(center.x + halfW * 0.46f, center.y),
+            radius = halfW * 0.26f
         ),
-        topLeft = Offset(center.x + halfW * 0.32f, center.y - loopH * 0.22f),
-        size = Size(halfW * 0.34f, loopH * 0.44f)
+        topLeft = Offset(center.x + halfW * 0.30f, center.y - loopH * 0.22f),
+        size = Size(halfW * 0.36f, loopH * 0.44f)
     )
 
+    // Sculpted 3D center satin knot
     drawRoundRect(
         brush = Brush.radialGradient(
-            colors = listOf(silkHighlight, knotColor, deepVelvet),
-            center = Offset(center.x - bowWidth * 0.05f, center.y - bowWidth * 0.06f),
-            radius = bowWidth * 0.24f
+            colors = listOf(silkHighlight, knotColor, ribbonColor, deepVelvet),
+            center = Offset(center.x - bowWidth * 0.05f, center.y - bowWidth * 0.07f),
+            radius = bowWidth * 0.26f
         ),
-        topLeft = Offset(center.x - bowWidth * 0.17f, center.y - bowWidth * 0.15f),
-        size = Size(bowWidth * 0.34f, bowWidth * 0.30f),
+        topLeft = Offset(center.x - bowWidth * 0.17f, center.y - bowWidth * 0.16f),
+        size = Size(bowWidth * 0.34f, bowWidth * 0.32f),
         cornerRadius = CornerRadius(bowWidth * 0.13f, bowWidth * 0.13f),
+    )
+
+    if (includeAuraAndTails) {
+        // Twinkling 4-point sparkles beside the bow
+        drawFourPointSparkle(
+            center = Offset(center.x - halfW * 1.12f, center.y - loopH * 0.65f),
+            radius = bowWidth * 0.13f,
+            color = Color.White.copy(alpha = 0.92f)
+        )
+        drawFourPointSparkle(
+            center = Offset(center.x + halfW * 1.15f, center.y + loopH * 0.55f),
+            radius = bowWidth * 0.09f,
+            color = Color(0xFFFFE5F0).copy(alpha = 0.88f)
+        )
+    }
+}
+
+private fun DrawScope.drawFourPointSparkle(
+    center: Offset,
+    radius: Float,
+    color: Color,
+) {
+    val inner = radius * 0.22f
+    val p = RibbonCatGeometryCache.scratchPath1.apply {
+        rewind()
+        moveTo(center.x, center.y - radius)
+        quadraticTo(center.x + inner, center.y - inner, center.x + radius, center.y)
+        quadraticTo(center.x + inner, center.y + inner, center.x, center.y + radius)
+        quadraticTo(center.x - inner, center.y + inner, center.x - radius, center.y)
+        quadraticTo(center.x - inner, center.y - inner, center.x, center.y - radius)
+        close()
+    }
+    drawPath(path = p, color = color)
+}
+
+private fun DrawScope.drawCozyStarButton(
+    center: Offset,
+    outerRadius: Float,
+    alpha: Float,
+) {
+    val innerRadius = outerRadius * 0.48f
+    val starPath = RibbonCatGeometryCache.scratchPath1.apply {
+        rewind()
+        for (i in 0 until 10) {
+            val r = if (i % 2 == 0) outerRadius else innerRadius
+            val x = center.x + RibbonCatGeometryCache.starCos[i] * r
+            val y = center.y + RibbonCatGeometryCache.starSin[i] * r
+            if (i == 0) moveTo(x, y) else lineTo(x, y)
+        }
+        close()
+    }
+    drawPath(
+        path = starPath,
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFFFFC1D9).copy(alpha = alpha),
+                Color(0xFFF06D9B).copy(alpha = alpha),
+                Color(0xFFC94473).copy(alpha = alpha)
+            ),
+            center = Offset(center.x - outerRadius * 0.25f, center.y - outerRadius * 0.25f),
+            radius = outerRadius * 1.3f
+        )
+    )
+    val holeOffset = outerRadius * 0.16f
+    val holeRadius = outerRadius * 0.065f
+    val holeColor = Color(0xFF9C2952).copy(alpha = alpha * 0.85f)
+    drawCircle(holeColor, holeRadius, Offset(center.x - holeOffset, center.y - holeOffset))
+    drawCircle(holeColor, holeRadius, Offset(center.x + holeOffset, center.y - holeOffset))
+    drawCircle(holeColor, holeRadius, Offset(center.x - holeOffset, center.y + holeOffset))
+    drawCircle(holeColor, holeRadius, Offset(center.x + holeOffset, center.y + holeOffset))
+}
+
+private fun DrawScope.drawCozyStrawberry(
+    center: Offset,
+    sizePx: Float,
+    alpha: Float,
+) {
+    val body = RibbonCatGeometryCache.scratchPath1.apply {
+        rewind()
+        moveTo(center.x, center.y + sizePx * 0.56f)
+        cubicTo(
+            center.x - sizePx * 0.55f, center.y + sizePx * 0.18f,
+            center.x - sizePx * 0.52f, center.y - sizePx * 0.36f,
+            center.x, center.y - sizePx * 0.32f
+        )
+        cubicTo(
+            center.x + sizePx * 0.52f, center.y - sizePx * 0.36f,
+            center.x + sizePx * 0.55f, center.y + sizePx * 0.18f,
+            center.x, center.y + sizePx * 0.56f
+        )
+        close()
+    }
+    drawPath(
+        path = body,
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFFFF8AA8).copy(alpha = alpha),
+                Color(0xFFE6355C).copy(alpha = alpha),
+                Color(0xFFB31B3E).copy(alpha = alpha)
+            ),
+            center = Offset(center.x - sizePx * 0.15f, center.y - sizePx * 0.12f),
+            radius = sizePx * 0.72f
+        )
+    )
+    val leaf = RibbonCatGeometryCache.scratchPath2.apply {
+        rewind()
+        moveTo(center.x - sizePx * 0.32f, center.y - sizePx * 0.34f)
+        quadraticTo(center.x, center.y - sizePx * 0.18f, center.x + sizePx * 0.32f, center.y - sizePx * 0.34f)
+        lineTo(center.x, center.y - sizePx * 0.52f)
+        close()
+    }
+    drawPath(path = leaf, color = Color(0xFF5CA343).copy(alpha = alpha))
+    val seedColor = Color(0xFFFFE6B8).copy(alpha = alpha * 0.9f)
+    drawCircle(seedColor, sizePx * 0.035f, Offset(center.x - sizePx * 0.14f, center.y - sizePx * 0.04f))
+    drawCircle(seedColor, sizePx * 0.035f, Offset(center.x + sizePx * 0.14f, center.y - sizePx * 0.04f))
+    drawCircle(seedColor, sizePx * 0.035f, Offset(center.x, center.y + sizePx * 0.14f))
+}
+
+private fun DrawScope.drawBlushSpiral(
+    center: Offset,
+    radius: Float,
+    alpha: Float,
+) {
+    val spiral = RibbonCatGeometryCache.scratchPath1.apply {
+        rewind()
+        val turns = 2.4f
+        val steps = 32
+        for (i in 0..steps) {
+            val t = i.toFloat() / steps
+            val angle = t * turns * 2f * PI.toFloat()
+            val r = t * radius
+            val x = center.x + cos(angle) * r
+            val y = center.y + sin(angle) * r
+            if (i == 0) moveTo(x, y) else lineTo(x, y)
+        }
+    }
+    drawPath(
+        path = spiral,
+        color = Color(0xFFF46D9E).copy(alpha = alpha),
+        style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
     )
 }
 
-/**
- * Soft editorial background aesthetic inspired by Sanrio collage art:
- * - Oversized subtle Hello Kitty watermark silhouette on right edge
- * - Soft watercolor hibiscus blossoms in top-left corner
- * - Flowing silk satin ribbon curve
- * Zero text interference, 100% Offscreen hardware cached.
- */
+private fun DrawScope.drawAuraHeart(
+    center: Offset,
+    heartSize: Float,
+    alpha: Float,
+) {
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFFFF85B5).copy(alpha = alpha * 0.55f),
+                Color(0xFFFFC2DC).copy(alpha = alpha * 0.25f),
+                Color.Transparent
+            ),
+            center = center,
+            radius = heartSize * 1.35f
+        ),
+        radius = heartSize * 1.35f,
+        center = center
+    )
+    val hPath = RibbonCatGeometryCache.scratchPath1.apply {
+        rewind()
+        moveTo(center.x, center.y + heartSize * 0.45f)
+        cubicTo(
+            center.x - heartSize * 0.65f, center.y + heartSize * 0.05f,
+            center.x - heartSize * 0.62f, center.y - heartSize * 0.48f,
+            center.x, center.y - heartSize * 0.16f
+        )
+        cubicTo(
+            center.x + heartSize * 0.62f, center.y - heartSize * 0.48f,
+            center.x + heartSize * 0.65f, center.y + heartSize * 0.05f,
+            center.x, center.y + heartSize * 0.45f
+        )
+        close()
+    }
+    drawPath(
+        path = hPath,
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color.White.copy(alpha = alpha * 0.95f),
+                Color(0xFFFF87B7).copy(alpha = alpha * 0.78f),
+                Color(0xFFF25287).copy(alpha = alpha * 0.55f)
+            ),
+            center = center,
+            radius = heartSize * 0.65f
+        )
+    )
+}
 @Composable
 fun HelloKittyEditorialBackdrop(
     modifier: Modifier = Modifier,
@@ -252,6 +508,7 @@ fun FullHelloKittyCharacter(
     isPlaying: Boolean = true,
     modifier: Modifier = Modifier,
     characterSize: Dp = 78.dp,
+    endPadding: Dp = 24.dp,
 ) {
     val danceFactor by animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0f,
@@ -659,10 +916,12 @@ fun RoamingHelloKittyOverlay(
     bottomClearance: Dp = 180.dp,
     showTopBadge: Boolean = false,
     characterSize: Dp = 76.dp,
+    endPadding: Dp = 58.dp,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var systemAudioActive by remember { mutableStateOf(isPlaying) }
+    var tapBurstCounter by remember { mutableIntStateOf(0) }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, context) {
@@ -689,24 +948,62 @@ fun RoamingHelloKittyOverlay(
 
     val actuallyPlaying = isPlaying
 
-    val harmonicPhase = if (actuallyPlaying) {
-        val transition = rememberInfiniteTransition(label = "apple_kitty_beat")
-        val phase by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1960, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "kitty_beat_phase",
-        )
-        phase
-    } else {
-        0f
+    // Primary beat & ambient charm clock (continuous smooth 60fps phase)
+    val infiniteTransition = rememberInfiniteTransition(label = "ribbon_cat_universe")
+    val ambientPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6400, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "ambient_charm_phase",
+    )
+    val harmonicPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (actuallyPlaying) 1960 else 3800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "kitty_beat_phase",
+    )
+
+    // Interactive tap bounce + expanding sparkle/heart burst
+    val tapBurstProgress by animateFloatAsState(
+        targetValue = if (tapBurstCounter > 0) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 240f),
+        label = "kitty_tap_burst"
+    )
+    var burstActive by remember { mutableStateOf(false) }
+    LaunchedEffect(tapBurstCounter) {
+        if (tapBurstCounter > 0) {
+            burstActive = true
+            delay(850L)
+            burstActive = false
+        }
     }
+    val burstAlpha by animateFloatAsState(
+        targetValue = if (burstActive) 1f else 0f,
+        animationSpec = tween(durationMillis = if (burstActive) 180 else 420),
+        label = "kitty_burst_alpha"
+    )
 
     var isBlinking by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    var isForeground by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val fgObserver = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START) isForeground = true
+            else if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) isForeground = false
+        }
+        lifecycleOwner.lifecycle.addObserver(fgObserver)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(fgObserver) }
+    }
+    LaunchedEffect(isForeground) {
+        if (!isForeground) {
+            isBlinking = false
+            return@LaunchedEffect
+        }
         while (true) {
             delay(4200L)
             isBlinking = true
@@ -716,21 +1013,125 @@ fun RoamingHelloKittyOverlay(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
+        // 1. Ambient Floating Cozy Charms Canvas (3D Satin Mini-Bows, Pink Star Button, Strawberry, Blush Swirls & Aura Hearts)
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        ) {
+            val w = size.width
+            val h = size.height
+            val phaseRad = ambientPhase * 2f * PI.toFloat()
+            val beatBoost = if (actuallyPlaying) 1f else 0.45f
+            val baseAlpha = if (actuallyPlaying) 0.72f else 0.42f
+
+            // Floating 3D Satin Mini-Bow (upper-left cozy accent)
+            val bow1X = w * 0.11f + sin(phaseRad) * 8.dp.toPx()
+            val bow1Y = h * 0.21f + cos(phaseRad * 1.2f) * 10.dp.toPx()
+            rotate(degrees = -14f + sin(phaseRad) * 9f, pivot = Offset(bow1X, bow1Y)) {
+                drawHelloKittyBow(
+                    center = Offset(bow1X, bow1Y),
+                    bowWidth = 24.dp.toPx(),
+                    ribbonColor = Color(0xFFF66D9B).copy(alpha = baseAlpha),
+                    knotColor = Color(0xFFFFA8CA).copy(alpha = baseAlpha),
+                    includeAuraAndTails = true
+                )
+            }
+
+            // 3D Pink 4-Hole Star Button (right mid-upper margin)
+            val starX = w * 0.89f + cos(phaseRad * 1.1f) * 7.dp.toPx()
+            val starY = h * 0.28f + sin(phaseRad) * 11.dp.toPx()
+            rotate(degrees = 12f + cos(phaseRad) * 14f, pivot = Offset(starX, starY)) {
+                drawCozyStarButton(
+                    center = Offset(starX, starY),
+                    outerRadius = 11.dp.toPx(),
+                    alpha = baseAlpha * 0.92f
+                )
+            }
+
+            // Glossy Strawberry Charm (left lower-mid margin above mini-player)
+            val berryX = w * 0.085f + sin(phaseRad * 0.9f + 1.1f) * 6.dp.toPx()
+            val berryY = h * 0.56f + cos(phaseRad) * 9.dp.toPx()
+            rotate(degrees = -10f + sin(phaseRad) * 8f, pivot = Offset(berryX, berryY)) {
+                drawCozyStrawberry(
+                    center = Offset(berryX, berryY),
+                    sizePx = 18.dp.toPx(),
+                    alpha = baseAlpha * 0.90f
+                )
+            }
+
+            // Blush Swirl Spirals (floating delicately near corners)
+            drawBlushSpiral(
+                center = Offset(w * 0.87f + sin(phaseRad) * 5.dp.toPx(), h * 0.45f + cos(phaseRad) * 7.dp.toPx()),
+                radius = 9.dp.toPx(),
+                alpha = baseAlpha * 0.65f
+            )
+            drawBlushSpiral(
+                center = Offset(w * 0.14f + cos(phaseRad) * 5.dp.toPx(), h * 0.39f + sin(phaseRad) * 7.dp.toPx()),
+                radius = 7.5.dp.toPx(),
+                alpha = baseAlpha * 0.55f
+            )
+
+            // Concentric Glowing Aura Hearts (drifting upwards softly)
+            val heart1Lift = ((ambientPhase + 0.15f) % 1f) * 44.dp.toPx()
+            drawAuraHeart(
+                center = Offset(w * 0.83f + sin(phaseRad * 1.5f) * 6.dp.toPx(), h * 0.62f - heart1Lift),
+                heartSize = 11.dp.toPx() * (0.92f + 0.12f * beatBoost),
+                alpha = baseAlpha * (1f - ((ambientPhase + 0.15f) % 1f)) * 0.95f
+            )
+            val heart2Lift = ((ambientPhase + 0.62f) % 1f) * 48.dp.toPx()
+            drawAuraHeart(
+                center = Offset(w * 0.22f + cos(phaseRad * 1.3f) * 7.dp.toPx(), h * 0.29f - heart2Lift),
+                heartSize = 9.5.dp.toPx() * (0.92f + 0.12f * beatBoost),
+                alpha = baseAlpha * (1f - ((ambientPhase + 0.62f) % 1f)) * 0.85f
+            )
+
+            // Twinkling 4-point sparkles scattered across canvas
+            val sparkleAlpha = (0.45f + 0.45f * abs(sin(phaseRad * 2f))) * baseAlpha
+            drawFourPointSparkle(
+                center = Offset(w * 0.26f, h * 0.17f + sin(phaseRad) * 4.dp.toPx()),
+                radius = 6.dp.toPx(),
+                color = Color(0xFFFF85B5).copy(alpha = sparkleAlpha)
+            )
+            drawFourPointSparkle(
+                center = Offset(w * 0.76f, h * 0.22f + cos(phaseRad) * 4.dp.toPx()),
+                radius = 5.dp.toPx(),
+                color = Color(0xFFFF85B5).copy(alpha = sparkleAlpha * 0.85f)
+            )
+
+            // Interactive Tap Sparkle & Heart Burst around Ribbon Cat
+            if (burstAlpha > 0.01f) {
+                val kittyCenter = Offset(w - endPadding.toPx() - characterSize.toPx() * 0.5f, h - bottomClearance.toPx() - characterSize.toPx() * 0.55f)
+                val spread = (1f - burstAlpha * 0.35f) * 46.dp.toPx()
+                for (i in 0 until 6) {
+                    val bx = kittyCenter.x + RibbonCatGeometryCache.burstCos[i] * spread
+                    val by = kittyCenter.y + RibbonCatGeometryCache.burstSin[i] * spread
+                    if (i % 2 == 0) {
+                        drawAuraHeart(center = Offset(bx, by), heartSize = 8.dp.toPx(), alpha = burstAlpha * 0.9f)
+                    } else {
+                        drawFourPointSparkle(center = Offset(bx, by), radius = 6.5.dp.toPx(), color = Color(0xFFF25287).copy(alpha = burstAlpha))
+                    }
+                }
+            }
+        }
+
+        // 2. Top Status Badge (tucked cleanly inside status bar safe inset)
         if (showTopBadge) {
             Row(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 32.dp)
+                    .statusBarsPadding()
+                    .padding(top = 6.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFFFF4F9).copy(alpha = 0.90f))
-                    .border(0.75.dp, HelloKittyPinkPrimary.copy(alpha = 0.38f), CircleShape)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .background(Color(0xFFFFF4F9).copy(alpha = 0.92f))
+                    .border(0.85.dp, HelloKittyPinkPrimary.copy(alpha = 0.42f), CircleShape)
+                    .padding(horizontal = 13.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                HelloKittyBowEmblem(size = 18.dp)
+                HelloKittyBowEmblem(size = 20.dp)
                 Text(
-                    text = if (actuallyPlaying) "Kitty Mode • Designed by Avnisha" else "Cozy Seated • by Avnisha",
+                    text = if (actuallyPlaying) "Ribbon Cat Mode • Designed by Avnisha" else "Cozy Seated • by Avnisha",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = HelloKittyRibbonRed,
@@ -738,25 +1139,41 @@ fun RoamingHelloKittyOverlay(
             }
         }
 
+        // 3. Interactive Perched Ribbon Cat Character
+        val tapHopY = if (burstActive) -6f else 0f
+        val animatedTapHop by animateFloatAsState(
+            targetValue = tapHopY,
+            animationSpec = spring(dampingRatio = 0.45f, stiffness = 360f),
+            label = "kitty_tap_hop"
+        )
+        val tapInteraction = remember { MutableInteractionSource() }
         FullHelloKittyCharacter(
             walkPhase = harmonicPhase,
             isBlinking = isBlinking,
             facingRight = true,
             isPlaying = actuallyPlaying,
             characterSize = characterSize,
+        endPadding = endPadding,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = bottomClearance),
+                .navigationBarsPadding()
+                .padding(end = endPadding, bottom = bottomClearance)
+                .graphicsLayer { translationY = animatedTapHop.dp.toPx() }
+                .clickable(
+                    interactionSource = tapInteraction,
+                    indication = null,
+                    onClick = { tapBurstCounter += 1 }
+                ),
         )
     }
 }
-
 @Composable
 fun HelloKittyCutePlayerOverlay(
     isPlaying: Boolean,
     bottomClearance: Dp = 196.dp,
     showTopBadge: Boolean = false,
     characterSize: Dp = 78.dp,
+    endPadding: Dp = 24.dp,
     modifier: Modifier = Modifier,
 ) {
     RoamingHelloKittyOverlay(
@@ -764,6 +1181,7 @@ fun HelloKittyCutePlayerOverlay(
         bottomClearance = bottomClearance,
         showTopBadge = showTopBadge,
         characterSize = characterSize,
+        endPadding = endPadding,
         modifier = modifier.fillMaxSize(),
     )
 }

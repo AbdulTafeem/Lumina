@@ -430,9 +430,9 @@ fun HomeScreen(
     if (homeKittyActive && !showPlayerSheet) {
         com.ivor.ivormusic.ui.theme.HelloKittyCutePlayerOverlay(
             isPlaying = isPlaying,
-            bottomClearance = 168.dp,
+            bottomClearance = 166.dp,
             showTopBadge = false,
-            characterSize = 72.dp,
+            characterSize = 54.dp,
             modifier = Modifier.fillMaxSize().zIndex(12f)
         )
     }
@@ -1767,12 +1767,12 @@ fun HomeScreen(
                     VideoHomeDestination.HOME -> Triple(
                         destination.tabId,
                         stringResource(R.string.tab_home),
-                        Pair(Icons.Rounded.Home, Icons.Outlined.Home)
+                        Pair(com.ivor.ivormusic.ui.theme.VeyraqIcons.HomeFilled, com.ivor.ivormusic.ui.theme.VeyraqIcons.HomeOutlined)
                     )
                     VideoHomeDestination.SEARCH -> Triple(
                         destination.tabId,
                         stringResource(R.string.tab_search),
-                        Pair(Icons.Filled.Search, Icons.Outlined.Search)
+                        Pair(com.ivor.ivormusic.ui.theme.VeyraqIcons.SearchFilled, com.ivor.ivormusic.ui.theme.VeyraqIcons.SearchOutlined)
                     )
                     VideoHomeDestination.SUBSCRIPTIONS -> Triple(
                         destination.tabId,
@@ -1787,9 +1787,9 @@ fun HomeScreen(
                 }
             }
         } else listOf(
-            Triple(0, stringResource(R.string.tab_home), Pair(Icons.Rounded.Home, Icons.Outlined.Home)),
-            Triple(1, stringResource(R.string.tab_search), Pair(Icons.Filled.Search, Icons.Outlined.Search)),
-            Triple(2, stringResource(R.string.tab_library), Pair(Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic))
+            Triple(0, stringResource(R.string.tab_home), Pair(com.ivor.ivormusic.ui.theme.VeyraqIcons.HomeFilled, com.ivor.ivormusic.ui.theme.VeyraqIcons.HomeOutlined)),
+            Triple(1, stringResource(R.string.tab_search), Pair(com.ivor.ivormusic.ui.theme.VeyraqIcons.SearchFilled, com.ivor.ivormusic.ui.theme.VeyraqIcons.SearchOutlined)),
+            Triple(2, stringResource(R.string.tab_library), Pair(com.ivor.ivormusic.ui.theme.VeyraqIcons.LibraryFilled, com.ivor.ivormusic.ui.theme.VeyraqIcons.LibraryOutlined))
         )
         val selectNavTab: (Int) -> Unit = { index ->
             if (selectedTab == index) {

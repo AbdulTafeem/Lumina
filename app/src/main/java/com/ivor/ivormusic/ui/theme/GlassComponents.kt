@@ -1,5 +1,5 @@
 /*
- * iOS 26 Liquid Glass UI Components for Veyraq Music (fork of Koda, GPL-3.0).
+ * Liquid Glass UI Components for Veyraq Music (fork of Koda, GPL-3.0).
  * Interaction physics (press squish, spring release, touch light shift) inspired by
  * @samasante/liquid-glass (MIT License, Copyright (c) 2026 Sam Asante).
  */

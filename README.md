@@ -35,7 +35,7 @@ No official YouTube API key is required, and signing in is completely optional. 
 - **Liquid Glass Optics:** Refined live glass surfaces across navigation bars, cards, and overlays for cleaner depth, smoother animations, and automatic fallback support on every device.
 - **Reliable Instant Search:** Fixed an issue where tapping the Search button could unexpectedly close the app, keeping music and video discovery fast and dependable.
 - **Sharper Dark & AMOLED Contrast:** Improved text and icon readability across dark and pure-black AMOLED themes so titles, controls, and labels stay crisp in every color palette.
-- **Instant Hello Kitty Mode Sync:** Theme and accent changes now apply immediately across the full player, mini player, and sheets as soon as you toggle them.
+- **Instant Ribbon Cat Mode Sync:** Theme and accent changes now apply immediately across the full player, mini player, and sheets as soon as you toggle them.
 - **Streamlined Glass Settings:** Simplified Liquid Glass controls so you can switch quality modes or reduce glass effects effortlessly.
 
 ## Highlights
@@ -45,7 +45,7 @@ No official YouTube API key is required, and signing in is completely optional. 
 - **Live Synced Lyrics:** Real-time word and line-synced lyrics with customizable fonts, spacing, colors, motion, and shareable lyric cards.
 - **Offline Downloads & Caching:** Save songs, albums, and playlists for offline listening with smart storage controls and local library support.
 - **Listening Recap & Stats:** Explore your listening habits by week, month, year, or all time, and share visual recap cards of your top tracks and artists.
-- **Custom Themes & Launcher Icons:** Personalize your look with Material You dynamic colors, pure AMOLED black, Liquid Glass surfaces, Hello Kitty Mode, and 9 themed launcher icons.
+- **Custom Themes & Launcher Icons:** Personalize your look with Material You dynamic colors, pure AMOLED black, Liquid Glass surfaces, Ribbon Cat Mode, and 9 themed launcher icons.
 - **Background & PiP Playback:** Continuous background audio, Android Auto support, sleep timer, SponsorBlock integration, and Picture-in-Picture video playback.
 
 ## Download

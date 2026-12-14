@@ -228,11 +228,11 @@ internal fun AppearanceSettingsPage(
                 SettingsCard {
                     SettingsToggleRow(
                         icon = Icons.Rounded.Favorite,
-                        title = "Kitty Mode",
+                        title = "Ribbon Cat Mode",
                         subtitle = if (kittyEnabled) {
-                            "Hello Kitty pink palette & player overlay active"
+                            "Ribbon Cat pink palette & player overlay active"
                         } else {
-                            "Optional cute Hello Kitty theme & animated player character"
+                            "Optional cute Ribbon Cat theme & animated player character"
                         },
                         enabled = kittyEnabled,
                         onToggle = { enabled ->

@@ -558,6 +558,10 @@ fun ExpandablePlayer(
             // No drop shadow: the pill stands off the page by its container
             // tone alone. A shadow under it read as cheap, and under the
             // bubble as a smudge. [judgement October 2026]
+            shadowElevation = if (expandProgress < 0.08f && !(com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF)) 6.dp else 0.dp,
+            border = if (expandProgress < 0.08f && !(com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF)) {
+                androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+            } else null,
             color = if (com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF) Color.Transparent else containerColor
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -744,9 +748,10 @@ fun ExpandablePlayer(
                         if (expKittyActive && isExpanded && !queueOpen.value && !nowPlayingOptionsOpen.value) {
                             com.ivor.ivormusic.ui.theme.HelloKittyCutePlayerOverlay(
                                 isPlaying = isPlaying,
-                                bottomClearance = 196.dp,
+                                bottomClearance = 216.dp,
                                 showTopBadge = true,
-                                characterSize = 80.dp,
+                                characterSize = 64.dp,
+                                endPadding = 24.dp,
                                 modifier = Modifier.fillMaxSize().zIndex(12f)
                             )
                         }
