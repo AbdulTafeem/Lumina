@@ -33,6 +33,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -558,7 +559,7 @@ fun ExpandablePlayer(
             // No drop shadow: the pill stands off the page by its container
             // tone alone. A shadow under it read as cheap, and under the
             // bubble as a smudge. [judgement October 2026]
-            shadowElevation = if (expandProgress < 0.08f && !(com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF)) 6.dp else 0.dp,
+            shadowElevation = 0.dp,
             border = if (expandProgress < 0.08f && !(com.ivor.ivormusic.ui.theme.LocalGlassNavMini.current && com.ivor.ivormusic.ui.theme.LocalGlassQuality.current != com.ivor.ivormusic.ui.theme.GlassQuality.OFF)) {
                 androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
             } else null,
@@ -687,6 +688,16 @@ fun ExpandablePlayer(
                             shuffleOn = miniShuffleOn,
                             repeatMode = miniRepeatMode
                         )
+                        val miniSnowCtx = LocalContext.current
+                        val miniSnowEnabled by remember(miniSnowCtx) {
+                            com.ivor.ivormusic.data.ThemePreferences(miniSnowCtx).christmasSnow
+                        }.collectAsState()
+                        val miniIsDark = MaterialTheme.colorScheme.surface.luminance() < 0.45f
+                        com.ivor.ivormusic.ui.components.MiniPlayerSnowOverlay(
+                            visible = miniSnowEnabled,
+                            isDarkTheme = miniIsDark,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                 }
 
@@ -748,10 +759,10 @@ fun ExpandablePlayer(
                         if (expKittyActive && isExpanded && !queueOpen.value && !nowPlayingOptionsOpen.value) {
                             com.ivor.ivormusic.ui.theme.HelloKittyCutePlayerOverlay(
                                 isPlaying = isPlaying,
-                                bottomClearance = 216.dp,
-                                showTopBadge = true,
-                                characterSize = 64.dp,
-                                endPadding = 24.dp,
+                                bottomClearance = 134.dp,
+                                showTopBadge = false,
+                                characterSize = 46.dp,
+                                endPadding = 16.dp,
                                 modifier = Modifier.fillMaxSize().zIndex(12f)
                             )
                         }

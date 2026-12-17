@@ -2243,6 +2243,27 @@ fun HomeScreen(
                 }
         )
         
+        // Festive 120fps Christmas snowfall overlay (non-blocking touch pass-through)
+        val snowContext = androidx.compose.ui.platform.LocalContext.current
+        val snowPrefs = remember(snowContext) { com.ivor.ivormusic.data.ThemePreferences(snowContext) }
+        val snowLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        DisposableEffect(snowLifecycleOwner, snowPrefs) {
+            val obs = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                    snowPrefs.refreshSeasonalSnow()
+                }
+            }
+            snowLifecycleOwner.lifecycle.addObserver(obs)
+            onDispose { snowLifecycleOwner.lifecycle.removeObserver(obs) }
+        }
+        val christmasSnowEnabled by snowPrefs.christmasSnow.collectAsState()
+        val isDarkSurface = backgroundColor.luminance() < 0.45f
+        com.ivor.ivormusic.ui.components.ChristmasSnowOverlay(
+            visible = christmasSnowEnabled,
+            isDarkTheme = isDarkSurface,
+            modifier = Modifier.fillMaxSize()
+        )
+
         // Update available indicator. Anchored bottom-start above the floating
         // overlays (shared bottomOverlayInset) rather than the top bar, where it
         // used to sit on top of the settings/profile icons.

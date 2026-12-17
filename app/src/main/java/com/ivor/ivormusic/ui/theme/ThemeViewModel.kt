@@ -28,6 +28,8 @@ class ThemeViewModel(application: Application) : AndroidViewModel(application) {
     val appIcon: StateFlow<String> = themePreferences.appIcon
     val loadLocalSongs: StateFlow<Boolean> = themePreferences.loadLocalSongs
     val ambientBackground: StateFlow<Boolean> = themePreferences.ambientBackground
+    val christmasSnow: StateFlow<Boolean> = themePreferences.christmasSnow
+    fun setChristmasSnow(enabled: Boolean) = themePreferences.setChristmasSnow(enabled)
     val motionArtwork: StateFlow<Boolean> = themePreferences.motionArtwork
     val motionArtworkWifiOnly: StateFlow<Boolean> = themePreferences.motionArtworkWifiOnly
     val motionArtworkQuality: StateFlow<MotionArtworkQuality> = themePreferences.motionArtworkQuality

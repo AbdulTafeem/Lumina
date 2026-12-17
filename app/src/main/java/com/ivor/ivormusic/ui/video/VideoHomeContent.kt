@@ -751,14 +751,13 @@ internal fun VideoTopBarSection(
         // Right side icons.
         Row(
             modifier = Modifier.align(Alignment.CenterEnd),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Music/Video mode switch: one button the size of its neighbours
-            // that changes shape, colour and icon with the mode, instead of
-            // a two-part switch twice their width. [trial October 2026] Can
-            // be hidden from Settings (Home Screen Mode Toggle).
-            if (showModeToggle) {
+            // Music/Video mode switch: always render the return-to-music button
+            // when videoMode is active so users on any phone or onboarding config
+            // are never stranded in Video/YT mode.
+            if (showModeToggle || videoMode) {
                 com.ivor.ivormusic.ui.components.ModeMorphButton(
                     videoMode = videoMode,
                     onVideoModeChange = onVideoModeToggle

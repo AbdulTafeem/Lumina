@@ -81,6 +81,9 @@ class ThemePreferences(context: Context) {
     val paletteStyle: StateFlow<PaletteStyle> = _paletteStyle.asStateFlow()
 
     private val _appIcon = MutableStateFlow(getAppIconPreference())
+
+    private val _christmasSnow = MutableStateFlow(getChristmasSnowPreference())
+    val christmasSnow: StateFlow<Boolean> = _christmasSnow.asStateFlow()
     val appIcon: StateFlow<String> = _appIcon.asStateFlow()
 
     private val _loadLocalSongs = MutableStateFlow(getLoadLocalSongsPreference())
@@ -480,6 +483,7 @@ class ThemePreferences(context: Context) {
             KEY_PALETTE_STYLE -> _paletteStyle.value = getPaletteStylePreference()
             KEY_LOAD_LOCAL_SONGS -> _loadLocalSongs.value = getLoadLocalSongsPreference()
             KEY_AMBIENT_BACKGROUND -> _ambientBackground.value = getAmbientBackgroundPreference()
+            KEY_CHRISTMAS_SNOW -> _christmasSnow.value = getChristmasSnowPreference()
             KEY_MOTION_ARTWORK -> _motionArtwork.value = getMotionArtworkPreference()
             KEY_MOTION_ARTWORK_WIFI_ONLY -> _motionArtworkWifiOnly.value = getMotionArtworkWifiOnlyPreference()
             KEY_MOTION_ARTWORK_QUALITY -> _motionArtworkQuality.value = getMotionArtworkQualityPreference()
@@ -668,6 +672,8 @@ class ThemePreferences(context: Context) {
         private const val KEY_LOAD_LOCAL_SONGS_DEFAULT_MIGRATED =
             "load_local_songs_default_migrated"
         private const val KEY_AMBIENT_BACKGROUND = "ambient_background"
+        private const val KEY_CHRISTMAS_SNOW = "christmas_snow"
+        private const val KEY_CHRISTMAS_SNOW_OVERRIDE = "christmas_snow_user_override"
         private const val KEY_MOTION_ARTWORK = "motion_artwork"
         private const val KEY_MOTION_ARTWORK_WIFI_ONLY = "motion_artwork_wifi_only"
         private const val KEY_MOTION_ARTWORK_QUALITY = "motion_artwork_quality"
@@ -1446,6 +1452,36 @@ class ThemePreferences(context: Context) {
      */
     private fun getAmbientBackgroundPreference(): Boolean {
         return prefs.getBoolean(KEY_AMBIENT_BACKGROUND, true)
+    }
+
+    private fun isDecemberSeason(): Boolean {
+        return java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) == java.util.Calendar.DECEMBER
+    }
+
+    private fun getChristmasSnowPreference(): Boolean {
+        val isDec = isDecemberSeason()
+        // Automatically shut off on Jan 1 unless the user explicitly forced it on outside December
+        if (!isDec && !prefs.getBoolean(KEY_CHRISTMAS_SNOW_OVERRIDE, false)) {
+            if (prefs.contains(KEY_CHRISTMAS_SNOW)) {
+                prefs.edit().remove(KEY_CHRISTMAS_SNOW).apply()
+            }
+            return false
+        }
+        return prefs.getBoolean(KEY_CHRISTMAS_SNOW, isDec)
+    }
+
+    fun refreshSeasonalSnow() {
+        _christmasSnow.value = getChristmasSnowPreference()
+    }
+
+    fun setChristmasSnow(enabled: Boolean) {
+        val isDec = isDecemberSeason()
+        prefs.edit()
+            .putBoolean(KEY_CHRISTMAS_SNOW, enabled)
+            // Only persist override outside December so Dec auto-enable cleanly resets on Jan 1
+            .putBoolean(KEY_CHRISTMAS_SNOW_OVERRIDE, !isDec && enabled)
+            .apply()
+        _christmasSnow.value = enabled
     }
 
     /**
